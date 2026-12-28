@@ -251,6 +251,9 @@
       body { background: #fff; }
       main { display: block; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 8px 0; }
+      body.print-project-only main > section.card:not(:last-of-type) {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -468,6 +471,7 @@
       <div class="corp-head" style="margin-bottom:0;">
         <h2 style="margin:0; border:none; padding:0;">Listă Proiect (<span id="projectCount">0</span> corpuri)</h2>
         <div class="row-inline no-print" style="margin-top:0;">
+          <button type="button" class="secondary" id="saveProjectPdfBtn">Salvează PDF proiect</button>
           <button type="button" class="secondary" id="exportProjectWordBtn">Export Word</button>
           <button type="button" class="danger" id="clearProjectBtn">Șterge tot proiectul</button>
         </div>
@@ -1271,6 +1275,28 @@
       URL.revokeObjectURL(url);
     }
 
+    function saveProjectPdf() {
+      if (!projectCorps.length) {
+        alert("Lista de proiect este goală. Adaugă cel puțin un corp înainte de a salva PDF-ul.");
+        return;
+      }
+
+      const originalTitle = document.title;
+      const cmdName = getProjectName();
+      document.title = cmdName ? `AtelieruL.K - ${cmdName}` : "AtelieruL.K - Lista Proiect";
+      document.body.classList.add("print-project-only");
+
+      const cleanup = () => {
+        document.body.classList.remove("print-project-only");
+        document.title = originalTitle;
+        window.removeEventListener("afterprint", cleanup);
+      };
+
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+      setTimeout(cleanup, 1500);
+    }
+
     function renderAll() {
       const st = getState();
       const lw = st.L - 2 * st.g;
@@ -1366,6 +1392,7 @@
     document.getElementById("clearProjectBtn").addEventListener("click", () => { projectCorps = []; saveProject(); renderProjectList(); });
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
     document.getElementById("exportProjectWordBtn").addEventListener("click", exportProjectWord);
+    document.getElementById("saveProjectPdfBtn").addEventListener("click", saveProjectPdf);
     document.getElementById("printBtn").addEventListener("click", () => window.print());
 
     window.addEventListener("online", updateNetworkBadge);
