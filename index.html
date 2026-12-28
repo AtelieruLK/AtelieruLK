@@ -19,7 +19,6 @@
       --line: #ddd4c8;
       --accent: #2b211b;
       --accent-soft: #efe8de;
-      --ok: #1f6f43;
     }
     * { box-sizing: border-box; }
     body {
@@ -42,26 +41,10 @@
       top: 0;
       z-index: 10;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .brand-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-    .brand-sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-title { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 0.85rem; color: var(--muted); }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     main {
       max-width: 1240px;
       margin: 18px auto 40px;
@@ -70,9 +53,7 @@
       grid-template-columns: 1.05fr 0.95fr;
       gap: 16px;
     }
-    @media (max-width: 900px) {
-      main { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
     .card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -87,19 +68,9 @@
       border-bottom: 1px solid var(--line);
       padding-bottom: 8px;
     }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 600px) {
-      .grid-3, .grid-2 { grid-template-columns: 1fr; }
-    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 600px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     label {
       display: flex;
       flex-direction: column;
@@ -117,13 +88,7 @@
       color: var(--ink);
       background: #fff;
     }
-    .row-inline {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
+    .row-inline { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
     .check-pill {
       display: inline-flex;
       align-items: center;
@@ -148,16 +113,8 @@
       font-size: 0.9rem;
       cursor: pointer;
     }
-    button.secondary {
-      background: #fff;
-      color: var(--ink);
-      border-color: #cbbda9;
-    }
-    button.danger {
-      background: #fff;
-      color: #9e2a2b;
-      border-color: #e0b4b4;
-    }
+    button.secondary { background: #fff; color: var(--ink); border-color: #cbbda9; }
+    button.danger { background: #fff; color: #9e2a2b; border-color: #e0b4b4; }
     .badge {
       display: inline-block;
       padding: 3px 8px;
@@ -165,6 +122,42 @@
       background: var(--accent-soft);
       font-size: 0.82rem;
       font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .drawer-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .drawer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-row span { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+    .drawer-row select { flex: 0 0 190px; }
+    .spec-box {
+      margin-top: 12px;
+      background: #fbf8e8;
+      border: 1px solid #eadca6;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: var(--ink);
+    }
+    .color-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #faf7f2;
+    }
+    .color-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
       margin-bottom: 8px;
     }
     .svg-wrap {
@@ -177,35 +170,12 @@
       padding: 10px;
       min-height: 210px;
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-      margin-top: 8px;
-    }
-    th, td {
-      border-bottom: 1px solid var(--line);
-      padding: 8px 6px;
-      text-align: left;
-    }
-    th {
-      background: #faf7f2;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-    .num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-      cursor: pointer;
-      user-select: none;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; }
+    th { background: #faf7f2; font-size: 0.82rem; color: var(--muted); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; cursor: pointer; user-select: none; }
     .num:hover { background: #f3ece2; }
-    .show-cant .cant-1 {
-      display: inline-block;
-      border-bottom: 2px solid var(--ink);
-      padding-bottom: 1px;
-    }
+    .show-cant .cant-1 { display: inline-block; border-bottom: 2px solid var(--ink); padding-bottom: 1px; }
     .show-cant .cant-2 {
       display: inline-block;
       border-bottom: 2px solid var(--ink);
@@ -213,26 +183,9 @@
       padding-bottom: 1px;
       margin-bottom: 3px;
     }
-    .corp-block {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 12px;
-      background: #fff;
-    }
-    .corp-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
+    .corp-block { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; background: #fff; }
+    .corp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
     @media print {
       header, .no-print { display: none !important; }
       body { background: #fff; }
@@ -244,7 +197,11 @@
 <body>
   <header>
     <div class="brand">
-      <img src="logo.png" alt="Logo AtelieruL.K" style="width:42px; height:42px; object-fit:contain; border-radius:8px; background:#fff;" />
+      <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="38" height="38" rx="8" fill="#2b211b" />
+        <path d="M11 30L17.5 12H20.5L27 30H23.6L22.1 25.5H15.9L14.4 30H11ZM16.9 22.7H21.1L19 16.3L16.9 22.7Z" fill="#f6f3ee" />
+        <path d="M29 12H32V20.2L36.5 12H40L35.2 20.5L40.2 30H36.6L32.8 22.6L32 24V30H29V12Z" fill="#d9a76a" />
+      </svg>
       <div>
         <div class="brand-title">AtelieruL.K — mobilier la comandă</div>
         <div class="brand-sub">Calculator cote debitare • Produs finit (fără scădere cant ABS)</div>
@@ -285,6 +242,27 @@
             <option value="capac_fund_peste_laterale">Capac / fund peste laterale</option>
             <option value="capac_fund_intre_laterale">Capac / fund între laterale</option>
           </select>
+        </label>
+      </div>
+
+      <div class="color-box">
+        <div class="color-title">Culoare / Decor PAL (Egger &amp; Kronospan)</div>
+        <div class="grid-2">
+          <label>Producător
+            <select id="palBrand">
+              <option value="Egger" selected>Egger</option>
+              <option value="Kronospan">Kronospan</option>
+            </select>
+          </label>
+          <label>Filtrează cod / denumire
+            <input type="text" id="palFilter" placeholder="ex: W1000, stejar, cașmir..." />
+          </label>
+        </div>
+        <label style="margin-top:8px;">Cod / Denumire decor
+          <select id="palCode"></select>
+        </label>
+        <label style="margin-top:8px;">Alt cod / observație culoare (opțional)
+          <input type="text" id="palCustom" placeholder="ex: cod special sau fronturi diferite" />
         </label>
       </div>
 
@@ -355,31 +333,31 @@
       </div>
 
       <div id="sertareSection" style="display:none; margin-top:12px;">
-        <div class="grid-3">
-          <label>Nr. sertare GTV AXIS PRO
-            <input type="number" id="nrSertare" value="3" min="1" max="12" step="1" />
+        <div class="grid-2">
+          <label>Număr sertare (1–5)
+            <input type="number" id="nrSertare" value="3" min="1" max="5" step="1" />
           </label>
-          <label>Tip laterală / înălțime spate
-            <select id="tipSertar">
-              <option value="A" data-h="86">Tip A — spate 86 mm</option>
-              <option value="B" data-h="116" selected>Tip B — spate 116 mm</option>
-              <option value="C" data-h="168">Tip C — spate 168 mm</option>
-              <option value="D" data-h="199">Tip D — spate 199 mm</option>
-            </select>
-          </label>
-          <label>Lungime nominală NL [mm]
+          <label>Glisieră NL (mm)
             <select id="nlSertar">
-              <option value="250">NL 250 mm</option>
-              <option value="300">NL 300 mm</option>
-              <option value="350">NL 350 mm</option>
-              <option value="400">NL 400 mm</option>
-              <option value="450" selected>NL 450 mm</option>
-              <option value="500">NL 500 mm</option>
-              <option value="550">NL 550 mm</option>
-              <option value="600">NL 600 mm</option>
+              <option value="250">250 mm</option>
+              <option value="300">300 mm</option>
+              <option value="350">350 mm</option>
+              <option value="400">400 mm</option>
+              <option value="450" selected>450 mm</option>
+              <option value="500">500 mm</option>
+              <option value="550">550 mm</option>
+              <option value="600">600 mm</option>
             </select>
           </label>
         </div>
+
+        <div style="margin-top:12px;">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
+            Tip înălțime per sertar (de sus în jos):
+          </div>
+          <div class="drawer-list" id="drawerTypesList"></div>
+        </div>
+
         <div class="grid-2" style="margin-top:10px;">
           <label>Rost înălțime front [mm]
             <input type="number" id="rostFrontH" value="3" step="1" />
@@ -388,7 +366,8 @@
             <input type="number" id="rostFrontL" value="4" step="1" />
           </label>
         </div>
-        <p class="hint">GTV AXIS PRO: Spate sertar = LW - 87 mm (înălțimi 86 / 116 / 168 / 199 mm) • Fund sertar = (LW - 75) × (NL - 24) mm.</p>
+
+        <div class="spec-box" id="gtvSpecBox"></div>
       </div>
 
       <div class="row-inline" style="margin-top:14px;">
@@ -400,6 +379,7 @@
     <section class="card">
       <h2>Schiță 2D &amp; Specificații rapide</h2>
       <div class="badge" id="dimBadge">H 720 × L 600 × A 520 mm</div>
+      <div class="badge" id="colorBadge" style="margin-left:6px; background:#efe3d0;">Egger W1000 ST9 — Alb Premium</div>
       <div class="svg-wrap" id="svgPreview"></div>
       <p class="hint">Click pe orice cotă (<b>L</b> sau <b>l</b>) în tabel pentru a schimba manual sublinierea ABS: 0 → 1 → 2 → 0 linii.</p>
     </section>
@@ -430,12 +410,211 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v1";
+    const STORAGE_KEY = "atelierulk_proiect_v4";
+    const DRAWER_TYPES = {
+      A: { label: "Tip A (86 mm)", h: 86 },
+      B: { label: "Tip B (116 mm)", h: 116 },
+      C: { label: "Tip C (168 mm)", h: 168 },
+      D: { label: "Tip D (199 mm)", h: 199 }
+    };
+
+    const PAL_DECORURI = {
+      Egger: [
+        "W1000 ST9 — Alb Premium",
+        "W1000 PG — Alb Premium Lucios",
+        "W1000 PM — Alb Premium Mat",
+        "W980 SM — Alb Platină",
+        "W1100 ST9 — Alb Alpin",
+        "W1200 ST9 — Alb Porțelan",
+        "U708 ST9 — Gri Deschis",
+        "U732 ST9 — Gri Praf",
+        "U702 ST9 — Gri Cașmir",
+        "U763 ST9 — Gri Perlă",
+        "U741 ST9 — Gri Lavă",
+        "U727 ST9 — Gri Piatră",
+        "U750 ST9 — Gri Taupe",
+        "U780 ST9 — Gri Monolit",
+        "U788 ST9 — Gri Arctic",
+        "U963 ST9 — Gri Diamant",
+        "U899 ST9 — Gri Antracit / Fier",
+        "U999 ST9 — Negru",
+        "U999 PM — Negru Mat",
+        "U999 PG — Negru Lucios",
+        "U201 ST9 — Bej Nisip",
+        "U216 ST9 — Bej Cappuccino",
+        "U222 ST9 — Bej Crema",
+        "U311 ST9 — Roșu Burgund",
+        "U323 ST9 — Roșu Chili",
+        "U502 ST9 — Albastru Miere / Cobalt",
+        "U525 ST9 — Albastru Fiord",
+        "U606 ST9 — Verde Pădure",
+        "U630 ST9 — Verde Eucalipt",
+        "U636 ST9 — Verde Măsliniu",
+        "H1180 ST37 — Stejar Halifax Natur",
+        "H1181 ST37 — Stejar Halifax Tabac",
+        "H1145 ST10 — Stejar Bardolino Natur",
+        "H1146 ST10 — Stejar Bardolino Gri",
+        "H1318 ST10 — Stejar Wild Natur",
+        "H1344 ST32 — Stejar Sherman Coniac",
+        "H1346 ST32 — Stejar Sherman Antracit",
+        "H1377 ST36 — Stejar Pasadena",
+        "H1384 ST40 — Stejar Ulm Natur",
+        "H1385 ST40 — Stejar Ulm Gri",
+        "H1386 ST40 — Stejar Ulm Tabac",
+        "H1424 ST22 — Stejar Cascada",
+        "H1511 ST15 — Fag Bavarez",
+        "H1582 ST15 — Fag Natur",
+        "H1714 ST19 — Nuc Lincoln",
+        "H1733 ST9 — Nuc Hickory Deschis",
+        "H3131 ST12 — Stejar Davos Trufă",
+        "H3133 ST12 — Stejar Davos Natur",
+        "H3146 ST19 — Stejar Lorenzo Gri Bej",
+        "H3157 ST12 — Stejar Vicenza",
+        "H3303 ST10 — Stejar Hamilton Natur",
+        "H3309 ST28 — Stejar Gladstone Sand",
+        "H3325 ST28 — Stejar Gladstone Tabac",
+        "H3331 ST10 — Stejar Nebraska Natur",
+        "H3332 ST10 — Stejar Nebraska Gri",
+        "H3368 ST9 — Stejar Lyon",
+        "H3395 ST12 — Stejar Corbridge Natur",
+        "H3403 ST38 — Pin Casian Alb",
+        "H3406 ST38 — Pin Casian Gri",
+        "H3730 ST10 — Nuc Hickory Natur",
+        "H3734 ST9 — Nuc Dijon Natur",
+        "F120 ST9 — Pietră Gri Antracit",
+        "F186 ST9 — Beton Chicago Gri Deschis",
+        "F187 ST9 — Beton Chicago Gri Închis",
+        "F206 ST9 — Marmură Volakas",
+        "F235 ST76 — Ardezie Scivaro",
+        "F416 ST10 — Material Textil Gri",
+        "F417 ST10 — Material Textil Bej"
+      ],
+      Kronospan: [
+        "0101 PE — Alb",
+        "0101 SM — Alb Semimat",
+        "0101 BS — Alb",
+        "8685 BS — Alb Alpin",
+        "0110 PE — Fildeș / Ivoriu",
+        "0112 PE — Gri Deschis",
+        "0112 BS — Gri Deschis",
+        "0162 PE — Gri Mediu",
+        "0164 PE — Antracit",
+        "0164 BS — Antracit",
+        "0171 PE — Gri Grafit",
+        "0190 PE — Negru",
+        "0190 BS — Negru",
+        "0190 HG — Negru Lucios",
+        "0514 PE — Bej",
+        "0515 PE — Nisip",
+        "5981 BS — Cașmir",
+        "5981 PD — Cașmir Mat",
+        "5982 BS — Mastic",
+        "5982 PD — Mastic Mat",
+        "8533 BS — Gri Pietriș",
+        "8640 BS — Gri Beton",
+        "K001 PW — Stejar Craft Alb",
+        "K002 PW — Stejar Craft Gri",
+        "K003 PW — Stejar Craft Auriu",
+        "K004 PW — Stejar Craft Tutun",
+        "K006 PW — Stejar Craft Natur",
+        "K007 PW — Stejar Craft Negru",
+        "K014 PW — Stejar Aurora",
+        "K080 PW — Stejar Castello Coniac",
+        "K081 PW — Stejar Castello Cognac / Brown",
+        "K085 PW — Stejar Artisan",
+        "K090 PW — Stejar Halifax",
+        "K101 PW — Fag Natur",
+        "K102 PW — Fag Bavarez",
+        "K103 PW — Cireș Oxford",
+        "K106 PW — Nuc American",
+        "K107 PW — Nuc Columbia",
+        "K108 PW — Nuc Lyon",
+        "K164 PW — Arțar",
+        "K171 PW — Frasin Coimbra",
+        "K180 PW — Wenge",
+        "K349 RT — Stejar Evoke",
+        "K350 RT — Stejar Evoke Gri",
+        "K351 RT — Stejar Evoke Natur",
+        "K515 SN — Stejar Bardolino",
+        "K520 SN — Stejar Nebraska",
+        "K521 SN — Stejar Halifax Natur",
+        "K522 SN — Stejar Halifax Tabac",
+        "K527 SN — Stejar Sonoma",
+        "K528 SN — Stejar Sonoma Trufă",
+        "K540 SN — Stejar Hamilton",
+        "K545 SN — Stejar Gladstone",
+        "M2048 MX — Marmură Albă",
+        "M2052 MX — Marmură Neagră",
+        "M6268 MX — Beton Deschis",
+        "M6269 MX — Beton Închis",
+        "M8518 MX — Pietră Antracit"
+      ]
+    };
+
     let showCantLines = true;
     let manualOverrides = {};
     let projectCorps = [];
+    let drawerTypes = ["B", "B", "C", "C", "C"];
 
     const r = (v) => Math.round(Number(v) || 0);
+
+    function syncPalCodes(selectedValue) {
+      const brand = document.getElementById("palBrand").value;
+      const filterText = (document.getElementById("palFilter").value || "").trim().toLowerCase();
+      const sel = document.getElementById("palCode");
+      const allList = PAL_DECORURI[brand] || [];
+      const filtered = filterText
+        ? allList.filter((item) => item.toLowerCase().includes(filterText))
+        : allList;
+      const listToShow = filtered.length ? filtered : allList;
+      const target = selectedValue || sel.value;
+
+      sel.innerHTML = "";
+      listToShow.forEach((item) => {
+        const opt = document.createElement("option");
+        opt.value = item;
+        opt.textContent = item;
+        if (target && target === item) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function syncDrawerSelectors() {
+      const nr = Math.min(5, Math.max(1, r(document.getElementById("nrSertare").value) || 3));
+      const container = document.getElementById("drawerTypesList");
+      container.innerHTML = "";
+
+      for (let i = 0; i < nr; i++) {
+        if (!drawerTypes[i]) drawerTypes[i] = "B";
+        const row = document.createElement("div");
+        row.className = "drawer-row";
+
+        const lbl = document.createElement("span");
+        lbl.textContent = `Sertar ${i + 1}`;
+
+        const sel = document.createElement("select");
+        Object.keys(DRAWER_TYPES).forEach((key) => {
+          const opt = document.createElement("option");
+          opt.value = key;
+          opt.textContent = DRAWER_TYPES[key].label;
+          if (drawerTypes[i] === key) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", () => {
+          drawerTypes[i] = sel.value;
+          renderAll();
+        });
+
+        row.append(lbl, sel);
+        container.appendChild(row);
+      }
+    }
+
+    function getPalLabel(st) {
+      const custom = (st.palCustom || "").trim();
+      if (custom) return `${st.palBrand} ${custom}`;
+      return `${st.palBrand} ${st.palCode}`;
+    }
 
     function getState() {
       const H = Math.max(50, r(document.getElementById("hInput").value));
@@ -449,18 +628,21 @@
       const absFront = document.getElementById("absFront").value;
       const mod = document.querySelector('input[name="modCorp"]:checked').value;
       const spatePfl = document.getElementById("spatePfl").checked;
+      const nrSertare = Math.min(5, Math.max(1, r(document.getElementById("nrSertare").value) || 3));
 
       return {
         H, L, A, g, montaj, topType, latTrav, absCorp, absFront, mod, spatePfl,
+        palBrand: document.getElementById("palBrand").value,
+        palCode: document.getElementById("palCode").value,
+        palCustom: document.getElementById("palCustom").value,
         nrUsi: r(document.getElementById("nrUsi").value),
         politeMobile: Math.max(0, r(document.getElementById("politeMobile").value)),
         politeFixe: Math.max(0, r(document.getElementById("politeFixe").value)),
         rostUsaH: r(document.getElementById("rostUsaH").value),
         rostUsa1L: r(document.getElementById("rostUsa1L").value),
         rostUsa2L: r(document.getElementById("rostUsa2L").value),
-        nrSertare: Math.max(1, r(document.getElementById("nrSertare").value)),
-        tipSertar: document.getElementById("tipSertar").value,
-        spateH: r(document.getElementById("tipSertar").selectedOptions[0].dataset.h),
+        nrSertare,
+        drawerTypes: drawerTypes.slice(0, nrSertare),
         nlSertar: r(document.getElementById("nlSertar").value),
         rostFrontH: r(document.getElementById("rostFrontH").value),
         rostFrontL: r(document.getElementById("rostFrontL").value)
@@ -499,15 +681,8 @@
         const cL = ov.cantL !== undefined ? ov.cantL : defL;
         const cW = ov.cantW !== undefined ? ov.cantW : defW;
         parts.push({
-          id,
-          name,
-          L: r(len),
-          l: r(wid),
-          qty: r(qty),
-          cantL: cL,
-          cantW: cW,
-          absVal,
-          obs: formatAbsText(cL, cW, absVal)
+          id, name, L: r(len), l: r(wid), qty: r(qty),
+          cantL: cL, cantW: cW, absVal, obs: formatAbsText(cL, cW, absVal)
         });
       };
 
@@ -523,37 +698,25 @@
 
       if (spatePfl) {
         parts.push({
-          id: "pfl",
-          name: "Spate PFL / HDF 3 mm",
-          L: r(H - 2),
-          l: r(L - 2),
-          qty: 1,
-          cantL: 0,
-          cantW: 0,
-          absVal: absCorp,
-          obs: "Fără cant (PFL/HDF)"
+          id: "pfl", name: "Spate PFL / HDF 3 mm", L: r(H - 2), l: r(L - 2), qty: 1,
+          cantL: 0, cantW: 0, absVal: absCorp, obs: "Fără cant (PFL/HDF)"
         });
       }
 
       if (mod === "usi") {
-        if (st.politeMobile > 0) {
-          pushPart("pol_m", "Polițe mobile", lInt - 1, A - 20, st.politeMobile, 1, 0, absCorp);
-        }
-        if (st.politeFixe > 0) {
-          pushPart("pol_f", "Polițe fixe", lInt, A - 20, st.politeFixe, 1, 0, absCorp);
-        }
-        if (st.nrUsi === 1) {
-          pushPart("usa_1", "Ușă", H - st.rostUsaH, L - st.rostUsa1L, 1, 2, 2, absFront);
-        } else if (st.nrUsi === 2) {
-          const wUsa = (L - st.rostUsa2L) / 2;
-          pushPart("usa_2", "Uși", H - st.rostUsaH, wUsa, 2, 2, 2, absFront);
-        }
+        if (st.politeMobile > 0) pushPart("pol_m", "Polițe mobile", lInt - 1, A - 20, st.politeMobile, 1, 0, absCorp);
+        if (st.politeFixe > 0) pushPart("pol_f", "Polițe fixe", lInt, A - 20, st.politeFixe, 1, 0, absCorp);
+        if (st.nrUsi === 1) pushPart("usa_1", "Ușă", H - st.rostUsaH, L - st.rostUsa1L, 1, 2, 2, absFront);
+        else if (st.nrUsi === 2) pushPart("usa_2", "Uși", H - st.rostUsaH, (L - st.rostUsa2L) / 2, 2, 2, 2, absFront);
       } else {
         const lw = lInt;
         const frontH = (H - st.rostFrontH * st.nrSertare) / st.nrSertare;
         const frontL = L - st.rostFrontL;
-        pushPart("front_s", `Fronturi sertar (Tip ${st.tipSertar})`, frontH, frontL, st.nrSertare, 2, 2, absFront);
-        pushPart("spate_s", `Spate sertar GTV (${st.spateH} mm)`, lw - 87, st.spateH, st.nrSertare, 1, 2, absCorp);
+        pushPart("front_s", "Fronturi sertar", frontH, frontL, st.nrSertare, 2, 2, absFront);
+        st.drawerTypes.forEach((tKey, i) => {
+          const info = DRAWER_TYPES[tKey] || DRAWER_TYPES.B;
+          pushPart(`spate_s_${i + 1}`, `Spate sertar ${i + 1} — Tip ${tKey} (${info.h} mm)`, lw - 87, info.h, 1, 1, 2, absCorp);
+        });
         pushPart("fund_s", "Fund sertar GTV", lw - 75, st.nlSertar - 24, st.nrSertare, 1, 0, absCorp);
       }
 
@@ -614,9 +777,7 @@
       document.getElementById("svgPreview").innerHTML = svg;
     }
 
-    function cycleCant(current) {
-      return (current + 1) % 3;
-    }
+    function cycleCant(current) { return (current + 1) % 3; }
 
     function renderValWithCant(val, cantCount, onClickFn) {
       const cls = cantCount === 1 ? "cant-1" : cantCount === 2 ? "cant-2" : "";
@@ -632,37 +793,19 @@
       tbody.innerHTML = "";
       parts.forEach((p) => {
         const tr = document.createElement("tr");
-        const tdName = document.createElement("td");
-        tdName.textContent = p.name;
-
-        const tdL = document.createElement("td");
-        tdL.className = "num";
+        const tdName = document.createElement("td"); tdName.textContent = p.name;
+        const tdL = document.createElement("td"); tdL.className = "num";
         tdL.appendChild(renderValWithCant(p.L, p.cantL, () => {
-          manualOverrides[p.id] = {
-            cantL: cycleCant(p.cantL),
-            cantW: p.cantW
-          };
+          manualOverrides[p.id] = { cantL: cycleCant(p.cantL), cantW: p.cantW };
           renderAll();
         }));
-
-        const tdW = document.createElement("td");
-        tdW.className = "num";
+        const tdW = document.createElement("td"); tdW.className = "num";
         tdW.appendChild(renderValWithCant(p.l, p.cantW, () => {
-          manualOverrides[p.id] = {
-            cantL: p.cantL,
-            cantW: cycleCant(p.cantW)
-          };
+          manualOverrides[p.id] = { cantL: p.cantL, cantW: cycleCant(p.cantW) };
           renderAll();
         }));
-
-        const tdQty = document.createElement("td");
-        tdQty.className = "num";
-        tdQty.style.cursor = "default";
-        tdQty.textContent = p.qty;
-
-        const tdObs = document.createElement("td");
-        tdObs.textContent = p.obs;
-
+        const tdQty = document.createElement("td"); tdQty.className = "num"; tdQty.style.cursor = "default"; tdQty.textContent = p.qty;
+        const tdObs = document.createElement("td"); tdObs.textContent = p.obs;
         tr.append(tdName, tdL, tdW, tdQty, tdObs);
         tbody.appendChild(tr);
       });
@@ -672,136 +815,101 @@
       const container = document.getElementById("projectList");
       document.getElementById("projectCount").textContent = projectCorps.length;
       container.innerHTML = "";
-
       if (!projectCorps.length) {
         container.innerHTML = `<p class="hint">Nu ai adăugat încă niciun corp în listă.</p>`;
         return;
       }
-
       projectCorps.forEach((corp, idx) => {
-        const name = `Corp ${idx + 1}`;
         const parts = computeParts(corp.state, corp.overrides || {});
-        const div = document.createElement("div");
-        div.className = "corp-block";
-
-        const head = document.createElement("div");
-        head.className = "corp-head";
-        head.innerHTML = `<strong>${name} — H ${corp.state.H} × L ${corp.state.L} × A ${corp.state.A} mm (${corp.state.g} mm)</strong>`;
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "danger no-print";
-        delBtn.textContent = "Șterge";
-        delBtn.addEventListener("click", () => {
-          projectCorps.splice(idx, 1);
-          saveProject();
-          renderProjectList();
-        });
-        head.appendChild(delBtn);
-        div.appendChild(head);
-
+        const palInfo = getPalLabel(corp.state);
+        const div = document.createElement("div"); div.className = "corp-block";
+        const head = document.createElement("div"); head.className = "corp-head";
+        head.innerHTML = `<strong>Corp ${idx + 1} — H ${corp.state.H} × L ${corp.state.L} × A ${corp.state.A} mm (${corp.state.g} mm) • ${palInfo}</strong>`;
+        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "danger no-print"; delBtn.textContent = "Șterge";
+        delBtn.addEventListener("click", () => { projectCorps.splice(idx, 1); saveProject(); renderProjectList(); });
+        head.appendChild(delBtn); div.appendChild(head);
         const tbl = document.createElement("table");
         tbl.innerHTML = `<thead><tr><th>Piesă</th><th style="text-align:right;">Lungime (L)</th><th style="text-align:right;">Lățime (l)</th><th style="text-align:right;">Buc</th><th>ABS / Observații</th></tr></thead>`;
         const tb = document.createElement("tbody");
-
         parts.forEach((p) => {
           const tr = document.createElement("tr");
-          const tdN = document.createElement("td");
-          tdN.textContent = p.name;
-
-          const tdL = document.createElement("td");
-          tdL.className = "num";
+          const tdN = document.createElement("td"); tdN.textContent = p.name;
+          const tdL = document.createElement("td"); tdL.className = "num";
           tdL.appendChild(renderValWithCant(p.L, p.cantL, () => {
             corp.overrides = corp.overrides || {};
             corp.overrides[p.id] = { cantL: cycleCant(p.cantL), cantW: p.cantW };
-            saveProject();
-            renderProjectList();
+            saveProject(); renderProjectList();
           }));
-
-          const tdW = document.createElement("td");
-          tdW.className = "num";
+          const tdW = document.createElement("td"); tdW.className = "num";
           tdW.appendChild(renderValWithCant(p.l, p.cantW, () => {
             corp.overrides = corp.overrides || {};
             corp.overrides[p.id] = { cantL: p.cantL, cantW: cycleCant(p.cantW) };
-            saveProject();
-            renderProjectList();
+            saveProject(); renderProjectList();
           }));
-
-          const tdQ = document.createElement("td");
-          tdQ.className = "num";
-          tdQ.style.cursor = "default";
-          tdQ.textContent = p.qty;
-
-          const tdO = document.createElement("td");
-          tdO.textContent = p.obs;
-
-          tr.append(tdN, tdL, tdW, tdQ, tdO);
-          tb.appendChild(tr);
+          const tdQ = document.createElement("td"); tdQ.className = "num"; tdQ.style.cursor = "default"; tdQ.textContent = p.qty;
+          const tdO = document.createElement("td"); tdO.textContent = p.obs;
+          tr.append(tdN, tdL, tdW, tdQ, tdO); tb.appendChild(tr);
         });
-
-        tbl.appendChild(tb);
-        div.appendChild(tbl);
-        container.appendChild(div);
+        tbl.appendChild(tb); div.appendChild(tbl); container.appendChild(div);
       });
     }
 
-    function saveProject() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps));
-      } catch (e) {}
-    }
-
-    function loadProject() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) projectCorps = JSON.parse(raw) || [];
-      } catch (e) {
-        projectCorps = [];
-      }
-    }
+    function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
+    function loadProject() { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) projectCorps = JSON.parse(raw) || []; } catch (e) { projectCorps = []; } }
 
     function exportCsv() {
-      const rows = [["Corp", "Piesa", "Lungime (L)", "Latime (l)", "Buc", "ABS / Observatii"]];
+      const rows = [["Corp", "Decor PAL", "Piesa", "Lungime (L)", "Latime (l)", "Buc", "ABS / Observatii"]];
       const listToExport = projectCorps.length
-        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, parts: computeParts(c.state, c.overrides || {}) }))
-        : [{ label: "Corp curent", parts: computeParts(getState(), manualOverrides) }];
-
-      listToExport.forEach((item) => {
-        item.parts.forEach((p) => {
-          rows.push([item.label, p.name, p.L, p.l, p.qty, p.obs]);
-        });
-      });
-
+        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, pal: getPalLabel(c.state), parts: computeParts(c.state, c.overrides || {}) }))
+        : [{ label: "Corp curent", pal: getPalLabel(getState()), parts: computeParts(getState(), manualOverrides) }];
+      listToExport.forEach((item) => item.parts.forEach((p) => rows.push([item.label, item.pal, p.name, p.L, p.l, p.qty, p.obs])));
       const csvContent = "\uFEFF" + rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "atelierulk_debitare.csv";
-      a.click();
+      const a = document.createElement("a"); a.href = url; a.download = "atelierulk_debitare.csv"; a.click();
       URL.revokeObjectURL(url);
     }
 
     function renderAll() {
       const st = getState();
+      const lw = st.L - 2 * st.g;
       document.getElementById("latimeTraverseWrap").style.display = st.topType === "traverse" ? "flex" : "none";
       document.getElementById("usiSection").style.display = st.mod === "usi" ? "block" : "none";
       document.getElementById("sertareSection").style.display = st.mod === "sertare" ? "block" : "none";
       document.getElementById("dimBadge").textContent = `H ${st.H} × L ${st.L} × A ${st.A} mm`;
+      document.getElementById("colorBadge").textContent = getPalLabel(st);
       document.getElementById("appRoot").classList.toggle("show-cant", showCantLines);
       document.getElementById("toggleCantBtn").textContent = `Subliniere cant ABS: ${showCantLines ? "ON" : "OFF"}`;
+      document.getElementById("gtvSpecBox").innerHTML =
+        `<strong>Specificații GTV AXIS PRO</strong><br>` +
+        `Lățime interioară corp (LW): <strong>${lw} mm</strong><br>` +
+        `Adâncime minimă necesară (NL + 10): <strong>${st.nlSertar + 10} mm</strong><br>` +
+        `<span style="font-size:0.8rem;color:#665d55;">Spate: LW − 87 mm (86 / 116 / 168 / 199 mm) • Fund: (LW − 75) × (NL − 24) mm</span>`;
 
       renderSvg(st);
       renderCurrentTable(computeParts(st, manualOverrides));
       renderProjectList();
     }
 
+    document.getElementById("palBrand").addEventListener("change", () => {
+      syncPalCodes();
+      renderAll();
+    });
+
+    document.getElementById("palFilter").addEventListener("input", () => {
+      syncPalCodes();
+      renderAll();
+    });
+
     document.querySelectorAll("input, select").forEach((el) => {
+      if (el.id === "palBrand" || el.id === "palFilter") return;
       el.addEventListener("input", () => {
+        if (el.id === "nrSertare") syncDrawerSelectors();
         if (el.name === "modCorp") manualOverrides = {};
         renderAll();
       });
       el.addEventListener("change", () => {
+        if (el.id === "nrSertare") syncDrawerSelectors();
         if (el.name === "modCorp") manualOverrides = {};
         renderAll();
       });
@@ -809,12 +917,12 @@
 
     document.getElementById("addCorpBtn").addEventListener("click", () => {
       projectCorps.push({ state: getState(), overrides: { ...manualOverrides } });
-      saveProject();
-      renderProjectList();
+      saveProject(); renderProjectList();
     });
 
     document.getElementById("resetFormBtn").addEventListener("click", () => {
       manualOverrides = {};
+      drawerTypes = ["B", "B", "C", "C", "C"];
       document.getElementById("hInput").value = 720;
       document.getElementById("lInput").value = 600;
       document.getElementById("aInput").value = 520;
@@ -824,26 +932,25 @@
       document.getElementById("latimeTraverse").value = 100;
       document.getElementById("absCorp").value = "0.4";
       document.getElementById("absFront").value = "0.4";
+      document.getElementById("palBrand").value = "Egger";
+      document.getElementById("palFilter").value = "";
+      document.getElementById("palCustom").value = "";
+      syncPalCodes();
       document.getElementById("modUsi").checked = true;
       document.getElementById("spatePfl").checked = true;
+      document.getElementById("nrSertare").value = 3;
+      syncDrawerSelectors();
       renderAll();
     });
 
-    document.getElementById("toggleCantBtn").addEventListener("click", () => {
-      showCantLines = !showCantLines;
-      renderAll();
-    });
-
-    document.getElementById("clearProjectBtn").addEventListener("click", () => {
-      projectCorps = [];
-      saveProject();
-      renderProjectList();
-    });
-
+    document.getElementById("toggleCantBtn").addEventListener("click", () => { showCantLines = !showCantLines; renderAll(); });
+    document.getElementById("clearProjectBtn").addEventListener("click", () => { projectCorps = []; saveProject(); renderProjectList(); });
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
     document.getElementById("printBtn").addEventListener("click", () => window.print());
 
     loadProject();
+    syncPalCodes();
+    syncDrawerSelectors();
     renderAll();
   </script>
 </body>
