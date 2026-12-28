@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AtelieruL.K — mobilier la comandă</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2b211b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="AtelieruL.K" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --ink: #221c18;
+      --muted: #665d55;
+      --line: #ddd4c8;
+      --accent: #2b211b;
+      --accent-soft: #efe8de;
+      --ok: #1f6f43;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    main {
+      max-width: 1240px;
+      margin: 18px auto 40px;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .full-span { grid-column: 1 / -1; }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 600px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    input, select {
+      height: 38px;
+      border: 1px solid #cbbda9;
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #fff;
+    }
+    .row-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .check-pill input { width: auto; height: auto; margin: 0; }
+    button {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #fff;
+      color: var(--ink);
+      border-color: #cbbda9;
+    }
+    button.danger {
+      background: #fff;
+      color: #9e2a2b;
+      border-color: #e0b4b4;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fbf9f6;
+      border: 1px dashed #d8cec0;
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 210px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 6px;
+      text-align: left;
+    }
+    th {
+      background: #faf7f2;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .num:hover { background: #f3ece2; }
+    .show-cant .cant-1 {
+      display: inline-block;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 1px;
+    }
+    .show-cant .cant-2 {
+      display: inline-block;
+      border-bottom: 2px solid var(--ink);
+      box-shadow: 0 3px 0 #fff, 0 5px 0 var(--ink);
+      padding-bottom: 1px;
+      margin-bottom: 3px;
+    }
+    .corp-block {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+      background: #fff;
+    }
+    .corp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; }
+      main { display: block; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 8px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true">
+        <rect x="2" y="2" width="38" height="38" rx="8" fill="#2b211b" />
+        <path d="M11 30L17.5 12H20.5L27 30H23.6L22.1 25.5H15.9L14.4 30H11ZM16.9 22.7H21.1L19 16.3L16.9 22.7Z" fill="#f6f3ee" />
+        <path d="M29 12H32V20.2L36.5 12H40L35.2 20.5L40.2 30H36.6L32.8 22.6L32 24V30H29V12Z" fill="#d9a76a" />
+      </svg>
+      <div>
+        <div class="brand-title">AtelieruL.K — mobilier la comandă</div>
+        <div class="brand-sub">Calculator cote debitare • Produs finit (fără scădere cant ABS)</div>
+      </div>
+    </div>
+    <div class="header-actions no-print">
+      <button type="button" class="secondary" id="toggleCantBtn">Subliniere cant ABS: ON</button>
+      <button type="button" class="secondary" id="exportCsvBtn">Export CSV</button>
+      <button type="button" class="secondary" id="printBtn">Printare</button>
+    </div>
+  </header>
+
+  <main id="appRoot" class="show-cant">
+    <section class="card no-print">
+      <h2>Dimensiuni &amp; Configurație corp</h2>
+      <div class="grid-3">
+        <label>Înălțime (H) [mm]
+          <input type="number" id="hInput" value="720" min="50" step="1" />
+        </label>
+        <label>Lungime (L) [mm]
+          <input type="number" id="lInput" value="600" min="50" step="1" />
+        </label>
+        <label>Adâncime (A) [mm]
+          <input type="number" id="aInput" value="520" min="50" step="1" />
+        </label>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <label>Grosime PAL corp
+          <select id="grosimeCorp">
+            <option value="18" selected>18 mm</option>
+            <option value="16">16 mm</option>
+          </select>
+        </label>
+        <label>Montaj corp
+          <select id="montajCorp">
+            <option value="laterale_peste_fund" selected>Laterale peste fund</option>
+            <option value="capac_fund_peste_laterale">Capac / fund peste laterale</option>
+            <option value="capac_fund_intre_laterale">Capac / fund între laterale</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <label>Partea superioară
+          <select id="topType">
+            <option value="traverse" selected>Traverse / șipci sus</option>
+            <option value="capac_plin">Capac plin</option>
+          </select>
+        </label>
+        <label id="latimeTraverseWrap">Lățime traverse / șipci [mm]
+          <input type="number" id="latimeTraverse" value="100" min="20" step="1" />
+        </label>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <label>Cant ABS corp / polițe (marcaj)
+          <select id="absCorp">
+            <option value="0.4" selected>0.4 mm</option>
+            <option value="0.8">0.8 mm</option>
+            <option value="1">1 mm</option>
+            <option value="2">2 mm</option>
+          </select>
+        </label>
+        <label>Cant ABS uși / fronturi (marcaj)
+          <select id="absFront">
+            <option value="0.4" selected>0.4 mm</option>
+            <option value="0.8">0.8 mm</option>
+            <option value="1">1 mm</option>
+            <option value="2">2 mm</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="row-inline" style="margin-top:12px;">
+        <span class="check-pill"><input type="radio" name="modCorp" id="modUsi" value="usi" checked /> Uși &amp; polițe</span>
+        <span class="check-pill"><input type="radio" name="modCorp" id="modSertare" value="sertare" /> Sertare GTV AXIS PRO</span>
+        <span class="check-pill"><input type="checkbox" id="spatePfl" checked /> Spate PFL/HDF (H-2 × L-2)</span>
+      </div>
+
+      <div id="usiSection" style="margin-top:12px;">
+        <div class="grid-3">
+          <label>Număr uși
+            <select id="nrUsi">
+              <option value="0">0 uși</option>
+              <option value="1">1 ușă</option>
+              <option value="2" selected>2 uși</option>
+            </select>
+          </label>
+          <label>Polițe mobile
+            <input type="number" id="politeMobile" value="1" min="0" step="1" />
+          </label>
+          <label>Polițe fixe
+            <input type="number" id="politeFixe" value="0" min="0" step="1" />
+          </label>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <label>Rost înălțime ușă [mm]
+            <input type="number" id="rostUsaH" value="3" step="1" />
+          </label>
+          <label>Rost lățime 1 ușă [mm]
+            <input type="number" id="rostUsa1L" value="3" step="1" />
+          </label>
+          <label>Rost total 2 uși [mm]
+            <input type="number" id="rostUsa2L" value="2" step="1" />
+          </label>
+        </div>
+      </div>
+
+      <div id="sertareSection" style="display:none; margin-top:12px;">
+        <div class="grid-3">
+          <label>Nr. sertare GTV AXIS PRO
+            <input type="number" id="nrSertare" value="3" min="1" max="12" step="1" />
+          </label>
+          <label>Tip laterală / înălțime spate
+            <select id="tipSertar">
+              <option value="A" data-h="86">Tip A — spate 86 mm</option>
+              <option value="B" data-h="116" selected>Tip B — spate 116 mm</option>
+              <option value="C" data-h="168">Tip C — spate 168 mm</option>
+              <option value="D" data-h="199">Tip D — spate 199 mm</option>
+            </select>
+          </label>
+          <label>Lungime nominală NL [mm]
+            <select id="nlSertar">
+              <option value="250">NL 250 mm</option>
+              <option value="300">NL 300 mm</option>
+              <option value="350">NL 350 mm</option>
+              <option value="400">NL 400 mm</option>
+              <option value="450" selected>NL 450 mm</option>
+              <option value="500">NL 500 mm</option>
+              <option value="550">NL 550 mm</option>
+              <option value="600">NL 600 mm</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <label>Rost înălțime front [mm]
+            <input type="number" id="rostFrontH" value="3" step="1" />
+          </label>
+          <label>Rost lățime front [mm]
+            <input type="number" id="rostFrontL" value="4" step="1" />
+          </label>
+        </div>
+        <p class="hint">GTV AXIS PRO: Spate sertar = LW - 87 mm (înălțimi 86 / 116 / 168 / 199 mm) • Fund sertar = (LW - 75) × (NL - 24) mm.</p>
+      </div>
+
+      <div class="row-inline" style="margin-top:14px;">
+        <button type="button" id="addCorpBtn">Adaugă în Listă Proiect</button>
+        <button type="button" class="secondary" id="resetFormBtn">Resetează</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Schiță 2D &amp; Specificații rapide</h2>
+      <div class="badge" id="dimBadge">H 720 × L 600 × A 520 mm</div>
+      <div class="svg-wrap" id="svgPreview"></div>
+      <p class="hint">Click pe orice cotă (<b>L</b> sau <b>l</b>) în tabel pentru a schimba manual sublinierea ABS: 0 → 1 → 2 → 0 linii.</p>
+    </section>
+
+    <section class="card full-span">
+      <h2>Listă debitare corp curent</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Piesă</th>
+            <th style="text-align:right;">Lungime (L)</th>
+            <th style="text-align:right;">Lățime (l)</th>
+            <th style="text-align:right;">Buc</th>
+            <th>ABS / Observații</th>
+          </tr>
+        </thead>
+        <tbody id="currentTableBody"></tbody>
+      </table>
+    </section>
+
+    <section class="card full-span">
+      <div class="corp-head" style="margin-bottom:0;">
+        <h2 style="margin:0; border:none; padding:0;">Listă Proiect (<span id="projectCount">0</span> corpuri)</h2>
+        <button type="button" class="danger no-print" id="clearProjectBtn">Șterge tot proiectul</button>
+      </div>
+      <div id="projectList"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "atelierulk_proiect_v1";
+    let showCantLines = true;
+    let manualOverrides = {};
+    let projectCorps = [];
+
+    const r = (v) => Math.round(Number(v) || 0);
+
+    function getState() {
+      const H = Math.max(50, r(document.getElementById("hInput").value));
+      const L = Math.max(50, r(document.getElementById("lInput").value));
+      const A = Math.max(50, r(document.getElementById("aInput").value));
+      const g = r(document.getElementById("grosimeCorp").value) || 18;
+      const montaj = document.getElementById("montajCorp").value;
+      const topType = document.getElementById("topType").value;
+      const latTrav = Math.max(20, r(document.getElementById("latimeTraverse").value) || 100);
+      const absCorp = document.getElementById("absCorp").value;
+      const absFront = document.getElementById("absFront").value;
+      const mod = document.querySelector('input[name="modCorp"]:checked').value;
+      const spatePfl = document.getElementById("spatePfl").checked;
+
+      return {
+        H, L, A, g, montaj, topType, latTrav, absCorp, absFront, mod, spatePfl,
+        nrUsi: r(document.getElementById("nrUsi").value),
+        politeMobile: Math.max(0, r(document.getElementById("politeMobile").value)),
+        politeFixe: Math.max(0, r(document.getElementById("politeFixe").value)),
+        rostUsaH: r(document.getElementById("rostUsaH").value),
+        rostUsa1L: r(document.getElementById("rostUsa1L").value),
+        rostUsa2L: r(document.getElementById("rostUsa2L").value),
+        nrSertare: Math.max(1, r(document.getElementById("nrSertare").value)),
+        tipSertar: document.getElementById("tipSertar").value,
+        spateH: r(document.getElementById("tipSertar").selectedOptions[0].dataset.h),
+        nlSertar: r(document.getElementById("nlSertar").value),
+        rostFrontH: r(document.getElementById("rostFrontH").value),
+        rostFrontL: r(document.getElementById("rostFrontL").value)
+      };
+    }
+
+    function formatAbsText(cantL, cantW, absVal) {
+      const parts = [];
+      if (cantL > 0) parts.push(`${cantL}L`);
+      if (cantW > 0) parts.push(`${cantW}l`);
+      if (!parts.length) return "Fără cant";
+      return `${parts.join(" + ")} ABS ${absVal} mm`;
+    }
+
+    function computeParts(st, overrides = {}) {
+      const { H, L, A, g, montaj, topType, latTrav, absCorp, absFront, mod, spatePfl } = st;
+      let latH = H;
+      let fundL = L;
+
+      if (montaj === "laterale_peste_fund") {
+        latH = H - g;
+        fundL = L;
+      } else if (montaj === "capac_fund_peste_laterale") {
+        latH = H - 2 * g;
+        fundL = L;
+      } else if (montaj === "capac_fund_intre_laterale") {
+        latH = H;
+        fundL = L - 2 * g;
+      }
+
+      const lInt = L - 2 * g;
+      const parts = [];
+
+      const pushPart = (id, name, len, wid, qty, defL, defW, absVal) => {
+        const ov = overrides[id] || {};
+        const cL = ov.cantL !== undefined ? ov.cantL : defL;
+        const cW = ov.cantW !== undefined ? ov.cantW : defW;
+        parts.push({
+          id,
+          name,
+          L: r(len),
+          l: r(wid),
+          qty: r(qty),
+          cantL: cL,
+          cantW: cW,
+          absVal,
+          obs: formatAbsText(cL, cW, absVal)
+        });
+      };
+
+      pushPart("lat", "Laterale corp", latH, A, 2, 1, 0, absCorp);
+      pushPart("fund", "Fund / Bază", fundL, A, 1, 1, 2, absCorp);
+
+      if (topType === "capac_plin") {
+        const capL = montaj === "capac_fund_intre_laterale" ? L - 2 * g : L;
+        pushPart("top_cap", "Capac superior", capL, A, 1, 1, 2, absCorp);
+      } else {
+        pushPart("top_trav", "Traverse / șipci sus", lInt, latTrav, 2, 1, 0, absCorp);
+      }
+
+      if (spatePfl) {
+        parts.push({
+          id: "pfl",
+          name: "Spate PFL / HDF 3 mm",
+          L: r(H - 2),
+          l: r(L - 2),
+          qty: 1,
+          cantL: 0,
+          cantW: 0,
+          absVal: absCorp,
+          obs: "Fără cant (PFL/HDF)"
+        });
+      }
+
+      if (mod === "usi") {
+        if (st.politeMobile > 0) {
+          pushPart("pol_m", "Polițe mobile", lInt - 1, A - 20, st.politeMobile, 1, 0, absCorp);
+        }
+        if (st.politeFixe > 0) {
+          pushPart("pol_f", "Polițe fixe", lInt, A - 20, st.politeFixe, 1, 0, absCorp);
+        }
+        if (st.nrUsi === 1) {
+          pushPart("usa_1", "Ușă", H - st.rostUsaH, L - st.rostUsa1L, 1, 2, 2, absFront);
+        } else if (st.nrUsi === 2) {
+          const wUsa = (L - st.rostUsa2L) / 2;
+          pushPart("usa_2", "Uși", H - st.rostUsaH, wUsa, 2, 2, 2, absFront);
+        }
+      } else {
+        const lw = lInt;
+        const frontH = (H - st.rostFrontH * st.nrSertare) / st.nrSertare;
+        const frontL = L - st.rostFrontL;
+        pushPart("front_s", `Fronturi sertar (Tip ${st.tipSertar})`, frontH, frontL, st.nrSertare, 2, 2, absFront);
+        pushPart("spate_s", `Spate sertar GTV (${st.spateH} mm)`, lw - 87, st.spateH, st.nrSertare, 1, 2, absCorp);
+        pushPart("fund_s", "Fund sertar GTV", lw - 75, st.nlSertar - 24, st.nrSertare, 1, 0, absCorp);
+      }
+
+      return parts;
+    }
+
+    function renderSvg(st) {
+      const boxW = 280, boxH = 175;
+      const scale = Math.min((boxW - 60) / st.L, (boxH - 40) / st.H);
+      const w = Math.max(40, st.L * scale);
+      const h = Math.max(50, st.H * scale);
+      const x = (boxW - w) / 2;
+      const y = (boxH - h) / 2;
+      const gPx = Math.max(3, st.g * scale);
+
+      let svg = `<svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
+      svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
+
+      if (st.montaj === "laterale_peste_fund") {
+        svg += `<rect x="${x}" y="${y + h - gPx}" width="${w}" height="${gPx}" fill="#d9a76a" />`;
+        svg += `<rect x="${x}" y="${y}" width="${gPx}" height="${h - gPx}" fill="#c48b4c" />`;
+        svg += `<rect x="${x + w - gPx}" y="${y}" width="${gPx}" height="${h - gPx}" fill="#c48b4c" />`;
+      } else if (st.montaj === "capac_fund_peste_laterale") {
+        svg += `<rect x="${x}" y="${y + h - gPx}" width="${w}" height="${gPx}" fill="#d9a76a" />`;
+        svg += `<rect x="${x}" y="${y + gPx}" width="${gPx}" height="${h - 2 * gPx}" fill="#c48b4c" />`;
+        svg += `<rect x="${x + w - gPx}" y="${y + gPx}" width="${gPx}" height="${h - 2 * gPx}" fill="#c48b4c" />`;
+      } else {
+        svg += `<rect x="${x}" y="${y}" width="${gPx}" height="${h}" fill="#c48b4c" />`;
+        svg += `<rect x="${x + w - gPx}" y="${y}" width="${gPx}" height="${h}" fill="#c48b4c" />`;
+        svg += `<rect x="${x + gPx}" y="${y + h - gPx}" width="${w - 2 * gPx}" height="${gPx}" fill="#d9a76a" />`;
+      }
+
+      if (st.topType === "capac_plin") {
+        const capX = st.montaj === "capac_fund_intre_laterale" ? x + gPx : x;
+        const capW = st.montaj === "capac_fund_intre_laterale" ? w - 2 * gPx : w;
+        svg += `<rect x="${capX}" y="${y}" width="${capW}" height="${gPx}" fill="#d9a76a" />`;
+      } else {
+        const travH = Math.max(3, st.latTrav * scale);
+        svg += `<rect x="${x + gPx}" y="${y}" width="${w - 2 * gPx}" height="${travH}" fill="#e6c499" stroke="#2b211b" stroke-width="1" />`;
+      }
+
+      if (st.mod === "sertare") {
+        const gap = Math.max(3, (h - 2 * gPx) / st.nrSertare);
+        for (let i = 0; i < st.nrSertare; i++) {
+          const sy = y + gPx + i * gap + 2;
+          const sh = Math.max(6, gap - 4);
+          svg += `<rect x="${x + gPx + 3}" y="${sy}" width="${Math.max(10, w - 2 * gPx - 6)}" height="${sh}" fill="#fff" stroke="#2b211b" stroke-width="1.2" rx="2" />`;
+        }
+      } else if (st.nrUsi === 1) {
+        svg += `<rect x="${x + 3}" y="${y + 3}" width="${Math.max(10, w - 6)}" height="${Math.max(12, h - 6)}" fill="none" stroke="#2b211b" stroke-width="1.4" />`;
+      } else if (st.nrUsi === 2) {
+        const halfW = Math.max(8, (w - 8) / 2);
+        svg += `<rect x="${x + 3}" y="${y + 3}" width="${halfW}" height="${Math.max(12, h - 6)}" fill="none" stroke="#2b211b" stroke-width="1.4" />`;
+        svg += `<rect x="${x + 5 + halfW}" y="${y + 3}" width="${halfW}" height="${Math.max(12, h - 6)}" fill="none" stroke="#2b211b" stroke-width="1.4" />`;
+      }
+
+      svg += `</svg>`;
+      document.getElementById("svgPreview").innerHTML = svg;
+    }
+
+    function cycleCant(current) {
+      return (current + 1) % 3;
+    }
+
+    function renderValWithCant(val, cantCount, onClickFn) {
+      const cls = cantCount === 1 ? "cant-1" : cantCount === 2 ? "cant-2" : "";
+      const span = document.createElement("span");
+      if (cls) span.className = cls;
+      span.textContent = val;
+      if (onClickFn) span.addEventListener("click", onClickFn);
+      return span;
+    }
+
+    function renderCurrentTable(parts) {
+      const tbody = document.getElementById("currentTableBody");
+      tbody.innerHTML = "";
+      parts.forEach((p) => {
+        const tr = document.createElement("tr");
+        const tdName = document.createElement("td");
+        tdName.textContent = p.name;
+
+        const tdL = document.createElement("td");
+        tdL.className = "num";
+        tdL.appendChild(renderValWithCant(p.L, p.cantL, () => {
+          manualOverrides[p.id] = {
+            cantL: cycleCant(p.cantL),
+            cantW: p.cantW
+          };
+          renderAll();
+        }));
+
+        const tdW = document.createElement("td");
+        tdW.className = "num";
+        tdW.appendChild(renderValWithCant(p.l, p.cantW, () => {
+          manualOverrides[p.id] = {
+            cantL: p.cantL,
+            cantW: cycleCant(p.cantW)
+          };
+          renderAll();
+        }));
+
+        const tdQty = document.createElement("td");
+        tdQty.className = "num";
+        tdQty.style.cursor = "default";
+        tdQty.textContent = p.qty;
+
+        const tdObs = document.createElement("td");
+        tdObs.textContent = p.obs;
+
+        tr.append(tdName, tdL, tdW, tdQty, tdObs);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderProjectList() {
+      const container = document.getElementById("projectList");
+      document.getElementById("projectCount").textContent = projectCorps.length;
+      container.innerHTML = "";
+
+      if (!projectCorps.length) {
+        container.innerHTML = `<p class="hint">Nu ai adăugat încă niciun corp în listă.</p>`;
+        return;
+      }
+
+      projectCorps.forEach((corp, idx) => {
+        const name = `Corp ${idx + 1}`;
+        const parts = computeParts(corp.state, corp.overrides || {});
+        const div = document.createElement("div");
+        div.className = "corp-block";
+
+        const head = document.createElement("div");
+        head.className = "corp-head";
+        head.innerHTML = `<strong>${name} — H ${corp.state.H} × L ${corp.state.L} × A ${corp.state.A} mm (${corp.state.g} mm)</strong>`;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger no-print";
+        delBtn.textContent = "Șterge";
+        delBtn.addEventListener("click", () => {
+          projectCorps.splice(idx, 1);
+          saveProject();
+          renderProjectList();
+        });
+        head.appendChild(delBtn);
+        div.appendChild(head);
+
+        const tbl = document.createElement("table");
+        tbl.innerHTML = `<thead><tr><th>Piesă</th><th style="text-align:right;">Lungime (L)</th><th style="text-align:right;">Lățime (l)</th><th style="text-align:right;">Buc</th><th>ABS / Observații</th></tr></thead>`;
+        const tb = document.createElement("tbody");
+
+        parts.forEach((p) => {
+          const tr = document.createElement("tr");
+          const tdN = document.createElement("td");
+          tdN.textContent = p.name;
+
+          const tdL = document.createElement("td");
+          tdL.className = "num";
+          tdL.appendChild(renderValWithCant(p.L, p.cantL, () => {
+            corp.overrides = corp.overrides || {};
+            corp.overrides[p.id] = { cantL: cycleCant(p.cantL), cantW: p.cantW };
+            saveProject();
+            renderProjectList();
+          }));
+
+          const tdW = document.createElement("td");
+          tdW.className = "num";
+          tdW.appendChild(renderValWithCant(p.l, p.cantW, () => {
+            corp.overrides = corp.overrides || {};
+            corp.overrides[p.id] = { cantL: p.cantL, cantW: cycleCant(p.cantW) };
+            saveProject();
+            renderProjectList();
+          }));
+
+          const tdQ = document.createElement("td");
+          tdQ.className = "num";
+          tdQ.style.cursor = "default";
+          tdQ.textContent = p.qty;
+
+          const tdO = document.createElement("td");
+          tdO.textContent = p.obs;
+
+          tr.append(tdN, tdL, tdW, tdQ, tdO);
+          tb.appendChild(tr);
+        });
+
+        tbl.appendChild(tb);
+        div.appendChild(tbl);
+        container.appendChild(div);
+      });
+    }
+
+    function saveProject() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps));
+      } catch (e) {}
+    }
+
+    function loadProject() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) projectCorps = JSON.parse(raw) || [];
+      } catch (e) {
+        projectCorps = [];
+      }
+    }
+
+    function exportCsv() {
+      const rows = [["Corp", "Piesa", "Lungime (L)", "Latime (l)", "Buc", "ABS / Observatii"]];
+      const listToExport = projectCorps.length
+        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, parts: computeParts(c.state, c.overrides || {}) }))
+        : [{ label: "Corp curent", parts: computeParts(getState(), manualOverrides) }];
+
+      listToExport.forEach((item) => {
+        item.parts.forEach((p) => {
+          rows.push([item.label, p.name, p.L, p.l, p.qty, p.obs]);
+        });
+      });
+
+      const csvContent = "\uFEFF" + rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "atelierulk_debitare.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderAll() {
+      const st = getState();
+      document.getElementById("latimeTraverseWrap").style.display = st.topType === "traverse" ? "flex" : "none";
+      document.getElementById("usiSection").style.display = st.mod === "usi" ? "block" : "none";
+      document.getElementById("sertareSection").style.display = st.mod === "sertare" ? "block" : "none";
+      document.getElementById("dimBadge").textContent = `H ${st.H} × L ${st.L} × A ${st.A} mm`;
+      document.getElementById("appRoot").classList.toggle("show-cant", showCantLines);
+      document.getElementById("toggleCantBtn").textContent = `Subliniere cant ABS: ${showCantLines ? "ON" : "OFF"}`;
+
+      renderSvg(st);
+      renderCurrentTable(computeParts(st, manualOverrides));
+      renderProjectList();
+    }
+
+    document.querySelectorAll("input, select").forEach((el) => {
+      el.addEventListener("input", () => {
+        if (el.name === "modCorp") manualOverrides = {};
+        renderAll();
+      });
+      el.addEventListener("change", () => {
+        if (el.name === "modCorp") manualOverrides = {};
+        renderAll();
+      });
+    });
+
+    document.getElementById("addCorpBtn").addEventListener("click", () => {
+      projectCorps.push({ state: getState(), overrides: { ...manualOverrides } });
+      saveProject();
+      renderProjectList();
+    });
+
+    document.getElementById("resetFormBtn").addEventListener("click", () => {
+      manualOverrides = {};
+      document.getElementById("hInput").value = 720;
+      document.getElementById("lInput").value = 600;
+      document.getElementById("aInput").value = 520;
+      document.getElementById("grosimeCorp").value = "18";
+      document.getElementById("montajCorp").value = "laterale_peste_fund";
+      document.getElementById("topType").value = "traverse";
+      document.getElementById("latimeTraverse").value = 100;
+      document.getElementById("absCorp").value = "0.4";
+      document.getElementById("absFront").value = "0.4";
+      document.getElementById("modUsi").checked = true;
+      document.getElementById("spatePfl").checked = true;
+      renderAll();
+    });
+
+    document.getElementById("toggleCantBtn").addEventListener("click", () => {
+      showCantLines = !showCantLines;
+      renderAll();
+    });
+
+    document.getElementById("clearProjectBtn").addEventListener("click", () => {
+      projectCorps = [];
+      saveProject();
+      renderProjectList();
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+    loadProject();
+    renderAll();
+  </script>
+</body>
+</html>
