@@ -1,0 +1,35 @@
+{
+  "name": "AtelieruL.K — mobilier la comandă",
+  "short_name": "AtelieruL.K",
+  "description": "Calculator cote de debitare, cantuire ABS și sertare GTV AXIS PRO",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#2b211b",
+  "lang": "ro",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+<!-- Configurare aplicație mobilă (PWA) -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2b211b">
+
+<!-- Compatibilitate iPhone / iPad (Safari) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AtelieruL.K">
+<link rel="apple-touch-icon" href="icon-192.png">
