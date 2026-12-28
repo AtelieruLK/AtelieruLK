@@ -180,9 +180,34 @@
       padding: 10px;
       min-height: 210px;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 8px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; }
-    th { background: #faf7f2; font-size: 0.82rem; color: var(--muted); }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: middle; }
+    th { background: #faf7f2; font-size: 0.8rem; color: var(--muted); }
+    .color-chip {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #faf7f2;
+      border: 1px dashed #cbbda9;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .color-chip:hover { background: var(--accent-soft); }
+    .row-color-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 170px;
+    }
+    .row-color-editor select,
+    .row-color-editor input {
+      height: 32px;
+      font-size: 0.82rem;
+      padding: 0 7px;
+    }
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; cursor: pointer; user-select: none; }
     .num:hover { background: #f3ece2; }
     .show-cant .cant-1 { display: inline-block; border-bottom: 2px solid var(--ink); padding-bottom: 1px; }
@@ -197,7 +222,7 @@
     .corp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
     @media print {
-      header, .no-print { display: none !important; }
+      header, .no-print, .row-color-editor { display: none !important; }
       body { background: #fff; }
       main { display: block; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 8px 0; }
@@ -252,7 +277,7 @@
       </div>
 
       <div class="color-box">
-        <div class="color-title">Culoare / Decor PAL (Egger &amp; Kronospan)</div>
+        <div class="color-title">Culoare / Decor PAL implicit (Egger &amp; Kronospan)</div>
         <div class="grid-2">
           <label>Producător
             <select id="palBrand">
@@ -387,23 +412,26 @@
       <div class="badge" id="dimBadge">H 720 × L 600 × A 520 mm</div>
       <div class="badge" id="colorBadge" style="margin-left:6px; background:#efe3d0;">Egger W1000 ST9 — Alb Premium</div>
       <div class="svg-wrap" id="svgPreview"></div>
-      <p class="hint">Click pe orice cotă (<b>L</b> sau <b>l</b>) în tabel pentru a schimba manual sublinierea ABS: 0 → 1 → 2 → 0 linii.</p>
+      <p class="hint">Click pe <b>Culoare / Decor</b> la orice reper pentru a alege sau adăuga codul/denumirea; click pe <b>L</b> sau <b>l</b> pentru sublinierea ABS.</p>
     </section>
 
     <section class="card full-span">
       <h2>Listă debitare corp curent</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Piesă</th>
-            <th style="text-align:right;">Lungime (L)</th>
-            <th style="text-align:right;">Lățime (l)</th>
-            <th style="text-align:right;">Buc</th>
-            <th>ABS / Observații</th>
-          </tr>
-        </thead>
-        <tbody id="currentTableBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Piesă</th>
+              <th>Culoare / Decor</th>
+              <th style="text-align:right;">Lungime (L)</th>
+              <th style="text-align:right;">Lățime (l)</th>
+              <th style="text-align:right;">Buc</th>
+              <th>ABS / Observații</th>
+            </tr>
+          </thead>
+          <tbody id="currentTableBody"></tbody>
+        </table>
+      </div>
     </section>
 
     <section class="card full-span">
@@ -416,7 +444,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v5";
+    const STORAGE_KEY = "atelierulk_proiect_v6";
     const DRAWER_TYPES = {
       A: { label: "Tip A (86 mm)", h: 86 },
       B: { label: "Tip B (116 mm)", h: 116 },
@@ -557,8 +585,15 @@
       ]
     };
 
+    const ALL_DECOR_OPTIONS = [
+      ...PAL_DECORURI.Egger.map((d) => `Egger ${d}`),
+      ...PAL_DECORURI.Kronospan.map((d) => `Kronospan ${d}`)
+    ];
+
     let showCantLines = true;
     let manualOverrides = {};
+    let partColorOverrides = {};
+    let openColorEditors = {};
     let projectCorps = [];
     let drawerTypes = ["B", "B", "C", "C", "C"];
 
@@ -622,6 +657,12 @@
       return `${st.palBrand} ${st.palCode}`;
     }
 
+    function getPartColor(st, partId, colorMap = {}) {
+      const customPartColor = (colorMap[partId] || "").trim();
+      if (customPartColor) return customPartColor;
+      return getPalLabel(st);
+    }
+
     function getState() {
       const H = Math.max(50, r(document.getElementById("hInput").value));
       const L = Math.max(50, r(document.getElementById("lInput").value));
@@ -663,7 +704,7 @@
       return `${parts.join(" + ")} ABS ${absVal} mm`;
     }
 
-    function computeParts(st, overrides = {}) {
+    function computeParts(st, overrides = {}, colorMap = {}) {
       const { H, L, A, g, montaj, topType, latTrav, absCorp, absFront, mod, spatePfl } = st;
       let latH = H;
       let fundL = L;
@@ -687,8 +728,16 @@
         const cL = ov.cantL !== undefined ? ov.cantL : defL;
         const cW = ov.cantW !== undefined ? ov.cantW : defW;
         parts.push({
-          id, name, L: r(len), l: r(wid), qty: r(qty),
-          cantL: cL, cantW: cW, absVal, obs: formatAbsText(cL, cW, absVal)
+          id,
+          name,
+          color: getPartColor(st, id, colorMap),
+          L: r(len),
+          l: r(wid),
+          qty: r(qty),
+          cantL: cL,
+          cantW: cW,
+          absVal,
+          obs: formatAbsText(cL, cW, absVal)
         });
       };
 
@@ -704,8 +753,16 @@
 
       if (spatePfl) {
         parts.push({
-          id: "pfl", name: "Spate PFL / HDF 3 mm", L: r(H - 2), l: r(L - 2), qty: 1,
-          cantL: 0, cantW: 0, absVal: absCorp, obs: "Fără cant (PFL/HDF)"
+          id: "pfl",
+          name: "Spate PFL / HDF 3 mm",
+          color: getPartColor(st, "pfl", colorMap),
+          L: r(H - 2),
+          l: r(L - 2),
+          qty: 1,
+          cantL: 0,
+          cantW: 0,
+          absVal: absCorp,
+          obs: "Fără cant (PFL/HDF)"
         });
       }
 
@@ -727,6 +784,62 @@
       }
 
       return parts;
+    }
+
+    function buildColorCell(partId, currentColor, defaultColor, editorKey, isOpenMap, getMap, onUpdateMap) {
+      const td = document.createElement("td");
+      const chip = document.createElement("span");
+      chip.className = "color-chip";
+      chip.textContent = currentColor;
+      chip.title = "Click pentru a alege sau adăuga culoarea reperului";
+      chip.addEventListener("click", () => {
+        isOpenMap[editorKey] = !isOpenMap[editorKey];
+        renderAll();
+      });
+      td.appendChild(chip);
+
+      if (isOpenMap[editorKey]) {
+        const box = document.createElement("div");
+        box.className = "row-color-editor";
+
+        const sel = document.createElement("select");
+        const optDefault = document.createElement("option");
+        optDefault.value = "";
+        optDefault.textContent = `Implicit (${defaultColor})`;
+        if (!getMap()[partId]) optDefault.selected = true;
+        sel.appendChild(optDefault);
+
+        ALL_DECOR_OPTIONS.forEach((optLabel) => {
+          const opt = document.createElement("option");
+          opt.value = optLabel;
+          opt.textContent = optLabel;
+          if (getMap()[partId] === optLabel) opt.selected = true;
+          sel.appendChild(opt);
+        });
+
+        sel.addEventListener("change", () => {
+          const m = getMap();
+          if (sel.value) m[partId] = sel.value;
+          else delete m[partId];
+          onUpdateMap(m);
+        });
+
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.placeholder = "Adaugă cod / denumire...";
+        inp.value = getMap()[partId] || "";
+        inp.addEventListener("input", () => {
+          const m = getMap();
+          if (inp.value.trim()) m[partId] = inp.value;
+          else delete m[partId];
+          onUpdateMap(m, true);
+        });
+
+        box.append(sel, inp);
+        td.appendChild(box);
+      }
+
+      return td;
     }
 
     function renderSvg(st) {
@@ -794,12 +907,37 @@
       return span;
     }
 
-    function renderCurrentTable(parts) {
+    function renderCurrentTable(st, parts) {
       const tbody = document.getElementById("currentTableBody");
       tbody.innerHTML = "";
+      const defColor = getPalLabel(st);
+
       parts.forEach((p) => {
         const tr = document.createElement("tr");
         const tdName = document.createElement("td"); tdName.textContent = p.name;
+
+        const tdColor = buildColorCell(
+          p.id,
+          p.color,
+          defColor,
+          `curr_${p.id}`,
+          openColorEditors,
+          () => partColorOverrides,
+          (newMap, skipFullRender) => {
+            partColorOverrides = newMap;
+            if (!skipFullRender) {
+              renderAll();
+            } else {
+              document.querySelectorAll(`#currentTableBody tr`).forEach((rowEl, idx) => {
+                if (parts[idx] && parts[idx].id === p.id) {
+                  const chip = rowEl.querySelector(".color-chip");
+                  if (chip) chip.textContent = getPartColor(st, p.id, partColorOverrides);
+                }
+              });
+            }
+          }
+        );
+
         const tdL = document.createElement("td"); tdL.className = "num";
         tdL.appendChild(renderValWithCant(p.L, p.cantL, () => {
           manualOverrides[p.id] = { cantL: cycleCant(p.cantL), cantW: p.cantW };
@@ -812,7 +950,7 @@
         }));
         const tdQty = document.createElement("td"); tdQty.className = "num"; tdQty.style.cursor = "default"; tdQty.textContent = p.qty;
         const tdObs = document.createElement("td"); tdObs.textContent = p.obs;
-        tr.append(tdName, tdL, tdW, tdQty, tdObs);
+        tr.append(tdName, tdColor, tdL, tdW, tdQty, tdObs);
         tbody.appendChild(tr);
       });
     }
@@ -826,7 +964,8 @@
         return;
       }
       projectCorps.forEach((corp, idx) => {
-        const parts = computeParts(corp.state, corp.overrides || {});
+        corp.partColors = corp.partColors || {};
+        const parts = computeParts(corp.state, corp.overrides || {}, corp.partColors);
         const palInfo = getPalLabel(corp.state);
         const div = document.createElement("div"); div.className = "corp-block";
         const head = document.createElement("div"); head.className = "corp-head";
@@ -834,12 +973,35 @@
         const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "danger no-print"; delBtn.textContent = "Șterge";
         delBtn.addEventListener("click", () => { projectCorps.splice(idx, 1); saveProject(); renderProjectList(); });
         head.appendChild(delBtn); div.appendChild(head);
+
+        const wrap = document.createElement("div"); wrap.className = "table-wrap";
         const tbl = document.createElement("table");
-        tbl.innerHTML = `<thead><tr><th>Piesă</th><th style="text-align:right;">Lungime (L)</th><th style="text-align:right;">Lățime (l)</th><th style="text-align:right;">Buc</th><th>ABS / Observații</th></tr></thead>`;
+        tbl.innerHTML = `<thead><tr><th>Piesă</th><th>Culoare / Decor</th><th style="text-align:right;">Lungime (L)</th><th style="text-align:right;">Lățime (l)</th><th style="text-align:right;">Buc</th><th>ABS / Observații</th></tr></thead>`;
         const tb = document.createElement("tbody");
-        parts.forEach((p) => {
+
+        parts.forEach((p, pIdx) => {
           const tr = document.createElement("tr");
           const tdN = document.createElement("td"); tdN.textContent = p.name;
+
+          const tdColor = buildColorCell(
+            p.id,
+            p.color,
+            palInfo,
+            `proj_${idx}_${p.id}`,
+            openColorEditors,
+            () => corp.partColors,
+            (newMap, skipFullRender) => {
+              corp.partColors = newMap;
+              saveProject();
+              if (!skipFullRender) {
+                renderProjectList();
+              } else {
+                const chip = tb.children[pIdx] && tb.children[pIdx].querySelector(".color-chip");
+                if (chip) chip.textContent = getPartColor(corp.state, p.id, corp.partColors);
+              }
+            }
+          );
+
           const tdL = document.createElement("td"); tdL.className = "num";
           tdL.appendChild(renderValWithCant(p.L, p.cantL, () => {
             corp.overrides = corp.overrides || {};
@@ -854,9 +1016,10 @@
           }));
           const tdQ = document.createElement("td"); tdQ.className = "num"; tdQ.style.cursor = "default"; tdQ.textContent = p.qty;
           const tdO = document.createElement("td"); tdO.textContent = p.obs;
-          tr.append(tdN, tdL, tdW, tdQ, tdO); tb.appendChild(tr);
+          tr.append(tdN, tdColor, tdL, tdW, tdQ, tdO); tb.appendChild(tr);
         });
-        tbl.appendChild(tb); div.appendChild(tbl); container.appendChild(div);
+
+        tbl.appendChild(tb); wrap.appendChild(tbl); div.appendChild(wrap); container.appendChild(div);
       });
     }
 
@@ -864,11 +1027,11 @@
     function loadProject() { try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) projectCorps = JSON.parse(raw) || []; } catch (e) { projectCorps = []; } }
 
     function exportCsv() {
-      const rows = [["Corp", "Decor PAL", "Piesa", "Lungime (L)", "Latime (l)", "Buc", "ABS / Observatii"]];
+      const rows = [["Corp", "Piesa", "Culoare / Decor", "Lungime (L)", "Latime (l)", "Buc", "ABS / Observatii"]];
       const listToExport = projectCorps.length
-        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, pal: getPalLabel(c.state), parts: computeParts(c.state, c.overrides || {}) }))
-        : [{ label: "Corp curent", pal: getPalLabel(getState()), parts: computeParts(getState(), manualOverrides) }];
-      listToExport.forEach((item) => item.parts.forEach((p) => rows.push([item.label, item.pal, p.name, p.L, p.l, p.qty, p.obs])));
+        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, parts: computeParts(c.state, c.overrides || {}, c.partColors || {}) }))
+        : [{ label: "Corp curent", parts: computeParts(getState(), manualOverrides, partColorOverrides) }];
+      listToExport.forEach((item) => item.parts.forEach((p) => rows.push([item.label, p.name, p.color, p.L, p.l, p.qty, p.obs])));
       const csvContent = "\uFEFF" + rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -893,7 +1056,7 @@
         `<span style="font-size:0.8rem;color:#665d55;">Spate: LW − 87 mm (86 / 116 / 168 / 199 mm) • Fund: (LW − 75) × (NL − 24) mm</span>`;
 
       renderSvg(st);
-      renderCurrentTable(computeParts(st, manualOverrides));
+      renderCurrentTable(st, computeParts(st, manualOverrides, partColorOverrides));
       renderProjectList();
     }
 
@@ -922,12 +1085,18 @@
     });
 
     document.getElementById("addCorpBtn").addEventListener("click", () => {
-      projectCorps.push({ state: getState(), overrides: { ...manualOverrides } });
+      projectCorps.push({
+        state: getState(),
+        overrides: { ...manualOverrides },
+        partColors: { ...partColorOverrides }
+      });
       saveProject(); renderProjectList();
     });
 
     document.getElementById("resetFormBtn").addEventListener("click", () => {
       manualOverrides = {};
+      partColorOverrides = {};
+      openColorEditors = {};
       drawerTypes = ["B", "B", "C", "C", "C"];
       document.getElementById("hInput").value = 720;
       document.getElementById("lInput").value = 600;
