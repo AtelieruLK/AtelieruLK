@@ -188,6 +188,13 @@
       color: var(--ink);
       margin-bottom: 8px;
     }
+    .project-name-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #faf7f2;
+    }
     .svg-wrap {
       display: flex;
       justify-content: center;
@@ -385,7 +392,11 @@
       <div id="sertareSection" style="display:none; margin-top:12px;">
         <div class="grid-2">
           <label>Număr sertare (1–5)
-            <input type="number" id="nrSertare" value="3" min="1" max="5" step="1" />
+            <div class="row-inline" style="margin-top:0;">
+              <button type="button" class="secondary" id="decSertareBtn" style="width:42px; padding:0;">−</button>
+              <input type="number" id="nrSertare" value="3" min="1" max="5" step="1" style="flex:1; min-width:64px; text-align:center;" />
+              <button type="button" class="secondary" id="incSertareBtn" style="width:42px; padding:0;">+</button>
+            </div>
           </label>
           <label>Glisieră NL (mm)
             <select id="nlSertar">
@@ -461,12 +472,20 @@
           <button type="button" class="danger" id="clearProjectBtn">Șterge tot proiectul</button>
         </div>
       </div>
+
+      <div class="project-name-box no-print">
+        <label>Nume comandă / proiect
+          <input type="text" id="projectNameInput" placeholder="Scrie aici numele comenzii (ex: Comandă bucătărie Savin)" />
+        </label>
+      </div>
+
       <div id="projectList"></div>
     </section>
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v7";
+    const STORAGE_KEY = "atelierulk_proiect_v8";
+    const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const DRAWER_TYPES = {
       A: { label: "Tip A (86 mm)", h: 86 },
       B: { label: "Tip B (116 mm)", h: 116 },
@@ -621,6 +640,26 @@
 
     const r = (v) => Math.round(Number(v) || 0);
 
+    function getProjectName() {
+      const inp = document.getElementById("projectNameInput");
+      return (inp ? inp.value : "").trim();
+    }
+
+    function saveProjectName() {
+      try {
+        localStorage.setItem(PROJECT_NAME_KEY, getProjectName());
+      } catch (e) {}
+    }
+
+    function loadProjectName() {
+      try {
+        const saved = localStorage.getItem(PROJECT_NAME_KEY);
+        if (saved && document.getElementById("projectNameInput")) {
+          document.getElementById("projectNameInput").value = saved;
+        }
+      } catch (e) {}
+    }
+
     function updateNetworkBadge() {
       const pill = document.getElementById("netStatusPill");
       if (!pill) return;
@@ -636,7 +675,7 @@
     function registerOfflineServiceWorker() {
       if (!("serviceWorker" in navigator)) return;
       const swCode = `
-        const CACHE_NAME = "atelierulk-offline-v1";
+        const CACHE_NAME = "atelierulk-offline-v2";
         const ASSETS = [
           "./",
           "./index.html",
@@ -728,6 +767,13 @@
         row.append(lbl, sel);
         container.appendChild(row);
       }
+    }
+
+    function setDrawerCount(nextVal) {
+      const clamped = Math.min(5, Math.max(1, r(nextVal) || 1));
+      document.getElementById("nrSertare").value = clamped;
+      syncDrawerSelectors();
+      renderAll();
     }
 
     function getPalLabel(st) {
@@ -1105,17 +1151,18 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v6");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
         if (raw) projectCorps = JSON.parse(raw) || [];
       } catch (e) { projectCorps = []; }
     }
 
     function exportCsv() {
-      const rows = [["Corp", "Piesa", "Culoare / Decor", "Lungime (L)", "Latime (l)", "Buc", "ABS / Observatii"]];
+      const cmdName = getProjectName();
+      const rows = [["Comanda", "Corp", "Piesa", "Culoare / Decor", "Lungime (L)", "Latime (l)", "Buc", "ABS / Observatii"]];
       const listToExport = projectCorps.length
         ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, parts: computeParts(c.state, c.overrides || {}, c.partColors || {}) }))
         : [{ label: "Corp curent", parts: computeParts(getState(), manualOverrides, partColorOverrides) }];
-      listToExport.forEach((item) => item.parts.forEach((p) => rows.push([item.label, p.name, p.color, p.L, p.l, p.qty, p.obs])));
+      listToExport.forEach((item) => item.parts.forEach((p) => rows.push([cmdName, item.label, p.name, p.color, p.L, p.l, p.qty, p.obs])));
       const csvContent = "\uFEFF" + rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -1128,9 +1175,17 @@
         return `<span style="text-decoration:underline;">${val}</span>`;
       }
       if (cantCount === 2) {
-        return `<span style="border-bottom:3px double #221c18;">${val}</span>`;
+        return `<span style="text-decoration:underline;">${val}</span><strong>=</strong>`;
       }
       return `${val}`;
+    }
+
+    function sanitizeFilenamePart(str) {
+      return (str || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/gi, "_")
+        .replace(/^_+|_+$/g, "");
     }
 
     function exportProjectWord() {
@@ -1139,12 +1194,18 @@
         return;
       }
 
+      const cmdName = getProjectName();
+      const cmdLine = cmdName
+        ? `<p style="font-family:Calibri,Arial,sans-serif;font-size:12pt;font-weight:bold;color:#221c18;margin:0 0 6pt 0;">Comandă / Proiect: ${cmdName}</p>`
+        : "";
+
       let bodyHtml = `
         <h1 style="font-family:Calibri,Arial,sans-serif;font-size:18pt;margin:0 0 4pt 0;color:#2b211b;">
           AtelieruL.K — Listă debitare proiect
         </h1>
+        ${cmdLine}
         <p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;color:#665d55;margin:0 0 14pt 0;">
-          Total corpuri: <strong>${projectCorps.length}</strong> • Cote de produs finit (fără scădere cant ABS)
+          Total corpuri: <strong>${projectCorps.length}</strong> • Cote de produs finit (fără scădere cant ABS; subliniere = 1 cant, subliniere + "=" = 2 canturi)
         </p>
       `;
 
@@ -1199,11 +1260,13 @@
         </html>
       `;
 
+      const safePart = sanitizeFilenamePart(cmdName);
+      const fileName = safePart ? `atelierulk_${safePart}.doc` : "atelierulk_lista_proiect.doc";
       const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "atelierulk_lista_proiect.doc";
+      a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1229,6 +1292,18 @@
       renderProjectList();
     }
 
+    document.getElementById("projectNameInput").addEventListener("input", saveProjectName);
+
+    document.getElementById("decSertareBtn").addEventListener("click", () => {
+      const current = r(document.getElementById("nrSertare").value) || 3;
+      setDrawerCount(current - 1);
+    });
+
+    document.getElementById("incSertareBtn").addEventListener("click", () => {
+      const current = r(document.getElementById("nrSertare").value) || 3;
+      setDrawerCount(current + 1);
+    });
+
     document.getElementById("palBrand").addEventListener("change", () => {
       syncPalCodes();
       renderAll();
@@ -1240,7 +1315,7 @@
     });
 
     document.querySelectorAll("input, select").forEach((el) => {
-      if (el.id === "palBrand" || el.id === "palFilter") return;
+      if (el.id === "palBrand" || el.id === "palFilter" || el.id === "projectNameInput") return;
       el.addEventListener("input", () => {
         if (el.id === "nrSertare") syncDrawerSelectors();
         if (el.name === "modCorp") manualOverrides = {};
@@ -1298,6 +1373,7 @@
 
     updateNetworkBadge();
     registerOfflineServiceWorker();
+    loadProjectName();
     loadProject();
     syncPalCodes();
     syncDrawerSelectors();
