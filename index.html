@@ -130,11 +130,28 @@
       text-align: right;
       min-width: 56px;
     }
+    .qty-input {
+      width: 62px;
+      height: 30px;
+      padding: 0 6px;
+      text-align: right;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .qty-print-text { display: none; font-weight: 700; }
     .mini-btn {
       height: 30px;
       padding: 0 10px;
       font-size: 0.78rem;
       border-radius: 7px;
+    }
+    .divider-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #faf7f2;
     }
     .obs-box {
       display: flex;
@@ -287,6 +304,7 @@
     }
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; cursor: pointer; user-select: none; }
     .num:hover { background: #f3ece2; }
+    .qty-cell { text-align: right; font-variant-numeric: tabular-nums; }
     .show-cant .cant-1 { display: inline-block; border-bottom: 2px solid var(--ink); padding-bottom: 1px; }
     .show-cant .cant-2 {
       display: inline-block;
@@ -299,8 +317,8 @@
     .corp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
     @media print {
-      header, .no-print, .row-color-editor, .obs-input, .obs-chips, .manual-entry-row { display: none !important; }
-      .obs-print-text { display: inline !important; }
+      header, .no-print, .row-color-editor, .obs-input, .obs-chips, .manual-entry-row, .qty-input { display: none !important; }
+      .obs-print-text, .qty-print-text { display: inline !important; }
       body { background: #fff; }
       main { display: block; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 8px 0; }
@@ -352,6 +370,7 @@
         <label>Montaj corp
           <select id="montajCorp">
             <option value="laterale_peste_fund" selected>Laterale peste fund</option>
+            <option value="laterale_fund_capac_intre">Laterale peste fund &amp; capac între laterale</option>
             <option value="capac_fund_peste_laterale">Capac / fund peste laterale</option>
             <option value="capac_fund_intre_laterale">Capac / fund între laterale</option>
           </select>
@@ -408,6 +427,21 @@
             <option value="2">2 mm</option>
           </select>
         </label>
+      </div>
+
+      <div class="divider-box">
+        <span class="check-pill"><input type="checkbox" id="despartitorMijloc" /> Despărțitor pe mijloc (corp lung)</span>
+        <div id="dividerShelvesWrap" style="display:none; margin-top:10px;">
+          <div class="grid-2">
+            <label>Rafturi stânga
+              <input type="number" id="rafturiStanga" value="1" min="0" step="1" />
+            </label>
+            <label>Rafturi dreapta
+              <input type="number" id="rafturiDreapta" value="1" min="0" step="1" />
+            </label>
+          </div>
+          <div class="hint" id="dividerHint"></div>
+        </div>
       </div>
 
       <div class="row-inline" style="margin-top:12px;">
@@ -541,7 +575,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v11";
+    const STORAGE_KEY = "atelierulk_proiect_v12";
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const QUICK_OBS = [
       "Canal LED",
@@ -699,6 +733,7 @@
     let manualOverrides = {};
     let partColorOverrides = {};
     let partObsOverrides = {};
+    let qtyOverrides = {};
     let customPartsList = [];
     let openColorEditors = {};
     let projectCorps = [];
@@ -824,12 +859,17 @@
       const latTrav = Math.max(20, r(document.getElementById("latimeTraverse").value) || 100);
       const absCorp = document.getElementById("absCorp").value;
       const absFront = document.getElementById("absFront").value;
+      const despartitorMijloc = document.getElementById("despartitorMijloc").checked;
+      const rafturiStanga = Math.max(0, r(document.getElementById("rafturiStanga").value));
+      const rafturiDreapta = Math.max(0, r(document.getElementById("rafturiDreapta").value));
       const mod = document.querySelector('input[name="modCorp"]:checked').value;
       const spatePfl = document.getElementById("spatePfl").checked;
       const nrSertare = Math.min(5, Math.max(1, r(document.getElementById("nrSertare").value) || 3));
 
       return {
-        H, L, A, g, montaj, topType, latTrav, absCorp, absFront, mod, spatePfl,
+        H, L, A, g, montaj, topType, latTrav, absCorp, absFront,
+        despartitorMijloc, rafturiStanga, rafturiDreapta,
+        mod, spatePfl,
         palBrand: document.getElementById("palBrand").value,
         palCode: document.getElementById("palCode").value,
         palCustom: document.getElementById("palCustom").value,
@@ -847,13 +887,13 @@
       };
     }
 
-    function computeParts(st, overrides = {}, colorMap = {}, obsMap = {}, extraParts = []) {
-      const { H, L, A, g, montaj, topType, latTrav, absCorp, absFront, mod, spatePfl } = st;
+    function computeParts(st, overrides = {}, colorMap = {}, obsMap = {}, extraParts = [], qtyMap = {}) {
+      const { H, L, A, g, montaj, topType, latTrav, absCorp, absFront, despartitorMijloc, rafturiStanga, rafturiDreapta, mod, spatePfl } = st;
       let latH = H;
       let fundL = L;
 
-      if (montaj === "laterale_peste_fund") {
-        latH = H - g;
+      if (montaj === "laterale_peste_fund" || montaj === "laterale_fund_capac_intre") {
+        latH = H;
         fundL = L;
       } else if (montaj === "capac_fund_peste_laterale") {
         latH = H - 2 * g;
@@ -866,6 +906,14 @@
       const lInt = L - 2 * g;
       const parts = [];
 
+      const resolveQty = (id, defaultQty) => {
+        const customQ = qtyMap[id];
+        if (customQ !== undefined && customQ !== null && customQ !== "") {
+          return Math.max(0, r(customQ));
+        }
+        return r(defaultQty);
+      };
+
       const pushPart = (id, name, len, wid, qty, defL, defW, absVal) => {
         const ov = overrides[id] || {};
         const cL = ov.cantL !== undefined ? ov.cantL : defL;
@@ -876,7 +924,7 @@
           color: getPartColor(st, id, colorMap),
           L: r(len),
           l: r(wid),
-          qty: r(qty),
+          qty: resolveQty(id, qty),
           cantL: cL,
           cantW: cW,
           absVal,
@@ -889,7 +937,9 @@
       pushPart("fund", "Fund / Bază", fundL, A, 1, 1, 2, absCorp);
 
       if (topType === "capac_plin") {
-        const capL = montaj === "capac_fund_intre_laterale" ? L - 2 * g : L;
+        const capL = (montaj === "capac_fund_intre_laterale" || montaj === "laterale_fund_capac_intre")
+          ? L - 2 * g
+          : L;
         pushPart("top_cap", "Capac superior", capL, A, 1, 1, 2, absCorp);
       } else {
         pushPart("top_trav", "Traverse / șipci sus", lInt, latTrav, 2, 1, 0, absCorp);
@@ -902,13 +952,24 @@
           color: getPartColor(st, "pfl", colorMap),
           L: r(H - 2),
           l: r(L - 2),
-          qty: 1,
+          qty: resolveQty("pfl", 1),
           cantL: 0,
           cantW: 0,
           absVal: absCorp,
           obs: obsMap["pfl"] || "",
           isManual: false
         });
+      }
+
+      if (despartitorMijloc) {
+        pushPart("desp_mij", "Despărțitor mijloc", H - 2 * g, A - 10, 1, 1, 0, absCorp);
+        const sideL = (L - 3 * g) / 2;
+        if (rafturiStanga > 0) {
+          pushPart("raft_st", "Rafturi stânga", sideL, A - 20, rafturiStanga, 1, 0, absCorp);
+        }
+        if (rafturiDreapta > 0) {
+          pushPart("raft_dr", "Rafturi dreapta", sideL, A - 20, rafturiDreapta, 1, 0, absCorp);
+        }
       }
 
       if (mod === "usi") {
@@ -938,7 +999,7 @@
           color: (ep.color || "").trim() || getPalLabel(st),
           L: r(ep.L),
           l: r(ep.l),
-          qty: Math.max(1, r(ep.qty) || 1),
+          qty: Math.max(0, r(ep.qty ?? 1)),
           cantL: cL,
           cantW: cW,
           absVal: absCorp,
@@ -949,6 +1010,31 @@
       });
 
       return parts;
+    }
+
+    function buildQtyCell(currentQty, onChangeFn) {
+      const td = document.createElement("td");
+      td.className = "qty-cell";
+
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.className = "qty-input";
+      inp.min = "0";
+      inp.step = "1";
+      inp.value = currentQty;
+
+      const printSpan = document.createElement("span");
+      printSpan.className = "qty-print-text";
+      printSpan.textContent = currentQty;
+
+      inp.addEventListener("input", () => {
+        const val = Math.max(0, r(inp.value));
+        printSpan.textContent = val;
+        onChangeFn(val);
+      });
+
+      td.append(inp, printSpan);
+      return td;
     }
 
     function buildColorCell(partId, currentColor, defaultColor, editorKey, isOpenMap, getMap, onUpdateMap) {
@@ -1183,6 +1269,10 @@
         svg += `<rect x="${x}" y="${y + h - gPx}" width="${w}" height="${gPx}" fill="#d9a76a" />`;
         svg += `<rect x="${x}" y="${y}" width="${gPx}" height="${h - gPx}" fill="#c48b4c" />`;
         svg += `<rect x="${x + w - gPx}" y="${y}" width="${gPx}" height="${h - gPx}" fill="#c48b4c" />`;
+      } else if (st.montaj === "laterale_fund_capac_intre") {
+        svg += `<rect x="${x}" y="${y + h - gPx}" width="${w}" height="${gPx}" fill="#d9a76a" />`;
+        svg += `<rect x="${x}" y="${y}" width="${gPx}" height="${h - gPx}" fill="#c48b4c" />`;
+        svg += `<rect x="${x + w - gPx}" y="${y}" width="${gPx}" height="${h - gPx}" fill="#c48b4c" />`;
       } else if (st.montaj === "capac_fund_peste_laterale") {
         svg += `<rect x="${x}" y="${y + h - gPx}" width="${w}" height="${gPx}" fill="#d9a76a" />`;
         svg += `<rect x="${x}" y="${y + gPx}" width="${gPx}" height="${h - 2 * gPx}" fill="#c48b4c" />`;
@@ -1194,12 +1284,21 @@
       }
 
       if (st.topType === "capac_plin") {
-        const capX = st.montaj === "capac_fund_intre_laterale" ? x + gPx : x;
-        const capW = st.montaj === "capac_fund_intre_laterale" ? w - 2 * gPx : w;
+        const capX = (st.montaj === "capac_fund_intre_laterale" || st.montaj === "laterale_fund_capac_intre")
+          ? x + gPx
+          : x;
+        const capW = (st.montaj === "capac_fund_intre_laterale" || st.montaj === "laterale_fund_capac_intre")
+          ? w - 2 * gPx
+          : w;
         svg += `<rect x="${capX}" y="${y}" width="${capW}" height="${gPx}" fill="#d9a76a" />`;
       } else {
         const travH = Math.max(3, st.latTrav * scale);
         svg += `<rect x="${x + gPx}" y="${y}" width="${w - 2 * gPx}" height="${travH}" fill="#e6c499" stroke="#2b211b" stroke-width="1" />`;
+      }
+
+      if (st.despartitorMijloc) {
+        const midX = x + w / 2 - gPx / 2;
+        svg += `<rect x="${midX}" y="${y + gPx}" width="${gPx}" height="${Math.max(8, h - 2 * gPx)}" fill="#c48b4c" />`;
       }
 
       if (st.mod === "sertare") {
@@ -1281,7 +1380,14 @@
           }
           renderAll();
         }));
-        const tdQty = document.createElement("td"); tdQty.className = "num"; tdQty.style.cursor = "default"; tdQty.textContent = p.qty;
+
+        const tdQty = buildQtyCell(p.qty, (nextQty) => {
+          if (p.isManual && customPartsList[p.manualIndex]) {
+            customPartsList[p.manualIndex].qty = nextQty;
+          } else {
+            qtyOverrides[p.id] = nextQty;
+          }
+        });
 
         let removeBtn = null;
         if (p.isManual) {
@@ -1328,8 +1434,9 @@
       projectCorps.forEach((corp, idx) => {
         corp.partColors = corp.partColors || {};
         corp.partObs = corp.partObs || {};
+        corp.qtyOverrides = corp.qtyOverrides || {};
         corp.customParts = corp.customParts || [];
-        const parts = computeParts(corp.state, corp.overrides || {}, corp.partColors, corp.partObs, corp.customParts);
+        const parts = computeParts(corp.state, corp.overrides || {}, corp.partColors, corp.partObs, corp.customParts, corp.qtyOverrides);
         const palInfo = getPalLabel(corp.state);
         const div = document.createElement("div"); div.className = "corp-block";
         const head = document.createElement("div"); head.className = "corp-head";
@@ -1386,7 +1493,15 @@
             }
             saveProject(); renderProjectList();
           }));
-          const tdQ = document.createElement("td"); tdQ.className = "num"; tdQ.style.cursor = "default"; tdQ.textContent = p.qty;
+
+          const tdQ = buildQtyCell(p.qty, (nextQty) => {
+            if (p.isManual && corp.customParts[p.manualIndex]) {
+              corp.customParts[p.manualIndex].qty = nextQty;
+            } else {
+              corp.qtyOverrides[p.id] = nextQty;
+            }
+            saveProject();
+          });
 
           let removeBtn = null;
           if (p.isManual) {
@@ -1430,7 +1545,7 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v11") || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
         if (raw) projectCorps = JSON.parse(raw) || [];
       } catch (e) { projectCorps = []; }
     }
@@ -1439,8 +1554,8 @@
       const cmdName = getProjectName();
       const rows = [["Comanda", "Corp", "Piesa", "Culoare / Decor", "Lungime (L)", "Latime (l)", "Buc", "Observatii"]];
       const listToExport = projectCorps.length
-        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, parts: computeParts(c.state, c.overrides || {}, c.partColors || {}, c.partObs || {}, c.customParts || []) }))
-        : [{ label: "Corp curent", parts: computeParts(getState(), manualOverrides, partColorOverrides, partObsOverrides, customPartsList) }];
+        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, parts: computeParts(c.state, c.overrides || {}, c.partColors || {}, c.partObs || {}, c.customParts || [], c.qtyOverrides || {}) }))
+        : [{ label: "Corp curent", parts: computeParts(getState(), manualOverrides, partColorOverrides, partObsOverrides, customPartsList, qtyOverrides) }];
       listToExport.forEach((item) => item.parts.forEach((p) => rows.push([cmdName, item.label, p.name, p.color, p.L, p.l, p.qty, p.obs])));
       const csvContent = "\uFEFF" + rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -1491,7 +1606,7 @@
       projectCorps.forEach((corp, idx) => {
         const st = corp.state;
         const palInfo = getPalLabel(st);
-        const parts = computeParts(st, corp.overrides || {}, corp.partColors || {}, corp.partObs || {}, corp.customParts || []);
+        const parts = computeParts(st, corp.overrides || {}, corp.partColors || {}, corp.partObs || {}, corp.customParts || [], corp.qtyOverrides || {});
 
         bodyHtml += `
           <h2 style="font-family:Calibri,Arial,sans-serif;font-size:12pt;color:#221c18;margin:14pt 0 6pt 0;border-bottom:1px solid #bbb;padding-bottom:3pt;">
@@ -1575,7 +1690,11 @@
     function renderAll() {
       const st = getState();
       const lw = st.L - 2 * st.g;
+      const sideL = r((st.L - 3 * st.g) / 2);
       document.getElementById("latimeTraverseWrap").style.display = st.topType === "traverse" ? "flex" : "none";
+      document.getElementById("dividerShelvesWrap").style.display = st.despartitorMijloc ? "block" : "none";
+      document.getElementById("dividerHint").textContent =
+        `Despărțitor: ${r(st.H - 2 * st.g)} × ${r(st.A - 10)} mm • Rafturi stânga/dreapta: ${sideL} × ${r(st.A - 20)} mm`;
       document.getElementById("usiSection").style.display = st.mod === "usi" ? "block" : "none";
       document.getElementById("sertareSection").style.display = st.mod === "sertare" ? "block" : "none";
       document.getElementById("dimBadge").textContent = `H ${st.H} × L ${st.L} × A ${st.A} mm`;
@@ -1589,7 +1708,7 @@
         `<span style="font-size:0.8rem;color:#665d55;">Spate: LW − 87 mm (86 / 116 / 168 / 199 mm) • Fund: (LW − 75) × (NL − 24) mm</span>`;
 
       renderSvg(st);
-      renderCurrentTable(st, computeParts(st, manualOverrides, partColorOverrides, partObsOverrides, customPartsList));
+      renderCurrentTable(st, computeParts(st, manualOverrides, partColorOverrides, partObsOverrides, customPartsList, qtyOverrides));
       renderProjectList();
     }
 
@@ -1635,6 +1754,7 @@
         overrides: { ...manualOverrides },
         partColors: { ...partColorOverrides },
         partObs: { ...partObsOverrides },
+        qtyOverrides: { ...qtyOverrides },
         customParts: customPartsList.map((item) => ({ ...item }))
       });
       saveProject(); renderProjectList();
@@ -1644,6 +1764,7 @@
       manualOverrides = {};
       partColorOverrides = {};
       partObsOverrides = {};
+      qtyOverrides = {};
       customPartsList = [];
       openColorEditors = {};
       drawerTypes = ["B", "B", "C", "C", "C"];
@@ -1656,6 +1777,9 @@
       document.getElementById("latimeTraverse").value = 100;
       document.getElementById("absCorp").value = "0.4";
       document.getElementById("absFront").value = "0.4";
+      document.getElementById("despartitorMijloc").checked = false;
+      document.getElementById("rafturiStanga").value = 1;
+      document.getElementById("rafturiDreapta").value = 1;
       document.getElementById("palBrand").value = "Egger";
       document.getElementById("palFilter").value = "";
       document.getElementById("palCustom").value = "";
