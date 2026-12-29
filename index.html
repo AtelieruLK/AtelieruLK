@@ -116,6 +116,38 @@
       color: var(--ink);
       background: #fff;
     }
+    .obs-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 170px;
+    }
+    .obs-input {
+      height: 32px;
+      font-size: 0.82rem;
+      padding: 0 7px;
+      width: 100%;
+    }
+    .obs-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .obs-chip {
+      border: 1px solid #cbbda9;
+      background: #faf7f2;
+      color: var(--ink);
+      border-radius: 999px;
+      height: 22px;
+      padding: 0 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .obs-chip:hover {
+      background: var(--accent-soft);
+    }
+    .obs-print-text { display: none; }
     .row-inline { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
     .check-pill {
       display: inline-flex;
@@ -247,7 +279,8 @@
     .corp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
     @media print {
-      header, .no-print, .row-color-editor { display: none !important; }
+      header, .no-print, .row-color-editor, .obs-input, .obs-chips { display: none !important; }
+      .obs-print-text { display: inline !important; }
       body { background: #fff; }
       main { display: block; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 8px 0; }
@@ -459,7 +492,7 @@
               <th style="text-align:right;">Lungime (L)</th>
               <th style="text-align:right;">Lățime (l)</th>
               <th style="text-align:right;">Buc</th>
-              <th>ABS / Observații</th>
+              <th>Observații</th>
             </tr>
           </thead>
           <tbody id="currentTableBody"></tbody>
@@ -488,8 +521,15 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v8";
+    const STORAGE_KEY = "atelierulk_proiect_v10";
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
+    const QUICK_OBS = [
+      "Canal LED",
+      "Decupaj",
+      "Canal falț",
+      "MDF vopsit"
+    ];
+
     const DRAWER_TYPES = {
       A: { label: "Tip A (86 mm)", h: 86 },
       B: { label: "Tip B (116 mm)", h: 116 },
@@ -638,6 +678,7 @@
     let showCantLines = true;
     let manualOverrides = {};
     let partColorOverrides = {};
+    let partObsOverrides = {};
     let openColorEditors = {};
     let projectCorps = [];
     let drawerTypes = ["B", "B", "C", "C", "C"];
@@ -678,47 +719,7 @@
 
     function registerOfflineServiceWorker() {
       if (!("serviceWorker" in navigator)) return;
-      const swCode = `
-        const CACHE_NAME = "atelierulk-offline-v2";
-        const ASSETS = [
-          "./",
-          "./index.html",
-          "./manifest.json",
-          "./logo.png",
-          "./icon-192.png",
-          "./icon-512.png"
-        ];
-        self.addEventListener("install", (event) => {
-          event.waitUntil(
-            caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).catch(() => {})).then(() => self.skipWaiting())
-          );
-        });
-        self.addEventListener("activate", (event) => {
-          event.waitUntil(
-            caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())
-          );
-        });
-        self.addEventListener("fetch", (event) => {
-          if (event.request.method !== "GET") return;
-          event.respondWith(
-            caches.match(event.request).then((cached) => {
-              const networkFetch = fetch(event.request).then((res) => {
-                if (res && res.status === 200) {
-                  const copy = res.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-                }
-                return res;
-              }).catch(() => cached);
-              return cached || networkFetch;
-            })
-          );
-        });
-      `;
-      try {
-        const blob = new Blob([swCode], { type: "application/javascript" });
-        const swUrl = URL.createObjectURL(blob);
-        navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(() => {});
-      } catch (e) {}
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
     }
 
     function syncPalCodes(selectedValue) {
@@ -825,15 +826,7 @@
       };
     }
 
-    function formatAbsText(cantL, cantW, absVal) {
-      const parts = [];
-      if (cantL > 0) parts.push(`${cantL}L`);
-      if (cantW > 0) parts.push(`${cantW}l`);
-      if (!parts.length) return "Fără cant";
-      return `${parts.join(" + ")} ABS ${absVal} mm`;
-    }
-
-    function computeParts(st, overrides = {}, colorMap = {}) {
+    function computeParts(st, overrides = {}, colorMap = {}, obsMap = {}) {
       const { H, L, A, g, montaj, topType, latTrav, absCorp, absFront, mod, spatePfl } = st;
       let latH = H;
       let fundL = L;
@@ -866,7 +859,7 @@
           cantL: cL,
           cantW: cW,
           absVal,
-          obs: formatAbsText(cL, cW, absVal)
+          obs: obsMap[id] || ""
         });
       };
 
@@ -891,7 +884,7 @@
           cantL: 0,
           cantW: 0,
           absVal: absCorp,
-          obs: "Fără cant (PFL/HDF)"
+          obs: obsMap["pfl"] || ""
         });
       }
 
@@ -968,6 +961,53 @@
         td.appendChild(box);
       }
 
+      return td;
+    }
+
+    function buildObsCell(currentValue, onChangeFn) {
+      const td = document.createElement("td");
+      const box = document.createElement("div");
+      box.className = "obs-box";
+
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "obs-input";
+      inp.placeholder = "Scrie observație...";
+      inp.value = currentValue || "";
+
+      const printSpan = document.createElement("span");
+      printSpan.className = "obs-print-text";
+      printSpan.textContent = currentValue || "";
+
+      inp.addEventListener("input", () => {
+        printSpan.textContent = inp.value;
+        onChangeFn(inp.value);
+      });
+
+      const chips = document.createElement("div");
+      chips.className = "obs-chips";
+
+      QUICK_OBS.forEach((labelText) => {
+        const chipBtn = document.createElement("button");
+        chipBtn.type = "button";
+        chipBtn.className = "obs-chip";
+        chipBtn.textContent = labelText;
+        chipBtn.addEventListener("click", () => {
+          const currTrim = inp.value.trim();
+          const parts = currTrim ? currTrim.split(" • ") : [];
+          if (!parts.includes(labelText)) {
+            parts.push(labelText);
+          }
+          const nextVal = parts.join(" • ");
+          inp.value = nextVal;
+          printSpan.textContent = nextVal;
+          onChangeFn(nextVal);
+        });
+        chips.appendChild(chipBtn);
+      });
+
+      box.append(inp, chips, printSpan);
+      td.appendChild(box);
       return td;
     }
 
@@ -1078,7 +1118,12 @@
           renderAll();
         }));
         const tdQty = document.createElement("td"); tdQty.className = "num"; tdQty.style.cursor = "default"; tdQty.textContent = p.qty;
-        const tdObs = document.createElement("td"); tdObs.textContent = p.obs;
+
+        const tdObs = buildObsCell(p.obs, (val) => {
+          if (val.trim()) partObsOverrides[p.id] = val;
+          else delete partObsOverrides[p.id];
+        });
+
         tr.append(tdName, tdColor, tdL, tdW, tdQty, tdObs);
         tbody.appendChild(tr);
       });
@@ -1094,7 +1139,8 @@
       }
       projectCorps.forEach((corp, idx) => {
         corp.partColors = corp.partColors || {};
-        const parts = computeParts(corp.state, corp.overrides || {}, corp.partColors);
+        corp.partObs = corp.partObs || {};
+        const parts = computeParts(corp.state, corp.overrides || {}, corp.partColors, corp.partObs);
         const palInfo = getPalLabel(corp.state);
         const div = document.createElement("div"); div.className = "corp-block";
         const head = document.createElement("div"); head.className = "corp-head";
@@ -1105,7 +1151,7 @@
 
         const wrap = document.createElement("div"); wrap.className = "table-wrap";
         const tbl = document.createElement("table");
-        tbl.innerHTML = `<thead><tr><th>Piesă</th><th>Culoare / Decor</th><th style="text-align:right;">Lungime (L)</th><th style="text-align:right;">Lățime (l)</th><th style="text-align:right;">Buc</th><th>ABS / Observații</th></tr></thead>`;
+        tbl.innerHTML = `<thead><tr><th>Piesă</th><th>Culoare / Decor</th><th style="text-align:right;">Lungime (L)</th><th style="text-align:right;">Lățime (l)</th><th style="text-align:right;">Buc</th><th>Observații</th></tr></thead>`;
         const tb = document.createElement("tbody");
 
         parts.forEach((p, pIdx) => {
@@ -1144,7 +1190,13 @@
             saveProject(); renderProjectList();
           }));
           const tdQ = document.createElement("td"); tdQ.className = "num"; tdQ.style.cursor = "default"; tdQ.textContent = p.qty;
-          const tdO = document.createElement("td"); tdO.textContent = p.obs;
+
+          const tdO = buildObsCell(p.obs, (val) => {
+            if (val.trim()) corp.partObs[p.id] = val;
+            else delete corp.partObs[p.id];
+            saveProject();
+          });
+
           tr.append(tdN, tdColor, tdL, tdW, tdQ, tdO); tb.appendChild(tr);
         });
 
@@ -1155,17 +1207,17 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
         if (raw) projectCorps = JSON.parse(raw) || [];
       } catch (e) { projectCorps = []; }
     }
 
     function exportCsv() {
       const cmdName = getProjectName();
-      const rows = [["Comanda", "Corp", "Piesa", "Culoare / Decor", "Lungime (L)", "Latime (l)", "Buc", "ABS / Observatii"]];
+      const rows = [["Comanda", "Corp", "Piesa", "Culoare / Decor", "Lungime (L)", "Latime (l)", "Buc", "Observatii"]];
       const listToExport = projectCorps.length
-        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, parts: computeParts(c.state, c.overrides || {}, c.partColors || {}) }))
-        : [{ label: "Corp curent", parts: computeParts(getState(), manualOverrides, partColorOverrides) }];
+        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, parts: computeParts(c.state, c.overrides || {}, c.partColors || {}, c.partObs || {}) }))
+        : [{ label: "Corp curent", parts: computeParts(getState(), manualOverrides, partColorOverrides, partObsOverrides) }];
       listToExport.forEach((item) => item.parts.forEach((p) => rows.push([cmdName, item.label, p.name, p.color, p.L, p.l, p.qty, p.obs])));
       const csvContent = "\uFEFF" + rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -1216,7 +1268,7 @@
       projectCorps.forEach((corp, idx) => {
         const st = corp.state;
         const palInfo = getPalLabel(st);
-        const parts = computeParts(st, corp.overrides || {}, corp.partColors || {});
+        const parts = computeParts(st, corp.overrides || {}, corp.partColors || {}, corp.partObs || {});
 
         bodyHtml += `
           <h2 style="font-family:Calibri,Arial,sans-serif;font-size:12pt;color:#221c18;margin:14pt 0 6pt 0;border-bottom:1px solid #bbb;padding-bottom:3pt;">
@@ -1230,7 +1282,7 @@
                 <th style="border:1px solid #999;padding:5px;text-align:right;">Lungime (L)</th>
                 <th style="border:1px solid #999;padding:5px;text-align:right;">Lățime (l)</th>
                 <th style="border:1px solid #999;padding:5px;text-align:right;">Buc</th>
-                <th style="border:1px solid #999;padding:5px;text-align:left;">ABS / Observații</th>
+                <th style="border:1px solid #999;padding:5px;text-align:left;">Observații</th>
               </tr>
             </thead>
             <tbody>
@@ -1314,7 +1366,7 @@
         `<span style="font-size:0.8rem;color:#665d55;">Spate: LW − 87 mm (86 / 116 / 168 / 199 mm) • Fund: (LW − 75) × (NL − 24) mm</span>`;
 
       renderSvg(st);
-      renderCurrentTable(st, computeParts(st, manualOverrides, partColorOverrides));
+      renderCurrentTable(st, computeParts(st, manualOverrides, partColorOverrides, partObsOverrides));
       renderProjectList();
     }
 
@@ -1358,7 +1410,8 @@
       projectCorps.push({
         state: getState(),
         overrides: { ...manualOverrides },
-        partColors: { ...partColorOverrides }
+        partColors: { ...partColorOverrides },
+        partObs: { ...partObsOverrides }
       });
       saveProject(); renderProjectList();
     });
@@ -1366,6 +1419,7 @@
     document.getElementById("resetFormBtn").addEventListener("click", () => {
       manualOverrides = {};
       partColorOverrides = {};
+      partObsOverrides = {};
       openColorEditors = {};
       drawerTypes = ["B", "B", "C", "C", "C"];
       document.getElementById("hInput").value = 720;
