@@ -520,6 +520,14 @@
             <input type="number" id="politeFixe" value="0" min="0" step="1" />
           </label>
         </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <label>Adâncime poliță [mm]
+            <input type="number" id="adancimePolita" value="520" min="20" step="1" />
+          </label>
+          <div class="row-inline" style="align-items:flex-end; margin-top:0;">
+            <button type="button" class="secondary mini-btn" id="resetPolitaAdancimeBtn">La adâncimea corpului</button>
+          </div>
+        </div>
         <div class="grid-3" style="margin-top:10px;">
           <label>Rost înălțime ușă [mm]
             <input type="number" id="rostUsaH" value="3" step="1" />
@@ -629,7 +637,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v18";
+    const STORAGE_KEY = "atelierulk_proiect_v19";
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const QUICK_OBS = [
       "Canal LED",
@@ -792,8 +800,16 @@
     let openColorEditors = {};
     let projectCorps = [];
     let drawerTypes = ["B", "B", "C", "C", "C"];
+    let shelfDepthManual = false;
 
     const r = (v) => Math.round(Number(v) || 0);
+
+    function syncShelfDepthToBody() {
+      const aVal = Math.max(50, r(document.getElementById("aInput").value) || 520);
+      if (!shelfDepthManual) {
+        document.getElementById("adancimePolita").value = aVal;
+      }
+    }
 
     function getProjectName() {
       const inp = document.getElementById("projectNameInput");
@@ -926,6 +942,7 @@
         : Math.max(50, r(document.getElementById("hInput").value));
       const L = Math.max(50, r(document.getElementById("lInput").value));
       const A = Math.max(50, r(document.getElementById("aInput").value));
+      const adancimePolita = Math.max(20, r(document.getElementById("adancimePolita").value) || A);
       const g = r(document.getElementById("grosimeCorp").value) || 18;
       const montaj = document.getElementById("montajCorp").value;
       const topType = document.getElementById("topType").value;
@@ -941,7 +958,7 @@
       const nrSertare = Math.min(5, Math.max(1, r(document.getElementById("nrSertare").value) || 3));
 
       return {
-        H, L, A, g, montaj, topType, latTrav, absCorp, absFront,
+        H, L, A, adancimePolita, g, montaj, topType, latTrav, absCorp, absFront,
         mansardMode, hLeft, hRight,
         despartitorMijloc, rafturiStanga, rafturiDreapta,
         mod, spatePfl, spateMaterial,
@@ -963,7 +980,7 @@
     }
 
     function computeParts(st, overrides = {}, colorMap = {}, obsMap = {}, extraParts = [], qtyMap = {}) {
-      const { H, L, A, g, montaj, topType, latTrav, absCorp, absFront, mansardMode, despartitorMijloc, rafturiStanga, rafturiDreapta, mod, spatePfl, spateMaterial = "pfl_hdf" } = st;
+      const { H, L, A, adancimePolita, g, montaj, topType, latTrav, absCorp, absFront, mansardMode, despartitorMijloc, rafturiStanga, rafturiDreapta, mod, spatePfl, spateMaterial = "pfl_hdf" } = st;
       let fundL = L;
 
       if (montaj === "capac_fund_intre_laterale") {
@@ -973,6 +990,7 @@
       }
 
       const lInt = L - 2 * g;
+      const shelfDepth = r(adancimePolita ?? A);
       const parts = [];
 
       const resolveQty = (id, defaultQty) => {
@@ -1074,16 +1092,16 @@
         pushPart("desp_mij", "Despărțitor mijloc", H - 2 * g, A, 1, 1, 0, absCorp);
         const sideL = (L - 3 * g) / 2;
         if (rafturiStanga > 0) {
-          pushPart("raft_st", "Rafturi stânga", sideL, A - 20, rafturiStanga, 1, 0, absCorp);
+          pushPart("raft_st", "Rafturi stânga", sideL, shelfDepth, rafturiStanga, 1, 0, absCorp);
         }
         if (rafturiDreapta > 0) {
-          pushPart("raft_dr", "Rafturi dreapta", sideL, A - 20, rafturiDreapta, 1, 0, absCorp);
+          pushPart("raft_dr", "Rafturi dreapta", sideL, shelfDepth, rafturiDreapta, 1, 0, absCorp);
         }
       }
 
       if (mod === "usi") {
-        if (st.politeMobile > 0) pushPart("pol_m", "Polițe mobile", lInt - 1, A - 20, st.politeMobile, 1, 0, absCorp);
-        if (st.politeFixe > 0) pushPart("pol_f", "Polițe fixe", lInt, A - 20, st.politeFixe, 1, 0, absCorp);
+        if (st.politeMobile > 0) pushPart("pol_m", "Polițe mobile", lInt - 1, shelfDepth, st.politeMobile, 1, 0, absCorp);
+        if (st.politeFixe > 0) pushPart("pol_f", "Polițe fixe", lInt, shelfDepth, st.politeFixe, 1, 0, absCorp);
         if (st.nrUsi === 1) pushPart("usa_1", "Ușă", H - st.rostUsaH, L - st.rostUsa1L, 1, 2, 2, absFront);
         else if (st.nrUsi === 2) pushPart("usa_2", "Uși", H - st.rostUsaH, (L - st.rostUsa2L) / 2, 2, 2, 2, absFront);
       } else {
@@ -1714,7 +1732,7 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v17") || localStorage.getItem("atelierulk_proiect_v16") || localStorage.getItem("atelierulk_proiect_v15") || localStorage.getItem("atelierulk_proiect_v14") || localStorage.getItem("atelierulk_proiect_v13") || localStorage.getItem("atelierulk_proiect_v12") || localStorage.getItem("atelierulk_proiect_v11") || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v18") || localStorage.getItem("atelierulk_proiect_v17") || localStorage.getItem("atelierulk_proiect_v16") || localStorage.getItem("atelierulk_proiect_v15") || localStorage.getItem("atelierulk_proiect_v14") || localStorage.getItem("atelierulk_proiect_v13") || localStorage.getItem("atelierulk_proiect_v12") || localStorage.getItem("atelierulk_proiect_v11") || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
         if (raw) projectCorps = JSON.parse(raw) || [];
       } catch (e) { projectCorps = []; }
     }
@@ -1883,7 +1901,7 @@
       document.getElementById("latimeTraverseWrap").style.display = effectiveTopType === "traverse" ? "flex" : "none";
       document.getElementById("dividerShelvesWrap").style.display = st.despartitorMijloc ? "block" : "none";
       document.getElementById("dividerHint").textContent =
-        `Despărțitor: ${r(st.H - 2 * st.g)} × ${r(st.A)} mm • Rafturi stânga/dreapta: ${sideL} × ${r(st.A - 20)} mm`;
+        `Despărțitor: ${r(st.H - 2 * st.g)} × ${r(st.A)} mm • Rafturi stânga/dreapta: ${sideL} × ${r(st.adancimePolita)} mm`;
 
       document.getElementById("spateMaterial").disabled = !st.spatePfl;
       const normMat = st.spateMaterial === "pal" ? "pal_int" : st.spateMaterial;
@@ -1913,6 +1931,17 @@
 
     document.getElementById("projectNameInput").addEventListener("input", saveProjectName);
 
+    document.getElementById("adancimePolita").addEventListener("input", () => {
+      shelfDepthManual = true;
+      renderAll();
+    });
+
+    document.getElementById("resetPolitaAdancimeBtn").addEventListener("click", () => {
+      shelfDepthManual = false;
+      syncShelfDepthToBody();
+      renderAll();
+    });
+
     document.getElementById("decSertareBtn").addEventListener("click", () => {
       const current = r(document.getElementById("nrSertare").value) || 3;
       setDrawerCount(current - 1);
@@ -1941,13 +1970,15 @@
     });
 
     document.querySelectorAll("input, select").forEach((el) => {
-      if (el.id === "palBrand" || el.id === "palFilter" || el.id === "projectNameInput" || el.id === "montajCorp") return;
+      if (el.id === "palBrand" || el.id === "palFilter" || el.id === "projectNameInput" || el.id === "montajCorp" || el.id === "adancimePolita") return;
       el.addEventListener("input", () => {
+        if (el.id === "aInput") syncShelfDepthToBody();
         if (el.id === "nrSertare") syncDrawerSelectors();
         if (el.name === "modCorp") manualOverrides = {};
         renderAll();
       });
       el.addEventListener("change", () => {
+        if (el.id === "aInput") syncShelfDepthToBody();
         if (el.id === "nrSertare") syncDrawerSelectors();
         if (el.name === "modCorp") manualOverrides = {};
         renderAll();
@@ -1973,6 +2004,7 @@
       qtyOverrides = {};
       customPartsList = [];
       openColorEditors = {};
+      shelfDepthManual = false;
       drawerTypes = ["B", "B", "C", "C", "C"];
       document.getElementById("mansardMode").checked = false;
       document.getElementById("hLeftInput").value = 1430;
@@ -1980,6 +2012,7 @@
       document.getElementById("hInput").value = 720;
       document.getElementById("lInput").value = 932;
       document.getElementById("aInput").value = 520;
+      syncShelfDepthToBody();
       document.getElementById("grosimeCorp").value = "18";
       document.getElementById("montajCorp").value = "laterale_peste_fund";
       document.getElementById("topType").value = "traverse";
@@ -2017,6 +2050,7 @@
     loadProject();
     syncPalCodes();
     syncDrawerSelectors();
+    syncShelfDepthToBody();
     renderAll();
   </script>
 </body>
