@@ -575,7 +575,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v12";
+    const STORAGE_KEY = "atelierulk_proiect_v13";
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const QUICK_OBS = [
       "Canal LED",
@@ -893,7 +893,7 @@
       let fundL = L;
 
       if (montaj === "laterale_peste_fund" || montaj === "laterale_fund_capac_intre") {
-        latH = H;
+        latH = H - g;
         fundL = L;
       } else if (montaj === "capac_fund_peste_laterale") {
         latH = H - 2 * g;
@@ -903,6 +903,7 @@
         fundL = L - 2 * g;
       }
 
+      const effectiveTopType = montaj === "laterale_fund_capac_intre" ? "capac_plin" : topType;
       const lInt = L - 2 * g;
       const parts = [];
 
@@ -936,7 +937,7 @@
       pushPart("lat", "Laterale corp", latH, A, 2, 1, 0, absCorp);
       pushPart("fund", "Fund / Bază", fundL, A, 1, 1, 2, absCorp);
 
-      if (topType === "capac_plin") {
+      if (effectiveTopType === "capac_plin") {
         const capL = (montaj === "capac_fund_intre_laterale" || montaj === "laterale_fund_capac_intre")
           ? L - 2 * g
           : L;
@@ -962,7 +963,7 @@
       }
 
       if (despartitorMijloc) {
-        pushPart("desp_mij", "Despărțitor mijloc", H - 2 * g, A - 10, 1, 1, 0, absCorp);
+        pushPart("desp_mij", "Despărțitor mijloc", H - 2 * g, A, 1, 1, 0, absCorp);
         const sideL = (L - 3 * g) / 2;
         if (rafturiStanga > 0) {
           pushPart("raft_st", "Rafturi stânga", sideL, A - 20, rafturiStanga, 1, 0, absCorp);
@@ -1265,11 +1266,7 @@
       let svg = `<svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
       svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
 
-      if (st.montaj === "laterale_peste_fund") {
-        svg += `<rect x="${x}" y="${y + h - gPx}" width="${w}" height="${gPx}" fill="#d9a76a" />`;
-        svg += `<rect x="${x}" y="${y}" width="${gPx}" height="${h - gPx}" fill="#c48b4c" />`;
-        svg += `<rect x="${x + w - gPx}" y="${y}" width="${gPx}" height="${h - gPx}" fill="#c48b4c" />`;
-      } else if (st.montaj === "laterale_fund_capac_intre") {
+      if (st.montaj === "laterale_peste_fund" || st.montaj === "laterale_fund_capac_intre") {
         svg += `<rect x="${x}" y="${y + h - gPx}" width="${w}" height="${gPx}" fill="#d9a76a" />`;
         svg += `<rect x="${x}" y="${y}" width="${gPx}" height="${h - gPx}" fill="#c48b4c" />`;
         svg += `<rect x="${x + w - gPx}" y="${y}" width="${gPx}" height="${h - gPx}" fill="#c48b4c" />`;
@@ -1283,7 +1280,8 @@
         svg += `<rect x="${x + gPx}" y="${y + h - gPx}" width="${w - 2 * gPx}" height="${gPx}" fill="#d9a76a" />`;
       }
 
-      if (st.topType === "capac_plin") {
+      const effectiveTopType = st.montaj === "laterale_fund_capac_intre" ? "capac_plin" : st.topType;
+      if (effectiveTopType === "capac_plin") {
         const capX = (st.montaj === "capac_fund_intre_laterale" || st.montaj === "laterale_fund_capac_intre")
           ? x + gPx
           : x;
@@ -1545,7 +1543,7 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v11") || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v12") || localStorage.getItem("atelierulk_proiect_v11") || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
         if (raw) projectCorps = JSON.parse(raw) || [];
       } catch (e) { projectCorps = []; }
     }
@@ -1691,10 +1689,11 @@
       const st = getState();
       const lw = st.L - 2 * st.g;
       const sideL = r((st.L - 3 * st.g) / 2);
-      document.getElementById("latimeTraverseWrap").style.display = st.topType === "traverse" ? "flex" : "none";
+      const effectiveTopType = st.montaj === "laterale_fund_capac_intre" ? "capac_plin" : st.topType;
+      document.getElementById("latimeTraverseWrap").style.display = effectiveTopType === "traverse" ? "flex" : "none";
       document.getElementById("dividerShelvesWrap").style.display = st.despartitorMijloc ? "block" : "none";
       document.getElementById("dividerHint").textContent =
-        `Despărțitor: ${r(st.H - 2 * st.g)} × ${r(st.A - 10)} mm • Rafturi stânga/dreapta: ${sideL} × ${r(st.A - 20)} mm`;
+        `Despărțitor: ${r(st.H - 2 * st.g)} × ${r(st.A)} mm • Rafturi stânga/dreapta: ${sideL} × ${r(st.A - 20)} mm`;
       document.getElementById("usiSection").style.display = st.mod === "usi" ? "block" : "none";
       document.getElementById("sertareSection").style.display = st.mod === "sertare" ? "block" : "none";
       document.getElementById("dimBadge").textContent = `H ${st.H} × L ${st.L} × A ${st.A} mm`;
@@ -1734,8 +1733,15 @@
       renderAll();
     });
 
+    document.getElementById("montajCorp").addEventListener("change", () => {
+      if (document.getElementById("montajCorp").value === "laterale_fund_capac_intre") {
+        document.getElementById("topType").value = "capac_plin";
+      }
+      renderAll();
+    });
+
     document.querySelectorAll("input, select").forEach((el) => {
-      if (el.id === "palBrand" || el.id === "palFilter" || el.id === "projectNameInput") return;
+      if (el.id === "palBrand" || el.id === "palFilter" || el.id === "projectNameInput" || el.id === "montajCorp") return;
       el.addEventListener("input", () => {
         if (el.id === "nrSertare") syncDrawerSelectors();
         if (el.name === "modCorp") manualOverrides = {};
