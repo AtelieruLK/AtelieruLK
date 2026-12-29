@@ -153,6 +153,13 @@
       border-radius: 10px;
       background: #faf7f2;
     }
+    .back-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #faf7f2;
+    }
     .obs-box {
       display: flex;
       flex-direction: column;
@@ -444,10 +451,22 @@
         </div>
       </div>
 
+      <div class="back-box">
+        <div class="row-inline" style="margin-top:0;">
+          <span class="check-pill"><input type="checkbox" id="spatePfl" checked /> Spate corp</span>
+          <label style="flex:1; min-width:160px;">Material spate
+            <select id="spateMaterial">
+              <option value="pfl_hdf" selected>PFL / HDF (H-2 × L-2)</option>
+              <option value="pal">PAL (interior H-2g × L-2g)</option>
+            </select>
+          </label>
+        </div>
+        <div class="hint" id="backHint"></div>
+      </div>
+
       <div class="row-inline" style="margin-top:12px;">
         <span class="check-pill"><input type="radio" name="modCorp" id="modUsi" value="usi" checked /> Uși &amp; polițe</span>
         <span class="check-pill"><input type="radio" name="modCorp" id="modSertare" value="sertare" /> Sertare GTV AXIS PRO</span>
-        <span class="check-pill"><input type="checkbox" id="spatePfl" checked /> Spate PFL/HDF (H-2 × L-2)</span>
       </div>
 
       <div id="usiSection" style="margin-top:12px;">
@@ -575,7 +594,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v13";
+    const STORAGE_KEY = "atelierulk_proiect_v14";
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const QUICK_OBS = [
       "Canal LED",
@@ -864,12 +883,13 @@
       const rafturiDreapta = Math.max(0, r(document.getElementById("rafturiDreapta").value));
       const mod = document.querySelector('input[name="modCorp"]:checked').value;
       const spatePfl = document.getElementById("spatePfl").checked;
+      const spateMaterial = document.getElementById("spateMaterial").value || "pfl_hdf";
       const nrSertare = Math.min(5, Math.max(1, r(document.getElementById("nrSertare").value) || 3));
 
       return {
         H, L, A, g, montaj, topType, latTrav, absCorp, absFront,
         despartitorMijloc, rafturiStanga, rafturiDreapta,
-        mod, spatePfl,
+        mod, spatePfl, spateMaterial,
         palBrand: document.getElementById("palBrand").value,
         palCode: document.getElementById("palCode").value,
         palCustom: document.getElementById("palCustom").value,
@@ -888,7 +908,7 @@
     }
 
     function computeParts(st, overrides = {}, colorMap = {}, obsMap = {}, extraParts = [], qtyMap = {}) {
-      const { H, L, A, g, montaj, topType, latTrav, absCorp, absFront, despartitorMijloc, rafturiStanga, rafturiDreapta, mod, spatePfl } = st;
+      const { H, L, A, g, montaj, topType, latTrav, absCorp, absFront, despartitorMijloc, rafturiStanga, rafturiDreapta, mod, spatePfl, spateMaterial = "pfl_hdf" } = st;
       let latH = H;
       let fundL = L;
 
@@ -947,19 +967,23 @@
       }
 
       if (spatePfl) {
-        parts.push({
-          id: "pfl",
-          name: "Spate PFL / HDF 3 mm",
-          color: getPartColor(st, "pfl", colorMap),
-          L: r(H - 2),
-          l: r(L - 2),
-          qty: resolveQty("pfl", 1),
-          cantL: 0,
-          cantW: 0,
-          absVal: absCorp,
-          obs: obsMap["pfl"] || "",
-          isManual: false
-        });
+        if (spateMaterial === "pal") {
+          pushPart("pfl", `Spate PAL ${g} mm`, H - 2 * g, L - 2 * g, 1, 1, 1, absCorp);
+        } else {
+          parts.push({
+            id: "pfl",
+            name: "Spate PFL / HDF 3 mm",
+            color: getPartColor(st, "pfl", colorMap),
+            L: r(H - 2),
+            l: r(L - 2),
+            qty: resolveQty("pfl", 1),
+            cantL: 0,
+            cantW: 0,
+            absVal: absCorp,
+            obs: obsMap["pfl"] || "",
+            isManual: false
+          });
+        }
       }
 
       if (despartitorMijloc) {
@@ -1543,7 +1567,7 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v12") || localStorage.getItem("atelierulk_proiect_v11") || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v13") || localStorage.getItem("atelierulk_proiect_v12") || localStorage.getItem("atelierulk_proiect_v11") || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
         if (raw) projectCorps = JSON.parse(raw) || [];
       } catch (e) { projectCorps = []; }
     }
@@ -1694,6 +1718,12 @@
       document.getElementById("dividerShelvesWrap").style.display = st.despartitorMijloc ? "block" : "none";
       document.getElementById("dividerHint").textContent =
         `Despărțitor: ${r(st.H - 2 * st.g)} × ${r(st.A)} mm • Rafturi stânga/dreapta: ${sideL} × ${r(st.A - 20)} mm`;
+      document.getElementById("spateMaterial").disabled = !st.spatePfl;
+      document.getElementById("backHint").textContent = !st.spatePfl
+        ? "Spatele este dezactivat."
+        : st.spateMaterial === "pal"
+          ? `Spate PAL ${st.g} mm: ${r(st.H - 2 * st.g)} × ${r(st.L - 2 * st.g)} mm`
+          : `Spate PFL / HDF 3 mm: ${r(st.H - 2)} × ${r(st.L - 2)} mm`;
       document.getElementById("usiSection").style.display = st.mod === "usi" ? "block" : "none";
       document.getElementById("sertareSection").style.display = st.mod === "sertare" ? "block" : "none";
       document.getElementById("dimBadge").textContent = `H ${st.H} × L ${st.L} × A ${st.A} mm`;
@@ -1792,6 +1822,7 @@
       syncPalCodes();
       document.getElementById("modUsi").checked = true;
       document.getElementById("spatePfl").checked = true;
+      document.getElementById("spateMaterial").value = "pfl_hdf";
       document.getElementById("nrSertare").value = 3;
       syncDrawerSelectors();
       renderAll();
