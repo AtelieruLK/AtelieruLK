@@ -146,6 +146,13 @@
       font-size: 0.78rem;
       border-radius: 7px;
     }
+    .mansard-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border: 1px solid #d8c7ab;
+      border-radius: 10px;
+      background: #fcf9f2;
+    }
     .divider-box {
       margin-top: 12px;
       padding: 10px 12px;
@@ -355,12 +362,28 @@
   <main id="appRoot" class="show-cant">
     <section class="card no-print">
       <h2>Dimensiuni &amp; Configurație corp</h2>
-      <div class="grid-3">
-        <label>Înălțime (H) [mm]
+
+      <div class="mansard-box">
+        <span class="check-pill"><input type="checkbox" id="mansardMode" /> Corp mansardă / înclinat (2 înălțimi + pantă)</span>
+        <div id="mansardInputsWrap" style="display:none; margin-top:10px;">
+          <div class="grid-2">
+            <label>Înălțime stânga (H stânga) [mm]
+              <input type="number" id="hLeftInput" value="1430" min="50" step="1" />
+            </label>
+            <label>Înălțime dreapta (H dreapta) [mm]
+              <input type="number" id="hRightInput" value="1793" min="50" step="1" />
+            </label>
+          </div>
+          <div class="hint" id="mansardAngleInfo"></div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:10px;">
+        <label id="hStandardWrap">Înălțime (H) [mm]
           <input type="number" id="hInput" value="720" min="50" step="1" />
         </label>
-        <label>Lungime (L) [mm]
-          <input type="number" id="lInput" value="600" min="50" step="1" />
+        <label>Lungime / Bază (L) [mm]
+          <input type="number" id="lInput" value="932" min="50" step="1" />
         </label>
         <label>Adâncime (A) [mm]
           <input type="number" id="aInput" value="520" min="50" step="1" />
@@ -405,7 +428,7 @@
         </label>
       </div>
 
-      <div class="grid-2" style="margin-top:10px;">
+      <div class="grid-2" style="margin-top:10px;" id="topStandardRow">
         <label>Partea superioară
           <select id="topType">
             <option value="traverse" selected>Traverse / șipci sus</option>
@@ -548,7 +571,7 @@
 
     <section class="card">
       <h2>Schiță 2D &amp; Specificații rapide</h2>
-      <div class="badge" id="dimBadge">H 720 × L 600 × A 520 mm</div>
+      <div class="badge" id="dimBadge">H 720 × L 932 × A 520 mm</div>
       <div class="badge" id="colorBadge" style="margin-left:6px; background:#efe3d0;">Egger W1000 ST9 — Alb Premium</div>
       <div class="svg-wrap" id="svgPreview"></div>
       <p class="hint">Click pe <b>Culoare / Decor</b> la orice reper pentru a alege sau adăuga codul/denumirea; click pe <b>L</b> sau <b>l</b> pentru sublinierea ABS.</p>
@@ -585,7 +608,7 @@
 
       <div class="project-name-box no-print">
         <label>Nume comandă / proiect
-          <input type="text" id="projectNameInput" placeholder="Scrie aici numele comenzii (ex: Comandă bucătărie Savin)" />
+          <input type="text" id="projectNameInput" placeholder="Scrie aici numele comenzii (ex: Comandă mansardă Savin)" />
         </label>
       </div>
 
@@ -594,7 +617,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v14";
+    const STORAGE_KEY = "atelierulk_proiect_v15";
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const QUICK_OBS = [
       "Canal LED",
@@ -868,8 +891,25 @@
       return getPalLabel(st);
     }
 
+    function getMansardMetrics(st) {
+      const hLeft = Math.max(50, r(st.hLeft ?? st.H));
+      const hRight = Math.max(50, r(st.hRight ?? st.H));
+      const maxH = Math.max(hLeft, hRight);
+      const minH = Math.min(hLeft, hRight);
+      const lInt = Math.max(20, st.L - 2 * st.g);
+      const dH = Math.abs(hRight - hLeft);
+      const slopeLen = Math.sqrt(dH * dH + lInt * lInt);
+      const angleDeg = (Math.atan2(dH, lInt) * 180) / Math.PI;
+      return { hLeft, hRight, maxH, minH, lInt, dH, slopeLen, angleDeg };
+    }
+
     function getState() {
-      const H = Math.max(50, r(document.getElementById("hInput").value));
+      const mansardMode = document.getElementById("mansardMode").checked;
+      const hLeft = Math.max(50, r(document.getElementById("hLeftInput").value));
+      const hRight = Math.max(50, r(document.getElementById("hRightInput").value));
+      const H = mansardMode
+        ? Math.max(hLeft, hRight)
+        : Math.max(50, r(document.getElementById("hInput").value));
       const L = Math.max(50, r(document.getElementById("lInput").value));
       const A = Math.max(50, r(document.getElementById("aInput").value));
       const g = r(document.getElementById("grosimeCorp").value) || 18;
@@ -888,6 +928,7 @@
 
       return {
         H, L, A, g, montaj, topType, latTrav, absCorp, absFront,
+        mansardMode, hLeft, hRight,
         despartitorMijloc, rafturiStanga, rafturiDreapta,
         mod, spatePfl, spateMaterial,
         palBrand: document.getElementById("palBrand").value,
@@ -908,22 +949,15 @@
     }
 
     function computeParts(st, overrides = {}, colorMap = {}, obsMap = {}, extraParts = [], qtyMap = {}) {
-      const { H, L, A, g, montaj, topType, latTrav, absCorp, absFront, despartitorMijloc, rafturiStanga, rafturiDreapta, mod, spatePfl, spateMaterial = "pfl_hdf" } = st;
-      let latH = H;
+      const { H, L, A, g, montaj, topType, latTrav, absCorp, absFront, mansardMode, despartitorMijloc, rafturiStanga, rafturiDreapta, mod, spatePfl, spateMaterial = "pfl_hdf" } = st;
       let fundL = L;
 
-      if (montaj === "laterale_peste_fund" || montaj === "laterale_fund_capac_intre") {
-        latH = H - g;
-        fundL = L;
-      } else if (montaj === "capac_fund_peste_laterale") {
-        latH = H - 2 * g;
-        fundL = L;
-      } else if (montaj === "capac_fund_intre_laterale") {
-        latH = H;
+      if (montaj === "capac_fund_intre_laterale") {
         fundL = L - 2 * g;
+      } else {
+        fundL = L;
       }
 
-      const effectiveTopType = montaj === "laterale_fund_capac_intre" ? "capac_plin" : topType;
       const lInt = L - 2 * g;
       const parts = [];
 
@@ -935,10 +969,11 @@
         return r(defaultQty);
       };
 
-      const pushPart = (id, name, len, wid, qty, defL, defW, absVal) => {
+      const pushPart = (id, name, len, wid, qty, defL, defW, absVal, extraObs = "") => {
         const ov = overrides[id] || {};
         const cL = ov.cantL !== undefined ? ov.cantL : defL;
         const cW = ov.cantW !== undefined ? ov.cantW : defW;
+        const baseObs = obsMap[id] !== undefined ? obsMap[id] : extraObs;
         parts.push({
           id,
           name,
@@ -949,21 +984,51 @@
           cantL: cL,
           cantW: cW,
           absVal,
-          obs: obsMap[id] || "",
+          obs: baseObs,
           isManual: false
         });
       };
 
-      pushPart("lat", "Laterale corp", latH, A, 2, 1, 0, absCorp);
-      pushPart("fund", "Fund / Bază", fundL, A, 1, 1, 2, absCorp);
+      if (mansardMode) {
+        const m = getMansardMetrics(st);
+        let stH = m.hLeft;
+        let drH = m.hRight;
+        if (montaj === "laterale_peste_fund" || montaj === "laterale_fund_capac_intre") {
+          stH = m.hLeft - g;
+          drH = m.hRight - g;
+        } else if (montaj === "capac_fund_peste_laterale") {
+          stH = m.hLeft - 2 * g;
+          drH = m.hRight - 2 * g;
+        }
 
-      if (effectiveTopType === "capac_plin") {
-        const capL = (montaj === "capac_fund_intre_laterale" || montaj === "laterale_fund_capac_intre")
-          ? L - 2 * g
-          : L;
-        pushPart("top_cap", "Capac superior", capL, A, 1, 1, 2, absCorp);
+        const angleTxt = m.angleDeg.toFixed(1);
+        pushPart("lat_st", "Laterală stânga (mansardă)", stH, A, 1, 1, 0, absCorp, `Tăiere unghi sus ~${angleTxt}°`);
+        pushPart("lat_dr", "Laterală dreapta (mansardă)", drH, A, 1, 1, 0, absCorp, `Tăiere unghi sus ~${angleTxt}°`);
+        pushPart("fund", "Fund / Bază", fundL, A, 1, 1, 2, absCorp);
+        const capSlopeW = montaj === "capac_fund_intre_laterale" ? Math.max(20, A - 10) : A;
+        pushPart("top_panta", "Capac / Pantă înclinată sus", m.slopeLen, capSlopeW, 1, 1, 2, absCorp, `Unghi ~${angleTxt}°`);
       } else {
-        pushPart("top_trav", "Traverse / șipci sus", lInt, latTrav, 2, 1, 0, absCorp);
+        let latH = H;
+        if (montaj === "laterale_peste_fund" || montaj === "laterale_fund_capac_intre") {
+          latH = H - g;
+        } else if (montaj === "capac_fund_peste_laterale") {
+          latH = H - 2 * g;
+        } else if (montaj === "capac_fund_intre_laterale") {
+          latH = H;
+        }
+
+        const effectiveTopType = montaj === "laterale_fund_capac_intre" ? "capac_plin" : topType;
+        pushPart("lat", "Laterale corp", latH, A, 2, 1, 0, absCorp);
+        pushPart("fund", "Fund / Bază", fundL, A, 1, 1, 2, absCorp);
+
+        if (effectiveTopType === "capac_plin") {
+          const capL = (montaj === "capac_fund_intre_laterale" || montaj === "laterale_fund_capac_intre")
+            ? L - 2 * g
+            : L;
+          pushPart("top_cap", "Capac superior", capL, A, 1, 1, 2, absCorp);
+        } else {
+          pushPart("top_trav", "Traverse / șipci sus", lInt, latTrav, 2, 1, 0, absCorp);
+        }
       }
 
       if (spatePfl) {
@@ -1177,7 +1242,7 @@
       const tdName = document.createElement("td");
       const nameInp = document.createElement("input");
       nameInp.type = "text";
-      nameInp.placeholder = "Piesă nouă / cote manuale...";
+      nameInp.placeholder = "Piesă nouă / unghi / cote...";
       tdName.appendChild(nameInp);
 
       const tdColor = document.createElement("td");
@@ -1220,7 +1285,7 @@
       const obsInp = document.createElement("input");
       obsInp.type = "text";
       obsInp.className = "obs-input";
-      obsInp.placeholder = "Observație (opțional)...";
+      obsInp.placeholder = "Observație / unghi...";
 
       const addBtn = document.createElement("button");
       addBtn.type = "button";
@@ -1279,13 +1344,40 @@
     }
 
     function renderSvg(st) {
-      const boxW = 280, boxH = 175;
+      const boxW = 280, boxH = 185;
+      const gPx = Math.max(3, st.g * 0.14);
+
+      if (st.mansardMode) {
+        const m = getMansardMetrics(st);
+        const scale = Math.min((boxW - 70) / st.L, (boxH - 45) / m.maxH);
+        const w = Math.max(50, st.L * scale);
+        const hL = Math.max(25, m.hLeft * scale);
+        const hR = Math.max(25, m.hRight * scale);
+        const baseY = boxH - 22;
+        const leftX = (boxW - w) / 2;
+        const rightX = leftX + w;
+        const topLeftY = baseY - hL;
+        const topRightY = baseY - hR;
+
+        let svg = `<svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
+        svg += `<polygon points="${leftX},${baseY} ${rightX},${baseY} ${rightX},${topRightY} ${leftX},${topLeftY}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
+        svg += `<rect x="${leftX}" y="${baseY - gPx}" width="${w}" height="${gPx}" fill="#d9a76a" />`;
+        svg += `<rect x="${leftX}" y="${topLeftY}" width="${gPx}" height="${Math.max(8, hL - gPx)}" fill="#c48b4c" />`;
+        svg += `<rect x="${rightX - gPx}" y="${topRightY}" width="${gPx}" height="${Math.max(8, hR - gPx)}" fill="#c48b4c" />`;
+        svg += `<line x1="${leftX}" y1="${topLeftY}" x2="${rightX}" y2="${topRightY}" stroke="#2b211b" stroke-width="3" />`;
+        svg += `<text x="${leftX - 4}" y="${baseY - hL / 2}" text-anchor="end" font-size="10" fill="#221c18">${m.hLeft}</text>`;
+        svg += `<text x="${rightX + 4}" y="${baseY - hR / 2}" text-anchor="start" font-size="10" fill="#221c18">${m.hRight}</text>`;
+        svg += `<text x="${leftX + w / 2}" y="${baseY + 13}" text-anchor="middle" font-size="10" fill="#221c18">${st.L}</text>`;
+        svg += `</svg>`;
+        document.getElementById("svgPreview").innerHTML = svg;
+        return;
+      }
+
       const scale = Math.min((boxW - 60) / st.L, (boxH - 40) / st.H);
       const w = Math.max(40, st.L * scale);
       const h = Math.max(50, st.H * scale);
       const x = (boxW - w) / 2;
       const y = (boxH - h) / 2;
-      const gPx = Math.max(3, st.g * scale);
 
       let svg = `<svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
       svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
@@ -1460,9 +1552,12 @@
         corp.customParts = corp.customParts || [];
         const parts = computeParts(corp.state, corp.overrides || {}, corp.partColors, corp.partObs, corp.customParts, corp.qtyOverrides);
         const palInfo = getPalLabel(corp.state);
+        const dimLabel = corp.state.mansardMode
+          ? `Mansardă H stânga ${corp.state.hLeft} / H dreapta ${corp.state.hRight} × L ${corp.state.L} × A ${corp.state.A} mm (${corp.state.g} mm)`
+          : `H ${corp.state.H} × L ${corp.state.L} × A ${corp.state.A} mm (${corp.state.g} mm)`;
         const div = document.createElement("div"); div.className = "corp-block";
         const head = document.createElement("div"); head.className = "corp-head";
-        head.innerHTML = `<strong>Corp ${idx + 1} — H ${corp.state.H} × L ${corp.state.L} × A ${corp.state.A} mm (${corp.state.g} mm) • ${palInfo}</strong>`;
+        head.innerHTML = `<strong>Corp ${idx + 1} — ${dimLabel} • ${palInfo}</strong>`;
         const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "danger no-print"; delBtn.textContent = "Șterge";
         delBtn.addEventListener("click", () => { projectCorps.splice(idx, 1); saveProject(); renderProjectList(); });
         head.appendChild(delBtn); div.appendChild(head);
@@ -1567,7 +1662,7 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v13") || localStorage.getItem("atelierulk_proiect_v12") || localStorage.getItem("atelierulk_proiect_v11") || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v14") || localStorage.getItem("atelierulk_proiect_v13") || localStorage.getItem("atelierulk_proiect_v12") || localStorage.getItem("atelierulk_proiect_v11") || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
         if (raw) projectCorps = JSON.parse(raw) || [];
       } catch (e) { projectCorps = []; }
     }
@@ -1629,10 +1724,13 @@
         const st = corp.state;
         const palInfo = getPalLabel(st);
         const parts = computeParts(st, corp.overrides || {}, corp.partColors || {}, corp.partObs || {}, corp.customParts || [], corp.qtyOverrides || {});
+        const dimLabel = st.mansardMode
+          ? `Mansardă H stânga ${st.hLeft} / H dreapta ${st.hRight} × L ${st.L} × A ${st.A} mm (${st.g} mm)`
+          : `H ${st.H} × L ${st.L} × A ${st.A} mm (${st.g} mm)`;
 
         bodyHtml += `
           <h2 style="font-family:Calibri,Arial,sans-serif;font-size:12pt;color:#221c18;margin:14pt 0 6pt 0;border-bottom:1px solid #bbb;padding-bottom:3pt;">
-            Corp ${idx + 1} — H ${st.H} × L ${st.L} × A ${st.A} mm (${st.g} mm) • ${palInfo}
+            Corp ${idx + 1} — ${dimLabel} • ${palInfo}
           </h2>
           <table style="width:100%;border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:10pt;">
             <thead>
@@ -1714,6 +1812,20 @@
       const lw = st.L - 2 * st.g;
       const sideL = r((st.L - 3 * st.g) / 2);
       const effectiveTopType = st.montaj === "laterale_fund_capac_intre" ? "capac_plin" : st.topType;
+
+      document.getElementById("mansardInputsWrap").style.display = st.mansardMode ? "block" : "none";
+      document.getElementById("hStandardWrap").style.display = st.mansardMode ? "none" : "flex";
+      document.getElementById("topStandardRow").style.display = st.mansardMode ? "none" : "grid";
+
+      if (st.mansardMode) {
+        const m = getMansardMetrics(st);
+        document.getElementById("mansardAngleInfo").textContent =
+          `Pantă calculată: ${r(m.slopeLen)} mm • Unghi tăiere: ~${m.angleDeg.toFixed(1)}° (diferență H: ${m.dH} mm pe ${m.lInt} mm interior)`;
+        document.getElementById("dimBadge").textContent = `Mansardă H ${st.hLeft}/${st.hRight} × L ${st.L} × A ${st.A} mm`;
+      } else {
+        document.getElementById("dimBadge").textContent = `H ${st.H} × L ${st.L} × A ${st.A} mm`;
+      }
+
       document.getElementById("latimeTraverseWrap").style.display = effectiveTopType === "traverse" ? "flex" : "none";
       document.getElementById("dividerShelvesWrap").style.display = st.despartitorMijloc ? "block" : "none";
       document.getElementById("dividerHint").textContent =
@@ -1726,7 +1838,6 @@
           : `Spate PFL / HDF 3 mm: ${r(st.H - 2)} × ${r(st.L - 2)} mm`;
       document.getElementById("usiSection").style.display = st.mod === "usi" ? "block" : "none";
       document.getElementById("sertareSection").style.display = st.mod === "sertare" ? "block" : "none";
-      document.getElementById("dimBadge").textContent = `H ${st.H} × L ${st.L} × A ${st.A} mm`;
       document.getElementById("colorBadge").textContent = getPalLabel(st);
       document.getElementById("appRoot").classList.toggle("show-cant", showCantLines);
       document.getElementById("toggleCantBtn").textContent = `Subliniere cant ABS: ${showCantLines ? "ON" : "OFF"}`;
@@ -1804,8 +1915,11 @@
       customPartsList = [];
       openColorEditors = {};
       drawerTypes = ["B", "B", "C", "C", "C"];
+      document.getElementById("mansardMode").checked = false;
+      document.getElementById("hLeftInput").value = 1430;
+      document.getElementById("hRightInput").value = 1793;
       document.getElementById("hInput").value = 720;
-      document.getElementById("lInput").value = 600;
+      document.getElementById("lInput").value = 932;
       document.getElementById("aInput").value = 520;
       document.getElementById("grosimeCorp").value = "18";
       document.getElementById("montajCorp").value = "laterale_peste_fund";
