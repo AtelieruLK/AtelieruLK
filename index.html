@@ -280,8 +280,10 @@
     }
     .svg-wrap {
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
+      gap: 10px;
       background: #fbf9f6;
       border: 1px dashed #d8cec0;
       border-radius: 10px;
@@ -477,10 +479,11 @@
       <div class="back-box">
         <div class="row-inline" style="margin-top:0;">
           <span class="check-pill"><input type="checkbox" id="spatePfl" checked /> Spate corp</span>
-          <label style="flex:1; min-width:160px;">Material spate
+          <label style="flex:1; min-width:210px;">Material spate
             <select id="spateMaterial">
-              <option value="pfl_hdf" selected>PFL / HDF (H-2 × L-2)</option>
-              <option value="pal">PAL (interior H-2g × L-2g)</option>
+              <option value="pfl_hdf" selected>PFL / HDF exterior (H-2 × L-2)</option>
+              <option value="pal_int">PAL interior (H-2g × L-2g)</option>
+              <option value="pal_ext">PAL exterior (H-2 × L-2)</option>
             </select>
           </label>
         </div>
@@ -617,7 +620,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v15";
+    const STORAGE_KEY = "atelierulk_proiect_v17";
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const QUICK_OBS = [
       "Canal LED",
@@ -989,8 +992,10 @@
         });
       };
 
+      let mansardAngleTxt = "";
       if (mansardMode) {
         const m = getMansardMetrics(st);
+        mansardAngleTxt = m.angleDeg.toFixed(1);
         let stH = m.hLeft;
         let drH = m.hRight;
         if (montaj === "laterale_peste_fund" || montaj === "laterale_fund_capac_intre") {
@@ -1001,12 +1006,11 @@
           drH = m.hRight - 2 * g;
         }
 
-        const angleTxt = m.angleDeg.toFixed(1);
-        pushPart("lat_st", "Laterală stânga (mansardă)", stH, A, 1, 1, 0, absCorp, `Tăiere unghi sus ~${angleTxt}°`);
-        pushPart("lat_dr", "Laterală dreapta (mansardă)", drH, A, 1, 1, 0, absCorp, `Tăiere unghi sus ~${angleTxt}°`);
+        pushPart("lat_st", "Laterală stânga (mansardă)", stH, A, 1, 1, 0, absCorp, `Tăiere placă la unghi ~${mansardAngleTxt}°`);
+        pushPart("lat_dr", "Laterală dreapta (mansardă)", drH, A, 1, 1, 0, absCorp, `Tăiere placă la unghi ~${mansardAngleTxt}°`);
         pushPart("fund", "Fund / Bază", fundL, A, 1, 1, 2, absCorp);
         const capSlopeW = montaj === "capac_fund_intre_laterale" ? Math.max(20, A - 10) : A;
-        pushPart("top_panta", "Capac / Pantă înclinată sus", m.slopeLen, capSlopeW, 1, 1, 2, absCorp, `Unghi ~${angleTxt}°`);
+        pushPart("top_panta", "Capac / Pantă înclinată sus", m.slopeLen, capSlopeW, 1, 1, 2, absCorp, `Tăiere placă la unghi ~${mansardAngleTxt}°`);
       } else {
         let latH = H;
         if (montaj === "laterale_peste_fund" || montaj === "laterale_fund_capac_intre") {
@@ -1032,12 +1036,16 @@
       }
 
       if (spatePfl) {
-        if (spateMaterial === "pal") {
-          pushPart("pfl", `Spate PAL ${g} mm`, H - 2 * g, L - 2 * g, 1, 1, 1, absCorp);
+        const backObs = mansardMode ? `Tăiere placă la unghi ~${mansardAngleTxt}°` : "";
+        const normMat = spateMaterial === "pal" ? "pal_int" : spateMaterial;
+        if (normMat === "pal_int") {
+          pushPart("pfl", `Spate PAL ${g} mm (interior)`, H - 2 * g, L - 2 * g, 1, 1, 1, absCorp, backObs);
+        } else if (normMat === "pal_ext") {
+          pushPart("pfl", `Spate PAL ${g} mm (exterior -2 mm)`, H - 2, L - 2, 1, 1, 1, absCorp, backObs);
         } else {
           parts.push({
             id: "pfl",
-            name: "Spate PFL / HDF 3 mm",
+            name: "Spate PFL / HDF 3 mm (exterior -2 mm)",
             color: getPartColor(st, "pfl", colorMap),
             L: r(H - 2),
             l: r(L - 2),
@@ -1045,7 +1053,7 @@
             cantL: 0,
             cantW: 0,
             absVal: absCorp,
-            obs: obsMap["pfl"] || "",
+            obs: obsMap["pfl"] !== undefined ? obsMap["pfl"] : backObs,
             isManual: false
           });
         }
@@ -1349,7 +1357,17 @@
 
       if (st.mansardMode) {
         const m = getMansardMetrics(st);
-        const scale = Math.min((boxW - 70) / st.L, (boxH - 45) / m.maxH);
+        let stH = m.hLeft;
+        let drH = m.hRight;
+        if (st.montaj === "laterale_peste_fund" || st.montaj === "laterale_fund_capac_intre") {
+          stH = m.hLeft - st.g;
+          drH = m.hRight - st.g;
+        } else if (st.montaj === "capac_fund_peste_laterale") {
+          stH = m.hLeft - 2 * st.g;
+          drH = m.hRight - 2 * st.g;
+        }
+
+        const scale = Math.min((boxW - 76) / st.L, (boxH - 46) / m.maxH);
         const w = Math.max(50, st.L * scale);
         const hL = Math.max(25, m.hLeft * scale);
         const hR = Math.max(25, m.hRight * scale);
@@ -1368,8 +1386,29 @@
         svg += `<text x="${leftX - 4}" y="${baseY - hL / 2}" text-anchor="end" font-size="10" fill="#221c18">${m.hLeft}</text>`;
         svg += `<text x="${rightX + 4}" y="${baseY - hR / 2}" text-anchor="start" font-size="10" fill="#221c18">${m.hRight}</text>`;
         svg += `<text x="${leftX + w / 2}" y="${baseY + 13}" text-anchor="middle" font-size="10" fill="#221c18">${st.L}</text>`;
+        svg += `<text x="${leftX + w / 2}" y="${Math.min(topLeftY, topRightY) - 5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2b211b">Unghi ~${m.angleDeg.toFixed(1)}° • Pantă ${r(m.slopeLen)}</text>`;
         svg += `</svg>`;
-        document.getElementById("svgPreview").innerHTML = svg;
+
+        const plateW = st.montaj === "capac_fund_intre_laterale" ? Math.max(20, st.A - 10) : st.A;
+        const hLowCut = r(Math.min(stH, drH));
+        const hHighCut = r(Math.max(stH, drH));
+        const pBoxW = 280, pBoxH = 165;
+        const pLeft = 58, pRight = 212, pTop = 26, pBot = 132;
+        const pSpanX = pRight - pLeft;
+        const pSpanY = pBot - pTop;
+        const pCutY = pTop + Math.round(pSpanY * 0.34);
+
+        let plateSvg = `<svg width="${pBoxW}" height="${pBoxH}" viewBox="0 0 ${pBoxW} ${pBoxH}">`;
+        plateSvg += `<text x="${pBoxW / 2}" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="#221c18">Model placă debitată la unghi</text>`;
+        plateSvg += `<polygon points="${pLeft},${pBot} ${pRight},${pBot} ${pRight},${pTop} ${pLeft},${pCutY}" fill="#efe2cc" stroke="#2b211b" stroke-width="2" />`;
+        plateSvg += `<line x1="${pLeft}" y1="${pCutY}" x2="${pRight}" y2="${pTop}" stroke="#9e2a2b" stroke-width="2" stroke-dasharray="4,2" />`;
+        plateSvg += `<text x="${pLeft - 5}" y="${(pCutY + pBot) / 2 + 3}" text-anchor="end" font-size="10" font-weight="700" fill="#221c18">${hLowCut}</text>`;
+        plateSvg += `<text x="${pRight + 5}" y="${(pTop + pBot) / 2 + 3}" text-anchor="start" font-size="10" font-weight="700" fill="#221c18">${hHighCut}</text>`;
+        plateSvg += `<text x="${(pLeft + pRight) / 2}" y="${pBot + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="#221c18">Lățime placă: ${r(plateW)} mm</text>`;
+        plateSvg += `<text x="${(pLeft + pRight) / 2 + 12}" y="${(pTop + pCutY) / 2 - 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9e2a2b">Tăiere ~${m.angleDeg.toFixed(1)}° (${r(m.slopeLen)} mm)</text>`;
+        plateSvg += `</svg>`;
+
+        document.getElementById("svgPreview").innerHTML = svg + plateSvg;
         return;
       }
 
@@ -1662,7 +1701,7 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v14") || localStorage.getItem("atelierulk_proiect_v13") || localStorage.getItem("atelierulk_proiect_v12") || localStorage.getItem("atelierulk_proiect_v11") || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v16") || localStorage.getItem("atelierulk_proiect_v15") || localStorage.getItem("atelierulk_proiect_v14") || localStorage.getItem("atelierulk_proiect_v13") || localStorage.getItem("atelierulk_proiect_v12") || localStorage.getItem("atelierulk_proiect_v11") || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
         if (raw) projectCorps = JSON.parse(raw) || [];
       } catch (e) { projectCorps = []; }
     }
@@ -1817,8 +1856,10 @@
       document.getElementById("hStandardWrap").style.display = st.mansardMode ? "none" : "flex";
       document.getElementById("topStandardRow").style.display = st.mansardMode ? "none" : "grid";
 
+      let angleSuffix = "";
       if (st.mansardMode) {
         const m = getMansardMetrics(st);
+        angleSuffix = ` • Tăiere placă la unghi ~${m.angleDeg.toFixed(1)}°`;
         document.getElementById("mansardAngleInfo").textContent =
           `Pantă calculată: ${r(m.slopeLen)} mm • Unghi tăiere: ~${m.angleDeg.toFixed(1)}° (diferență H: ${m.dH} mm pe ${m.lInt} mm interior)`;
         document.getElementById("dimBadge").textContent = `Mansardă H ${st.hLeft}/${st.hRight} × L ${st.L} × A ${st.A} mm`;
@@ -1830,12 +1871,17 @@
       document.getElementById("dividerShelvesWrap").style.display = st.despartitorMijloc ? "block" : "none";
       document.getElementById("dividerHint").textContent =
         `Despărțitor: ${r(st.H - 2 * st.g)} × ${r(st.A)} mm • Rafturi stânga/dreapta: ${sideL} × ${r(st.A - 20)} mm`;
+
       document.getElementById("spateMaterial").disabled = !st.spatePfl;
+      const normMat = st.spateMaterial === "pal" ? "pal_int" : st.spateMaterial;
       document.getElementById("backHint").textContent = !st.spatePfl
         ? "Spatele este dezactivat."
-        : st.spateMaterial === "pal"
-          ? `Spate PAL ${st.g} mm: ${r(st.H - 2 * st.g)} × ${r(st.L - 2 * st.g)} mm`
-          : `Spate PFL / HDF 3 mm: ${r(st.H - 2)} × ${r(st.L - 2)} mm`;
+        : normMat === "pal_int"
+          ? `Spate PAL ${st.g} mm (interior): ${r(st.H - 2 * st.g)} × ${r(st.L - 2 * st.g)} mm${angleSuffix}`
+          : normMat === "pal_ext"
+            ? `Spate PAL ${st.g} mm (exterior -2 mm): ${r(st.H - 2)} × ${r(st.L - 2)} mm${angleSuffix}`
+            : `Spate PFL / HDF 3 mm (exterior -2 mm): ${r(st.H - 2)} × ${r(st.L - 2)} mm${angleSuffix}`;
+
       document.getElementById("usiSection").style.display = st.mod === "usi" ? "block" : "none";
       document.getElementById("sertareSection").style.display = st.mod === "sertare" ? "block" : "none";
       document.getElementById("colorBadge").textContent = getPalLabel(st);
