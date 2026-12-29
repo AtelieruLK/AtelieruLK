@@ -116,6 +116,26 @@
       color: var(--ink);
       background: #fff;
     }
+    .manual-row-inputs input {
+      height: 32px;
+      font-size: 0.84rem;
+      padding: 0 7px;
+      width: 100%;
+    }
+    .manual-num {
+      text-align: right;
+      min-width: 72px;
+    }
+    .manual-qty {
+      text-align: right;
+      min-width: 56px;
+    }
+    .mini-btn {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+    }
     .obs-box {
       display: flex;
       flex-direction: column;
@@ -279,7 +299,7 @@
     .corp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
     @media print {
-      header, .no-print, .row-color-editor, .obs-input, .obs-chips { display: none !important; }
+      header, .no-print, .row-color-editor, .obs-input, .obs-chips, .manual-entry-row { display: none !important; }
       .obs-print-text { display: inline !important; }
       body { background: #fff; }
       main { display: block; margin: 0; padding: 0; }
@@ -521,7 +541,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v10";
+    const STORAGE_KEY = "atelierulk_proiect_v11";
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const QUICK_OBS = [
       "Canal LED",
@@ -679,6 +699,7 @@
     let manualOverrides = {};
     let partColorOverrides = {};
     let partObsOverrides = {};
+    let customPartsList = [];
     let openColorEditors = {};
     let projectCorps = [];
     let drawerTypes = ["B", "B", "C", "C", "C"];
@@ -826,7 +847,7 @@
       };
     }
 
-    function computeParts(st, overrides = {}, colorMap = {}, obsMap = {}) {
+    function computeParts(st, overrides = {}, colorMap = {}, obsMap = {}, extraParts = []) {
       const { H, L, A, g, montaj, topType, latTrav, absCorp, absFront, mod, spatePfl } = st;
       let latH = H;
       let fundL = L;
@@ -859,7 +880,8 @@
           cantL: cL,
           cantW: cW,
           absVal,
-          obs: obsMap[id] || ""
+          obs: obsMap[id] || "",
+          isManual: false
         });
       };
 
@@ -884,7 +906,8 @@
           cantL: 0,
           cantW: 0,
           absVal: absCorp,
-          obs: obsMap["pfl"] || ""
+          obs: obsMap["pfl"] || "",
+          isManual: false
         });
       }
 
@@ -904,6 +927,26 @@
         });
         pushPart("fund_s", "Fund sertar GTV", lw - 75, st.nlSertar - 24, st.nrSertare, 1, 0, absCorp);
       }
+
+      (extraParts || []).forEach((ep, idx) => {
+        const id = ep.id || `manual_${idx}`;
+        const cL = ep.cantL || 0;
+        const cW = ep.cantW || 0;
+        parts.push({
+          id,
+          name: ep.name || "Piesă manuală",
+          color: (ep.color || "").trim() || getPalLabel(st),
+          L: r(ep.L),
+          l: r(ep.l),
+          qty: Math.max(1, r(ep.qty) || 1),
+          cantL: cL,
+          cantW: cW,
+          absVal: absCorp,
+          obs: ep.obs || "",
+          isManual: true,
+          manualIndex: idx
+        });
+      });
 
       return parts;
     }
@@ -964,7 +1007,7 @@
       return td;
     }
 
-    function buildObsCell(currentValue, onChangeFn) {
+    function buildObsCell(currentValue, onChangeFn, extraButtonEl = null) {
       const td = document.createElement("td");
       const box = document.createElement("div");
       box.className = "obs-box";
@@ -1006,9 +1049,122 @@
         chips.appendChild(chipBtn);
       });
 
+      if (extraButtonEl) {
+        chips.appendChild(extraButtonEl);
+      }
+
       box.append(inp, chips, printSpan);
       td.appendChild(box);
       return td;
+    }
+
+    function buildManualEntryRow(defaultColor, onAddManualPart) {
+      const tr = document.createElement("tr");
+      tr.className = "manual-entry-row manual-row-inputs";
+      tr.style.background = "#fbf8f3";
+
+      const tdName = document.createElement("td");
+      const nameInp = document.createElement("input");
+      nameInp.type = "text";
+      nameInp.placeholder = "Piesă nouă / cote manuale...";
+      tdName.appendChild(nameInp);
+
+      const tdColor = document.createElement("td");
+      const colorInp = document.createElement("input");
+      colorInp.type = "text";
+      colorInp.placeholder = defaultColor;
+      tdColor.appendChild(colorInp);
+
+      const tdL = document.createElement("td");
+      const lInp = document.createElement("input");
+      lInp.type = "number";
+      lInp.className = "manual-num";
+      lInp.placeholder = "L [mm]";
+      tdL.appendChild(lInp);
+
+      const tdW = document.createElement("td");
+      const wInp = document.createElement("input");
+      wInp.type = "number";
+      wInp.className = "manual-num";
+      wInp.placeholder = "l [mm]";
+      tdW.appendChild(wInp);
+
+      const tdQty = document.createElement("td");
+      const qtyInp = document.createElement("input");
+      qtyInp.type = "number";
+      qtyInp.className = "manual-qty";
+      qtyInp.min = "1";
+      qtyInp.value = "1";
+      tdQty.appendChild(qtyInp);
+
+      const tdObs = document.createElement("td");
+      const box = document.createElement("div");
+      box.className = "obs-box";
+
+      const topRow = document.createElement("div");
+      topRow.style.display = "flex";
+      topRow.style.gap = "6px";
+      topRow.style.alignItems = "center";
+
+      const obsInp = document.createElement("input");
+      obsInp.type = "text";
+      obsInp.className = "obs-input";
+      obsInp.placeholder = "Observație (opțional)...";
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "mini-btn";
+      addBtn.textContent = "+ Adaugă";
+
+      const triggerAdd = () => {
+        const lenVal = r(lInp.value);
+        const widVal = r(wInp.value);
+        if (!lenVal || !widVal) {
+          alert("Introdu cotele Lungime (L) și Lățime (l) pentru piesa adăugată.");
+          return;
+        }
+        onAddManualPart({
+          id: `manual_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name: (nameInp.value || "").trim() || "Piesă manuală",
+          color: (colorInp.value || "").trim() || defaultColor,
+          L: lenVal,
+          l: widVal,
+          qty: Math.max(1, r(qtyInp.value) || 1),
+          cantL: 0,
+          cantW: 0,
+          obs: (obsInp.value || "").trim()
+        });
+        nameInp.value = "";
+        lInp.value = "";
+        wInp.value = "";
+        qtyInp.value = "1";
+        obsInp.value = "";
+      };
+
+      addBtn.addEventListener("click", triggerAdd);
+
+      const chips = document.createElement("div");
+      chips.className = "obs-chips";
+      QUICK_OBS.forEach((labelText) => {
+        const chipBtn = document.createElement("button");
+        chipBtn.type = "button";
+        chipBtn.className = "obs-chip";
+        chipBtn.textContent = labelText;
+        chipBtn.addEventListener("click", () => {
+          const currTrim = obsInp.value.trim();
+          const parts = currTrim ? currTrim.split(" • ") : [];
+          if (!parts.includes(labelText)) parts.push(labelText);
+          obsInp.value = parts.join(" • ");
+        });
+        chips.appendChild(chipBtn);
+      });
+
+      topRow.append(obsInp, addBtn);
+      box.append(topRow, chips);
+      tdObs.appendChild(box);
+
+      tr.append(tdName, tdColor, tdL, tdW, tdQty, tdObs);
+      return tr;
     }
 
     function renderSvg(st) {
@@ -1109,24 +1265,56 @@
 
         const tdL = document.createElement("td"); tdL.className = "num";
         tdL.appendChild(renderValWithCant(p.L, p.cantL, () => {
-          manualOverrides[p.id] = { cantL: cycleCant(p.cantL), cantW: p.cantW };
+          if (p.isManual && customPartsList[p.manualIndex]) {
+            customPartsList[p.manualIndex].cantL = cycleCant(p.cantL);
+          } else {
+            manualOverrides[p.id] = { cantL: cycleCant(p.cantL), cantW: p.cantW };
+          }
           renderAll();
         }));
         const tdW = document.createElement("td"); tdW.className = "num";
         tdW.appendChild(renderValWithCant(p.l, p.cantW, () => {
-          manualOverrides[p.id] = { cantL: p.cantL, cantW: cycleCant(p.cantW) };
+          if (p.isManual && customPartsList[p.manualIndex]) {
+            customPartsList[p.manualIndex].cantW = cycleCant(p.cantW);
+          } else {
+            manualOverrides[p.id] = { cantL: p.cantL, cantW: cycleCant(p.cantW) };
+          }
           renderAll();
         }));
         const tdQty = document.createElement("td"); tdQty.className = "num"; tdQty.style.cursor = "default"; tdQty.textContent = p.qty;
 
+        let removeBtn = null;
+        if (p.isManual) {
+          removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "obs-chip";
+          removeBtn.style.color = "#9e2a2b";
+          removeBtn.style.borderColor = "#e0b4b4";
+          removeBtn.textContent = "Șterge piesa";
+          removeBtn.addEventListener("click", () => {
+            customPartsList.splice(p.manualIndex, 1);
+            renderAll();
+          });
+        }
+
         const tdObs = buildObsCell(p.obs, (val) => {
-          if (val.trim()) partObsOverrides[p.id] = val;
-          else delete partObsOverrides[p.id];
-        });
+          if (p.isManual && customPartsList[p.manualIndex]) {
+            customPartsList[p.manualIndex].obs = val;
+          } else if (val.trim()) {
+            partObsOverrides[p.id] = val;
+          } else {
+            delete partObsOverrides[p.id];
+          }
+        }, removeBtn);
 
         tr.append(tdName, tdColor, tdL, tdW, tdQty, tdObs);
         tbody.appendChild(tr);
       });
+
+      tbody.appendChild(buildManualEntryRow(defColor, (newManualPart) => {
+        customPartsList.push(newManualPart);
+        renderAll();
+      }));
     }
 
     function renderProjectList() {
@@ -1140,7 +1328,8 @@
       projectCorps.forEach((corp, idx) => {
         corp.partColors = corp.partColors || {};
         corp.partObs = corp.partObs || {};
-        const parts = computeParts(corp.state, corp.overrides || {}, corp.partColors, corp.partObs);
+        corp.customParts = corp.customParts || [];
+        const parts = computeParts(corp.state, corp.overrides || {}, corp.partColors, corp.partObs, corp.customParts);
         const palInfo = getPalLabel(corp.state);
         const div = document.createElement("div"); div.className = "corp-block";
         const head = document.createElement("div"); head.className = "corp-head";
@@ -1179,26 +1368,60 @@
 
           const tdL = document.createElement("td"); tdL.className = "num";
           tdL.appendChild(renderValWithCant(p.L, p.cantL, () => {
-            corp.overrides = corp.overrides || {};
-            corp.overrides[p.id] = { cantL: cycleCant(p.cantL), cantW: p.cantW };
+            if (p.isManual && corp.customParts[p.manualIndex]) {
+              corp.customParts[p.manualIndex].cantL = cycleCant(p.cantL);
+            } else {
+              corp.overrides = corp.overrides || {};
+              corp.overrides[p.id] = { cantL: cycleCant(p.cantL), cantW: p.cantW };
+            }
             saveProject(); renderProjectList();
           }));
           const tdW = document.createElement("td"); tdW.className = "num";
           tdW.appendChild(renderValWithCant(p.l, p.cantW, () => {
-            corp.overrides = corp.overrides || {};
-            corp.overrides[p.id] = { cantL: p.cantL, cantW: cycleCant(p.cantW) };
+            if (p.isManual && corp.customParts[p.manualIndex]) {
+              corp.customParts[p.manualIndex].cantW = cycleCant(p.cantW);
+            } else {
+              corp.overrides = corp.overrides || {};
+              corp.overrides[p.id] = { cantL: p.cantL, cantW: cycleCant(p.cantW) };
+            }
             saveProject(); renderProjectList();
           }));
           const tdQ = document.createElement("td"); tdQ.className = "num"; tdQ.style.cursor = "default"; tdQ.textContent = p.qty;
 
+          let removeBtn = null;
+          if (p.isManual) {
+            removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "obs-chip";
+            removeBtn.style.color = "#9e2a2b";
+            removeBtn.style.borderColor = "#e0b4b4";
+            removeBtn.textContent = "Șterge piesa";
+            removeBtn.addEventListener("click", () => {
+              corp.customParts.splice(p.manualIndex, 1);
+              saveProject();
+              renderProjectList();
+            });
+          }
+
           const tdO = buildObsCell(p.obs, (val) => {
-            if (val.trim()) corp.partObs[p.id] = val;
-            else delete corp.partObs[p.id];
+            if (p.isManual && corp.customParts[p.manualIndex]) {
+              corp.customParts[p.manualIndex].obs = val;
+            } else if (val.trim()) {
+              corp.partObs[p.id] = val;
+            } else {
+              delete corp.partObs[p.id];
+            }
             saveProject();
-          });
+          }, removeBtn);
 
           tr.append(tdN, tdColor, tdL, tdW, tdQ, tdO); tb.appendChild(tr);
         });
+
+        tb.appendChild(buildManualEntryRow(palInfo, (newManualPart) => {
+          corp.customParts.push(newManualPart);
+          saveProject();
+          renderProjectList();
+        }));
 
         tbl.appendChild(tb); wrap.appendChild(tbl); div.appendChild(wrap); container.appendChild(div);
       });
@@ -1207,7 +1430,7 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v10") || localStorage.getItem("atelierulk_proiect_v9") || localStorage.getItem("atelierulk_proiect_v8") || localStorage.getItem("atelierulk_proiect_v7") || localStorage.getItem("atelierulk_proiect_v6");
         if (raw) projectCorps = JSON.parse(raw) || [];
       } catch (e) { projectCorps = []; }
     }
@@ -1216,8 +1439,8 @@
       const cmdName = getProjectName();
       const rows = [["Comanda", "Corp", "Piesa", "Culoare / Decor", "Lungime (L)", "Latime (l)", "Buc", "Observatii"]];
       const listToExport = projectCorps.length
-        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, parts: computeParts(c.state, c.overrides || {}, c.partColors || {}, c.partObs || {}) }))
-        : [{ label: "Corp curent", parts: computeParts(getState(), manualOverrides, partColorOverrides, partObsOverrides) }];
+        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, parts: computeParts(c.state, c.overrides || {}, c.partColors || {}, c.partObs || {}, c.customParts || []) }))
+        : [{ label: "Corp curent", parts: computeParts(getState(), manualOverrides, partColorOverrides, partObsOverrides, customPartsList) }];
       listToExport.forEach((item) => item.parts.forEach((p) => rows.push([cmdName, item.label, p.name, p.color, p.L, p.l, p.qty, p.obs])));
       const csvContent = "\uFEFF" + rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -1268,7 +1491,7 @@
       projectCorps.forEach((corp, idx) => {
         const st = corp.state;
         const palInfo = getPalLabel(st);
-        const parts = computeParts(st, corp.overrides || {}, corp.partColors || {}, corp.partObs || {});
+        const parts = computeParts(st, corp.overrides || {}, corp.partColors || {}, corp.partObs || {}, corp.customParts || []);
 
         bodyHtml += `
           <h2 style="font-family:Calibri,Arial,sans-serif;font-size:12pt;color:#221c18;margin:14pt 0 6pt 0;border-bottom:1px solid #bbb;padding-bottom:3pt;">
@@ -1366,7 +1589,7 @@
         `<span style="font-size:0.8rem;color:#665d55;">Spate: LW − 87 mm (86 / 116 / 168 / 199 mm) • Fund: (LW − 75) × (NL − 24) mm</span>`;
 
       renderSvg(st);
-      renderCurrentTable(st, computeParts(st, manualOverrides, partColorOverrides, partObsOverrides));
+      renderCurrentTable(st, computeParts(st, manualOverrides, partColorOverrides, partObsOverrides, customPartsList));
       renderProjectList();
     }
 
@@ -1411,7 +1634,8 @@
         state: getState(),
         overrides: { ...manualOverrides },
         partColors: { ...partColorOverrides },
-        partObs: { ...partObsOverrides }
+        partObs: { ...partObsOverrides },
+        customParts: customPartsList.map((item) => ({ ...item }))
       });
       saveProject(); renderProjectList();
     });
@@ -1420,6 +1644,7 @@
       manualOverrides = {};
       partColorOverrides = {};
       partObsOverrides = {};
+      customPartsList = [];
       openColorEditors = {};
       drawerTypes = ["B", "B", "C", "C", "C"];
       document.getElementById("hInput").value = 720;
