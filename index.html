@@ -384,7 +384,24 @@
       padding: 6px;
       flex: 1 1 260px;
       display: flex;
+      flex-direction: column;
+      align-items: center;
       justify-content: center;
+    }
+    .sketch-saved-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #221c18;
+      margin-bottom: 4px;
+    }
+    .sketch-saved-img {
+      max-width: 100%;
+      max-height: 185px;
+      width: auto;
+      height: auto;
+      border: 1px solid #dfd5c7;
+      border-radius: 6px;
+      background: #fff;
     }
     .sketch-wrap {
       display: none;
@@ -506,6 +523,7 @@
       main { display: block; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 8px 0; }
       .corp-block { break-inside: avoid; page-break-inside: avoid; }
+      .corp-svg-wrap { break-inside: avoid; page-break-inside: avoid; }
       body.print-project-only main > section.card:not(:last-of-type) {
         display: none !important;
       }
@@ -935,7 +953,7 @@
         </div>
       </div>
 
-      <p class="hint">Comută între <b>2D</b>, <b>3D</b> și <b>Schiță</b>; pe fiecare rând poți alege direct din catalog sau căuta un cod și apăsa pe el; click pe <b>L</b> sau <b>l</b> pentru sublinierea ABS.</p>
+      <p class="hint">Comută între <b>2D</b>, <b>3D</b> și <b>Schiță</b>; desenul făcut se atașează automat corpului când îl adaugi în proiect și apare și la exportul PDF.</p>
     </section>
 
     <section class="card full-span">
@@ -2450,16 +2468,35 @@
         btn3d.addEventListener("click", () => { corp.viewMode = "3d"; saveProject(); renderProjectList(); });
 
         toggleGroup.append(btn2d, btn3d);
+        rightControls.appendChild(toggleGroup);
+
+        if (corp.sketchDataUrl) {
+          const delSketchBtn = document.createElement("button");
+          delSketchBtn.type = "button";
+          delSketchBtn.className = "secondary mini-btn";
+          delSketchBtn.textContent = "Șterge schița";
+          delSketchBtn.addEventListener("click", () => {
+            delete corp.sketchDataUrl;
+            saveProject();
+            renderProjectList();
+          });
+          rightControls.appendChild(delSketchBtn);
+        }
+
         const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "danger"; delBtn.textContent = "Șterge";
         delBtn.addEventListener("click", () => { projectCorps.splice(idx, 1); saveProject(); renderProjectList(); });
 
-        rightControls.append(toggleGroup, delBtn);
+        rightControls.appendChild(delBtn);
         head.appendChild(rightControls);
         div.appendChild(head);
 
         const corpSvgDiv = document.createElement("div");
         corpSvgDiv.className = "corp-svg-wrap";
-        corpSvgDiv.innerHTML = buildCorpPreviewHtml(corp.state, corp.viewMode, `Corp ${idx + 1}`);
+        let previewHtml = buildCorpPreviewHtml(corp.state, corp.viewMode, `Corp ${idx + 1}`);
+        if (corp.sketchDataUrl) {
+          previewHtml += `<div class="svg-panel"><div class="sketch-saved-title">Schiță desenată — Corp ${idx + 1}</div><img src="${corp.sketchDataUrl}" alt="Schiță Corp ${idx + 1}" class="sketch-saved-img" /></div>`;
+        }
+        corpSvgDiv.innerHTML = previewHtml;
         div.appendChild(corpSvgDiv);
 
         const wrap = document.createElement("div"); wrap.className = "table-wrap";
@@ -2625,6 +2662,16 @@
           <h2 style="font-family:Calibri,Arial,sans-serif;font-size:12pt;color:#221c18;margin:14pt 0 6pt 0;border-bottom:1px solid #bbb;padding-bottom:3pt;">
             Corp ${idx + 1} — ${dimLabel} • ${palInfo}
           </h2>
+        `;
+
+        if (corp.sketchDataUrl) {
+          bodyHtml += `
+            <p style="font-family:Calibri,Arial,sans-serif;font-size:9.5pt;color:#665d55;margin:4pt 0 4pt 0;">Schiță desenată — Corp ${idx + 1}:</p>
+            <p style="margin:0 0 8pt 0;"><img src="${corp.sketchDataUrl}" alt="Schiță Corp ${idx + 1}" style="max-width:340px;height:auto;border:1px solid #bbb;" /></p>
+          `;
+        }
+
+        bodyHtml += `
           <table style="width:100%;border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:10pt;">
             <thead>
               <tr style="background:#efe8de;">
@@ -2892,6 +2939,64 @@
       });
     }
 
+    function captureSketchDataUrl() {
+      if (!sketchCanvas || !sketchStrokes.length) return "";
+      const rect = sketchCanvas.getBoundingClientRect();
+      const w = Math.max(100, Math.round(rect.width || 320));
+      const h = 240;
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = w;
+      exportCanvas.height = h;
+      const ectx = exportCanvas.getContext("2d");
+      if (!ectx) return "";
+
+      ectx.fillStyle = "#ffffff";
+      ectx.fillRect(0, 0, w, h);
+
+      ectx.strokeStyle = "rgba(43,33,27,0.08)";
+      ectx.lineWidth = 1;
+      for (let gx = 0; gx <= w; gx += 20) {
+        ectx.beginPath();
+        ectx.moveTo(gx, 0);
+        ectx.lineTo(gx, h);
+        ectx.stroke();
+      }
+      for (let gy = 0; gy <= h; gy += 20) {
+        ectx.beginPath();
+        ectx.moveTo(0, gy);
+        ectx.lineTo(w, gy);
+        ectx.stroke();
+      }
+
+      sketchStrokes.forEach((st) => {
+        if (!st.points || st.points.length < 2) return;
+        ectx.save();
+        ectx.lineWidth = st.tool === "eraser" ? 18 : (st.tool === "line" ? 2.5 : 2);
+        ectx.strokeStyle = st.tool === "eraser" ? "#ffffff" : (st.tool === "line" ? "#9e2a2b" : "#221c18");
+        ectx.lineCap = "round";
+        ectx.lineJoin = "round";
+        ectx.beginPath();
+        ectx.moveTo(st.points[0].x, st.points[0].y);
+        for (let i = 1; i < st.points.length; i++) {
+          ectx.lineTo(st.points[i].x, st.points[i].y);
+        }
+        ectx.stroke();
+
+        if (st.tool === "line" && st.angleText) {
+          const p0 = st.points[0];
+          const p1 = st.points[st.points.length - 1];
+          const mx = (p0.x + p1.x) / 2;
+          const my = (p0.y + p1.y) / 2 - 6;
+          ectx.fillStyle = "#9e2a2b";
+          ectx.font = "bold 11px system-ui, sans-serif";
+          ectx.fillText(st.angleText, mx, my);
+        }
+        ectx.restore();
+      });
+
+      return exportCanvas.toDataURL("image/png");
+    }
+
     function getCanvasPoint(e) {
       const rect = sketchCanvas.getBoundingClientRect();
       return { x: e.clientX - rect.left, y: e.clientY - rect.top };
@@ -3073,9 +3178,11 @@
     });
 
     document.getElementById("addCorpBtn").addEventListener("click", () => {
+      const sketchDataUrl = captureSketchDataUrl();
       projectCorps.push({
         state: getState(),
         viewMode: currentViewMode === "sketch" ? "2d" : currentViewMode,
+        sketchDataUrl,
         overrides: { ...manualOverrides },
         partColors: { ...partColorOverrides },
         partObs: { ...partObsOverrides },
