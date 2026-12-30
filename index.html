@@ -386,6 +386,65 @@
       display: flex;
       justify-content: center;
     }
+    .sketch-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .sketch-wrap.open { display: flex; }
+    .sketch-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sketch-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sketch-canvas-box {
+      position: relative;
+      width: 100%;
+      border: 1.5px solid #2b211b;
+      border-radius: 8px;
+      background:
+        linear-gradient(to right, rgba(43,33,27,0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(43,33,27,0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow: hidden;
+    }
+    #sketchCanvas {
+      display: block;
+      width: 100%;
+      height: 240px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .sketch-angle-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #9e2a2b;
+      background: #fdf2f2;
+      border: 1px solid #f0c2c2;
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+    .sketch-form {
+      display: grid;
+      grid-template-columns: 1.4fr 0.8fr 0.8fr 0.6fr;
+      gap: 6px;
+      align-items: end;
+    }
+    @media (max-width: 600px) {
+      .sketch-form { grid-template-columns: 1fr 1fr; }
+    }
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
     th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: middle; }
@@ -441,7 +500,7 @@
     .corp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
     @media print {
-      header, .no-print, .row-color-editor, .color-chip, .obs-input, .obs-chips, .manual-entry-row, .qty-input, .view-toggle-group { display: none !important; }
+      header, .no-print, .row-color-editor, .color-chip, .obs-input, .obs-chips, .manual-entry-row, .qty-input, .view-toggle-group, .sketch-wrap { display: none !important; }
       .row-color-print-text, .obs-print-text, .qty-print-text { display: inline !important; }
       body { background: #fff; }
       main { display: block; margin: 0; padding: 0; }
@@ -474,7 +533,6 @@
     <section class="card no-print">
       <h2>Dimensiuni &amp; Configurație corp</h2>
 
-      <!-- Zona de sus: exact ordinea și gruparea din notiță -->
       <div class="top-quick-config" id="topQuickConfig">
         <div class="top-quick-group">
           <div class="top-quick-label">Configurație corp</div>
@@ -502,7 +560,6 @@
         </div>
       </div>
 
-      <!-- Detalii extinse pentru opțiunile active din partea de sus -->
       <div class="mansard-box" id="mansardBox" style="display:none;">
         <div id="mansardInputsWrap">
           <div class="grid-2">
@@ -715,7 +772,6 @@
         <div class="hint" id="backHint"></div>
       </div>
 
-      <!-- Restul câmpurilor și setărilor -->
       <div class="grid-3" style="margin-top:12px;" id="mainDimsRow">
         <label id="hStandardWrap">Înălțime (H) [mm]
           <input type="number" id="hInput" value="720" min="50" step="1" />
@@ -835,10 +891,51 @@
         <div class="view-toggle-group" id="mainViewToggle">
           <button type="button" class="view-toggle-btn active" data-view="2d">2D</button>
           <button type="button" class="view-toggle-btn" data-view="3d">3D</button>
+          <button type="button" class="view-toggle-btn" data-view="sketch">Schiță</button>
         </div>
       </div>
       <div class="svg-wrap" id="svgPreview"></div>
-      <p class="hint">Comută între <b>2D</b> și <b>3D</b>; pe fiecare rând poți alege direct din catalog sau căuta un cod și apăsa pe el; click pe <b>L</b> sau <b>l</b> pentru sublinierea ABS.</p>
+
+      <div class="sketch-wrap" id="sketchWrap">
+        <div class="sketch-toolbar">
+          <div class="sketch-tools">
+            <button type="button" class="preset-chip active" id="toolPenBtn">Creion</button>
+            <button type="button" class="preset-chip" id="toolLineBtn">Linie / Unghi</button>
+            <button type="button" class="preset-chip" id="toolEraserBtn">Gumă</button>
+            <button type="button" class="preset-chip" id="sketchUndoBtn">Undo</button>
+            <button type="button" class="preset-chip" id="sketchClearBtn">Șterge tot</button>
+          </div>
+          <span class="sketch-angle-badge" id="sketchAngleBadge">Unghi: —</span>
+        </div>
+
+        <div class="sketch-canvas-box">
+          <canvas id="sketchCanvas"></canvas>
+        </div>
+
+        <div class="sketch-form">
+          <label>Nume piesă
+            <input type="text" id="sketchPartName" placeholder="ex: Piesă cu unghi / decupaj" style="height:32px;font-size:0.84rem;" />
+          </label>
+          <label>L [mm]
+            <input type="number" id="sketchL" placeholder="ex: 720" min="1" style="height:32px;font-size:0.84rem;" />
+          </label>
+          <label>l [mm]
+            <input type="number" id="sketchW" placeholder="ex: 520" min="1" style="height:32px;font-size:0.84rem;" />
+          </label>
+          <label>Buc
+            <input type="number" id="sketchQty" value="1" min="1" style="height:32px;font-size:0.84rem;" />
+          </label>
+        </div>
+
+        <div class="grid-2" style="align-items:end;">
+          <label>Unghi / Decupaj (note sau auto)
+            <input type="text" id="sketchObs" placeholder="ex: Tăiere la 32° / decupaj țeavă" style="height:32px;font-size:0.84rem;" />
+          </label>
+          <button type="button" class="mini-btn" id="sketchAddPartBtn" style="height:32px;">+ Adaugă piesa în tabel</button>
+        </div>
+      </div>
+
+      <p class="hint">Comută între <b>2D</b>, <b>3D</b> și <b>Schiță</b>; pe fiecare rând poți alege direct din catalog sau căuta un cod și apăsa pe el; click pe <b>L</b> sau <b>l</b> pentru sublinierea ABS.</p>
     </section>
 
     <section class="card full-span">
@@ -2316,7 +2413,7 @@
         corp.partObs = corp.partObs || {};
         corp.qtyOverrides = corp.qtyOverrides || {};
         corp.customParts = corp.customParts || [];
-        corp.viewMode = corp.viewMode || currentViewMode || "2d";
+        corp.viewMode = corp.viewMode || (currentViewMode === "sketch" ? "2d" : currentViewMode) || "2d";
 
         const parts = computeParts(corp.state, corp.overrides || {}, corp.partColors, corp.partObs, corp.customParts, corp.qtyOverrides);
         const palInfo = getPalLabel(corp.state);
@@ -2618,6 +2715,13 @@
         btn.classList.toggle("active", btn.dataset.view === currentViewMode);
       });
 
+      const isSketchView = currentViewMode === "sketch";
+      document.getElementById("svgPreview").style.display = isSketchView ? "none" : "flex";
+      if (sketchWrap) {
+        sketchWrap.classList.toggle("open", isSketchView);
+        if (isSketchView) setTimeout(resizeSketchCanvas, 0);
+      }
+
       document.getElementById("mansardBox").style.display = (!isRiflaje && st.mansardMode) ? "block" : "none";
       document.getElementById("mainDimsRow").style.display = isRiflaje ? "none" : "grid";
       document.getElementById("grosimeMontajRow").style.display = isRiflaje ? "none" : "grid";
@@ -2725,6 +2829,178 @@
       renderProjectList();
     }
 
+    // --- Schiță cu creionul (Boox / tabletă) ---
+    let sketchTool = "pen";
+    let sketchStrokes = [];
+    let isDrawingSketch = false;
+    let activeStroke = null;
+    let lastMeasuredAngle = null;
+
+    const sketchCanvas = document.getElementById("sketchCanvas");
+    const sketchCtx = sketchCanvas ? sketchCanvas.getContext("2d") : null;
+    const sketchWrap = document.getElementById("sketchWrap");
+    const sketchAngleBadge = document.getElementById("sketchAngleBadge");
+
+    function resizeSketchCanvas() {
+      if (!sketchCanvas || !sketchCtx) return;
+      const rect = sketchCanvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const dpr = window.devicePixelRatio || 1;
+      sketchCanvas.width = Math.round(rect.width * dpr);
+      sketchCanvas.height = Math.round(240 * dpr);
+      sketchCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawSketch();
+    }
+
+    function redrawSketch() {
+      if (!sketchCanvas || !sketchCtx) return;
+      const rect = sketchCanvas.getBoundingClientRect();
+      sketchCtx.clearRect(0, 0, rect.width || sketchCanvas.width, 240);
+
+      sketchStrokes.forEach((st) => {
+        if (!st.points || st.points.length < 2) return;
+        sketchCtx.save();
+        if (st.tool === "eraser") {
+          sketchCtx.globalCompositeOperation = "destination-out";
+          sketchCtx.lineWidth = 18;
+          sketchCtx.strokeStyle = "#000";
+        } else {
+          sketchCtx.globalCompositeOperation = "source-over";
+          sketchCtx.lineWidth = st.tool === "line" ? 2.5 : 2;
+          sketchCtx.strokeStyle = st.tool === "line" ? "#9e2a2b" : "#221c18";
+        }
+        sketchCtx.lineCap = "round";
+        sketchCtx.lineJoin = "round";
+        sketchCtx.beginPath();
+        sketchCtx.moveTo(st.points[0].x, st.points[0].y);
+        for (let i = 1; i < st.points.length; i++) {
+          sketchCtx.lineTo(st.points[i].x, st.points[i].y);
+        }
+        sketchCtx.stroke();
+
+        if (st.tool === "line" && st.angleText) {
+          const p0 = st.points[0];
+          const p1 = st.points[st.points.length - 1];
+          const mx = (p0.x + p1.x) / 2;
+          const my = (p0.y + p1.y) / 2 - 6;
+          sketchCtx.globalCompositeOperation = "source-over";
+          sketchCtx.fillStyle = "#9e2a2b";
+          sketchCtx.font = "bold 11px system-ui, sans-serif";
+          sketchCtx.fillText(st.angleText, mx, my);
+        }
+        sketchCtx.restore();
+      });
+    }
+
+    function getCanvasPoint(e) {
+      const rect = sketchCanvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function calcAngleFromLine(p0, p1) {
+      const dx = p1.x - p0.x;
+      const dy = p0.y - p1.y;
+      const deg = Math.abs((Math.atan2(dy, dx) * 180) / Math.PI);
+      const norm = deg > 90 ? 180 - deg : deg;
+      return norm;
+    }
+
+    if (sketchCanvas && sketchCtx) {
+      sketchCanvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        sketchCanvas.setPointerCapture(e.pointerId);
+        const p = getCanvasPoint(e);
+        isDrawingSketch = true;
+        activeStroke = { tool: sketchTool, points: [p], angleText: "" };
+        sketchStrokes.push(activeStroke);
+      });
+
+      sketchCanvas.addEventListener("pointermove", (e) => {
+        if (!isDrawingSketch || !activeStroke) return;
+        e.preventDefault();
+        const p = getCanvasPoint(e);
+        if (activeStroke.tool === "line") {
+          activeStroke.points = [activeStroke.points[0], p];
+          const ang = calcAngleFromLine(activeStroke.points[0], p);
+          lastMeasuredAngle = ang.toFixed(1);
+          activeStroke.angleText = `${lastMeasuredAngle}°`;
+          if (sketchAngleBadge) sketchAngleBadge.textContent = `Unghi: ${lastMeasuredAngle}°`;
+        } else {
+          activeStroke.points.push(p);
+        }
+        redrawSketch();
+      });
+
+      const endSketchStroke = (e) => {
+        if (!isDrawingSketch) return;
+        isDrawingSketch = false;
+        activeStroke = null;
+        if (e && sketchCanvas.hasPointerCapture && sketchCanvas.hasPointerCapture(e.pointerId)) {
+          sketchCanvas.releasePointerCapture(e.pointerId);
+        }
+        redrawSketch();
+      };
+
+      sketchCanvas.addEventListener("pointerup", endSketchStroke);
+      sketchCanvas.addEventListener("pointercancel", endSketchStroke);
+      window.addEventListener("resize", () => {
+        if (currentViewMode === "sketch") resizeSketchCanvas();
+      });
+    }
+
+    function setSketchTool(tool) {
+      sketchTool = tool;
+      document.getElementById("toolPenBtn").classList.toggle("active", tool === "pen");
+      document.getElementById("toolLineBtn").classList.toggle("active", tool === "line");
+      document.getElementById("toolEraserBtn").classList.toggle("active", tool === "eraser");
+    }
+
+    document.getElementById("toolPenBtn")?.addEventListener("click", () => setSketchTool("pen"));
+    document.getElementById("toolLineBtn")?.addEventListener("click", () => setSketchTool("line"));
+    document.getElementById("toolEraserBtn")?.addEventListener("click", () => setSketchTool("eraser"));
+    document.getElementById("sketchUndoBtn")?.addEventListener("click", () => {
+      sketchStrokes.pop();
+      redrawSketch();
+    });
+    document.getElementById("sketchClearBtn")?.addEventListener("click", () => {
+      sketchStrokes = [];
+      lastMeasuredAngle = null;
+      if (sketchAngleBadge) sketchAngleBadge.textContent = "Unghi: —";
+      redrawSketch();
+    });
+
+    document.getElementById("sketchAddPartBtn")?.addEventListener("click", () => {
+      const lenVal = r(document.getElementById("sketchL").value);
+      const widVal = r(document.getElementById("sketchW").value);
+      if (!lenVal || !widVal) {
+        alert("Introdu cotele Lungime (L) și Lățime (l) pentru piesa din schiță.");
+        return;
+      }
+      const st = getState();
+      const rawObs = (document.getElementById("sketchObs").value || "").trim();
+      const angleNote = lastMeasuredAngle ? `Unghi desenat ~${lastMeasuredAngle}°` : "";
+      const finalObs = [rawObs, angleNote].filter(Boolean).join(" • ") || "Din schiță tabletă";
+
+      customPartsList.push({
+        id: `sketch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: (document.getElementById("sketchPartName").value || "").trim() || "Piesă din schiță",
+        color: getPalLabel(st),
+        L: lenVal,
+        l: widVal,
+        qty: Math.max(1, r(document.getElementById("sketchQty").value) || 1),
+        cantL: 0,
+        cantW: 0,
+        obs: finalObs
+      });
+
+      document.getElementById("sketchPartName").value = "";
+      document.getElementById("sketchL").value = "";
+      document.getElementById("sketchW").value = "";
+      document.getElementById("sketchQty").value = "1";
+      document.getElementById("sketchObs").value = "";
+      renderAll();
+    });
+
     document.querySelectorAll("#mainViewToggle .view-toggle-btn").forEach((btn) => {
       btn.addEventListener("click", () => { currentViewMode = btn.dataset.view || "2d"; renderAll(); });
     });
@@ -2799,7 +3075,7 @@
     document.getElementById("addCorpBtn").addEventListener("click", () => {
       projectCorps.push({
         state: getState(),
-        viewMode: currentViewMode,
+        viewMode: currentViewMode === "sketch" ? "2d" : currentViewMode,
         overrides: { ...manualOverrides },
         partColors: { ...partColorOverrides },
         partObs: { ...partObsOverrides },
