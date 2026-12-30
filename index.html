@@ -277,6 +277,44 @@
       color: var(--ink);
       margin-bottom: 8px;
     }
+    .color-search-wrap {
+      position: relative;
+      margin-top: 8px;
+    }
+    .color-results {
+      margin-top: 4px;
+      border: 1px solid #cbbda9;
+      border-radius: 8px;
+      background: #fff;
+      max-height: 190px;
+      overflow-y: auto;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      display: none;
+    }
+    .color-results.open { display: block; }
+    .color-result-item {
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      border-bottom: 1px solid #f0e9de;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .color-result-item:last-child { border-bottom: none; }
+    .color-result-item:hover, .color-result-item.selected {
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+    .color-result-tag {
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #f3ece2;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
     .project-name-box {
       margin-top: 10px;
       padding: 10px 12px;
@@ -453,9 +491,12 @@
         <label style="margin-top:8px;">Cod / Denumire decor
           <select id="palCode"></select>
         </label>
-        <label style="margin-top:8px;">Alt cod / observație culoare (opțional)
-          <input type="text" id="palCustom" placeholder="ex: cod special sau fronturi diferite" />
-        </label>
+        <div class="color-search-wrap">
+          <label>Caută cod / decor în catalog (opțional — apasă pe rezultat pentru a actualiza lista)
+            <input type="text" id="palCustom" autocomplete="off" placeholder="Scrie un cod (ex: U702, K001) sau denumire și apasă pe el..." />
+          </label>
+          <div class="color-results" id="palSearchResults" role="listbox"></div>
+        </div>
       </div>
 
       <div class="grid-2" style="margin-top:10px;" id="topStandardRow">
@@ -867,10 +908,12 @@
       ]
     };
 
-    const ALL_DECOR_OPTIONS = [
-      ...PAL_DECORURI.Egger.map((d) => `Egger ${d}`),
-      ...PAL_DECORURI.Kronospan.map((d) => `Kronospan ${d}`)
+    const ALL_DECOR_ITEMS = [
+      ...PAL_DECORURI.Egger.map((d) => ({ brand: "Egger", code: d, full: `Egger ${d}` })),
+      ...PAL_DECORURI.Kronospan.map((d) => ({ brand: "Kronospan", code: d, full: `Kronospan ${d}` }))
     ];
+
+    const ALL_DECOR_OPTIONS = ALL_DECOR_ITEMS.map((item) => item.full);
 
     let showCantLines = true;
     let currentViewMode = "2d";
@@ -883,6 +926,7 @@
     let projectCorps = [];
     let drawerTypes = ["B", "B", "C", "C", "C"];
     let shelfDepthManual = false;
+    let palSearchOpen = false;
 
     const r = (v) => Math.round(Number(v) || 0);
 
@@ -972,6 +1016,74 @@
       });
     }
 
+    function renderPalSearchDropdown(forceOpen = false) {
+      const box = document.getElementById("palSearchResults");
+      const inp = document.getElementById("palCustom");
+      if (!box || !inp) return;
+
+      const q = (inp.value || "").trim().toLowerCase();
+      if (!forceOpen && !palSearchOpen) {
+        box.classList.remove("open");
+        return;
+      }
+
+      const currentBrand = document.getElementById("palBrand").value;
+      const tokens = q.split(/\s+/).filter(Boolean);
+
+      const matches = ALL_DECOR_ITEMS
+        .filter((item) => {
+          const hay = item.full.toLowerCase();
+          return tokens.every((tk) => hay.includes(tk));
+        })
+        .sort((a, b) => {
+          const aBrand = a.brand === currentBrand ? 0 : 1;
+          const bBrand = b.brand === currentBrand ? 0 : 1;
+          if (aBrand !== bBrand) return aBrand - bBrand;
+          return a.full.localeCompare(b.full, "ro");
+        })
+        .slice(0, 25);
+
+      box.innerHTML = "";
+      if (!matches.length) {
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "color-result-item";
+        emptyEl.style.cursor = "default";
+        emptyEl.textContent = q
+          ? `Niciun cod găsit pentru „${inp.value.trim()}” — se folosește textul introdus.`
+          : "Scrie un cod sau o denumire pentru a căuta în catalog.";
+        box.appendChild(emptyEl);
+        box.classList.add("open");
+        return;
+      }
+
+      matches.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "color-result-item";
+
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = item.full;
+
+        const tagSpan = document.createElement("span");
+        tagSpan.className = "color-result-tag";
+        tagSpan.textContent = "Alege";
+
+        row.append(labelSpan, tagSpan);
+        row.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          inp.value = item.full;
+          document.getElementById("palBrand").value = item.brand;
+          document.getElementById("palFilter").value = "";
+          syncPalCodes(item.code);
+          palSearchOpen = false;
+          box.classList.remove("open");
+          renderAll();
+        });
+        box.appendChild(row);
+      });
+
+      box.classList.add("open");
+    }
+
     function syncDrawerSelectors() {
       const nr = Math.min(5, Math.max(1, r(document.getElementById("nrSertare").value) || 3));
       const container = document.getElementById("drawerTypesList");
@@ -1012,7 +1124,13 @@
 
     function getPalLabel(st) {
       const custom = (st.palCustom || "").trim();
-      if (custom) return `${st.palBrand} ${custom}`;
+      if (custom) {
+        const lowerCustom = custom.toLowerCase();
+        if (lowerCustom.startsWith("egger ") || lowerCustom.startsWith("kronospan ")) {
+          return custom;
+        }
+        return `${st.palBrand} ${custom}`;
+      }
       return `${st.palBrand} ${st.palCode}`;
     }
 
@@ -2277,7 +2395,35 @@
     document.getElementById("decSertareBtn").addEventListener("click", () => setDrawerCount((r(document.getElementById("nrSertare").value) || 3) - 1));
     document.getElementById("incSertareBtn").addEventListener("click", () => setDrawerCount((r(document.getElementById("nrSertare").value) || 3) + 1));
 
-    document.getElementById("palBrand").addEventListener("change", () => { syncPalCodes(); renderAll(); });
+    const palCustomInput = document.getElementById("palCustom");
+    palCustomInput.addEventListener("focus", () => {
+      palSearchOpen = true;
+      renderPalSearchDropdown(true);
+    });
+    palCustomInput.addEventListener("input", () => {
+      palSearchOpen = true;
+      renderPalSearchDropdown(true);
+      renderAll();
+    });
+    palCustomInput.addEventListener("blur", () => {
+      setTimeout(() => {
+        palSearchOpen = false;
+        renderPalSearchDropdown(false);
+      }, 150);
+    });
+    document.addEventListener("click", (e) => {
+      const wrap = document.querySelector(".color-search-wrap");
+      if (wrap && !wrap.contains(e.target)) {
+        palSearchOpen = false;
+        renderPalSearchDropdown(false);
+      }
+    });
+
+    document.getElementById("palBrand").addEventListener("change", () => {
+      syncPalCodes();
+      if (palSearchOpen) renderPalSearchDropdown(true);
+      renderAll();
+    });
     document.getElementById("palFilter").addEventListener("input", () => { syncPalCodes(); renderAll(); });
     document.getElementById("montajCorp").addEventListener("change", () => {
       if (document.getElementById("montajCorp").value === "laterale_fund_capac_intre") {
@@ -2287,7 +2433,7 @@
     });
 
     document.querySelectorAll("input, select").forEach((el) => {
-      if (["palBrand", "palFilter", "projectNameInput", "montajCorp", "adancimePolita"].includes(el.id)) return;
+      if (["palBrand", "palFilter", "palCustom", "projectNameInput", "montajCorp", "adancimePolita"].includes(el.id)) return;
       el.addEventListener("input", () => {
         if (el.id === "aInput") syncShelfDepthToBody();
         if (el.id === "nrSertare") syncDrawerSelectors();
@@ -2318,6 +2464,8 @@
     document.getElementById("resetFormBtn").addEventListener("click", () => {
       manualOverrides = {}; partColorOverrides = {}; partObsOverrides = {}; qtyOverrides = {}; customPartsList = []; openColorEditors = {};
       shelfDepthManual = false; currentViewMode = "2d"; drawerTypes = ["B", "B", "C", "C", "C"];
+      palSearchOpen = false;
+      renderPalSearchDropdown(false);
       document.getElementById("mansardMode").checked = false;
       document.getElementById("hLeftInput").value = 1430;
       document.getElementById("hRightInput").value = 1793;
