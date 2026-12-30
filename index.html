@@ -361,28 +361,40 @@
     th { background: #faf7f2; font-size: 0.8rem; color: var(--muted); }
     .color-chip {
       display: inline-block;
-      padding: 3px 7px;
+      padding: 2px 7px;
       border-radius: 6px;
       background: #faf7f2;
-      border: 1px dashed #cbbda9;
-      font-size: 0.8rem;
-      font-weight: 600;
+      border: 1px solid #dfd5c7;
+      font-size: 0.78rem;
+      font-weight: 700;
       color: var(--ink);
-      cursor: pointer;
+      margin-bottom: 4px;
     }
-    .color-chip:hover { background: var(--accent-soft); }
     .row-color-editor {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      min-width: 170px;
+      gap: 4px;
+      min-width: 195px;
     }
     .row-color-editor select,
     .row-color-editor input {
-      height: 32px;
-      font-size: 0.82rem;
+      height: 30px;
+      font-size: 0.8rem;
       padding: 0 7px;
+      width: 100%;
     }
+    .row-color-results {
+      border: 1px solid #cbbda9;
+      border-radius: 7px;
+      background: #fff;
+      max-height: 155px;
+      overflow-y: auto;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      display: none;
+    }
+    .row-color-results.open { display: block; }
+    .row-color-print-text { display: none; font-size: 0.84rem; font-weight: 600; }
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; cursor: pointer; user-select: none; }
     .num:hover { background: #f3ece2; }
     .qty-cell { text-align: right; font-variant-numeric: tabular-nums; }
@@ -398,8 +410,8 @@
     .corp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
     @media print {
-      header, .no-print, .row-color-editor, .obs-input, .obs-chips, .manual-entry-row, .qty-input, .view-toggle-group { display: none !important; }
-      .obs-print-text, .qty-print-text { display: inline !important; }
+      header, .no-print, .row-color-editor, .color-chip, .obs-input, .obs-chips, .manual-entry-row, .qty-input, .view-toggle-group { display: none !important; }
+      .row-color-print-text, .obs-print-text, .qty-print-text { display: inline !important; }
       body { background: #fff; }
       main { display: block; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 8px 0; }
@@ -716,7 +728,7 @@
         </div>
       </div>
       <div class="svg-wrap" id="svgPreview"></div>
-      <p class="hint">Comută între <b>2D</b> și <b>3D</b>; click pe <b>Culoare / Decor</b> la orice reper pentru a alege sau adăuga codul/denumirea; click pe <b>L</b> sau <b>l</b> pentru sublinierea ABS.</p>
+      <p class="hint">Comută între <b>2D</b> și <b>3D</b>; pe fiecare rând poți alege direct din catalog sau căuta un cod și apăsa pe el; click pe <b>L</b> sau <b>l</b> pentru sublinierea ABS.</p>
     </section>
 
     <section class="card full-span">
@@ -930,6 +942,23 @@
 
     const r = (v) => Math.round(Number(v) || 0);
 
+    function searchCatalogDecor(query, preferredBrand = "Egger", limit = 20) {
+      const q = (query || "").trim().toLowerCase();
+      const tokens = q.split(/\s+/).filter(Boolean);
+      return ALL_DECOR_ITEMS
+        .filter((item) => {
+          const hay = item.full.toLowerCase();
+          return tokens.every((tk) => hay.includes(tk));
+        })
+        .sort((a, b) => {
+          const aBrand = a.brand === preferredBrand ? 0 : 1;
+          const bBrand = b.brand === preferredBrand ? 0 : 1;
+          if (aBrand !== bBrand) return aBrand - bBrand;
+          return a.full.localeCompare(b.full, "ro");
+        })
+        .slice(0, limit);
+    }
+
     function getRiflajeMetrics(st) {
       const rH = Math.max(50, r(st.riflajH) || 2000);
       const rPlacaL = Math.max(20, r(st.riflajPlacaL) || 500);
@@ -1021,27 +1050,14 @@
       const inp = document.getElementById("palCustom");
       if (!box || !inp) return;
 
-      const q = (inp.value || "").trim().toLowerCase();
       if (!forceOpen && !palSearchOpen) {
         box.classList.remove("open");
         return;
       }
 
       const currentBrand = document.getElementById("palBrand").value;
-      const tokens = q.split(/\s+/).filter(Boolean);
-
-      const matches = ALL_DECOR_ITEMS
-        .filter((item) => {
-          const hay = item.full.toLowerCase();
-          return tokens.every((tk) => hay.includes(tk));
-        })
-        .sort((a, b) => {
-          const aBrand = a.brand === currentBrand ? 0 : 1;
-          const bBrand = b.brand === currentBrand ? 0 : 1;
-          if (aBrand !== bBrand) return aBrand - bBrand;
-          return a.full.localeCompare(b.full, "ro");
-        })
-        .slice(0, 25);
+      const q = (inp.value || "").trim();
+      const matches = searchCatalogDecor(q, currentBrand, 25);
 
       box.innerHTML = "";
       if (!matches.length) {
@@ -1049,7 +1065,7 @@
         emptyEl.className = "color-result-item";
         emptyEl.style.cursor = "default";
         emptyEl.textContent = q
-          ? `Niciun cod găsit pentru „${inp.value.trim()}” — se folosește textul introdus.`
+          ? `Niciun cod găsit pentru „${q}” — se folosește textul introdus.`
           : "Scrie un cod sau o denumire pentru a căuta în catalog.";
         box.appendChild(emptyEl);
         box.classList.add("open");
@@ -1431,59 +1447,123 @@
       return td;
     }
 
-    function buildColorCell(partId, currentColor, defaultColor, editorKey, isOpenMap, getMap, onUpdateMap) {
+    function buildColorCell(partId, currentColor, defaultColor, editorKey, preferredBrand, getMap, onUpdateMap) {
       const td = document.createElement("td");
-      const chip = document.createElement("span");
+
+      const printSpan = document.createElement("span");
+      printSpan.className = "row-color-print-text";
+      printSpan.textContent = currentColor;
+
+      const chip = document.createElement("div");
       chip.className = "color-chip";
       chip.textContent = currentColor;
-      chip.title = "Click pentru a alege sau adăuga culoarea reperului";
-      chip.addEventListener("click", () => {
-        isOpenMap[editorKey] = !isOpenMap[editorKey];
-        renderAll();
+
+      const box = document.createElement("div");
+      box.className = "row-color-editor";
+
+      const sel = document.createElement("select");
+      const optDefault = document.createElement("option");
+      optDefault.value = "";
+      optDefault.textContent = `Implicit (${defaultColor})`;
+      if (!getMap()[partId]) optDefault.selected = true;
+      sel.appendChild(optDefault);
+
+      ALL_DECOR_OPTIONS.forEach((optLabel) => {
+        const opt = document.createElement("option");
+        opt.value = optLabel;
+        opt.textContent = optLabel;
+        if (getMap()[partId] === optLabel) opt.selected = true;
+        sel.appendChild(opt);
       });
-      td.appendChild(chip);
 
-      if (isOpenMap[editorKey]) {
-        const box = document.createElement("div");
-        box.className = "row-color-editor";
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.autocomplete = "off";
+      inp.placeholder = "Caută cod / decor și apasă...";
+      inp.value = getMap()[partId] || "";
 
-        const sel = document.createElement("select");
-        const optDefault = document.createElement("option");
-        optDefault.value = "";
-        optDefault.textContent = `Implicit (${defaultColor})`;
-        if (!getMap()[partId]) optDefault.selected = true;
-        sel.appendChild(optDefault);
+      const resultsBox = document.createElement("div");
+      resultsBox.className = "row-color-results";
 
-        ALL_DECOR_OPTIONS.forEach((optLabel) => {
-          const opt = document.createElement("option");
-          opt.value = optLabel;
-          opt.textContent = optLabel;
-          if (getMap()[partId] === optLabel) opt.selected = true;
-          sel.appendChild(opt);
+      const populateRowResults = () => {
+        const q = (inp.value || "").trim();
+        const matches = searchCatalogDecor(q, preferredBrand, 18);
+        resultsBox.innerHTML = "";
+        if (!matches.length) {
+          resultsBox.classList.remove("open");
+          return;
+        }
+        matches.forEach((item) => {
+          const itemEl = document.createElement("div");
+          itemEl.className = "color-result-item";
+
+          const txt = document.createElement("span");
+          txt.textContent = item.full;
+
+          const tag = document.createElement("span");
+          tag.className = "color-result-tag";
+          tag.textContent = "Alege";
+
+          itemEl.append(txt, tag);
+          itemEl.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            const m = getMap();
+            m[partId] = item.full;
+            inp.value = item.full;
+            sel.value = item.full;
+            chip.textContent = item.full;
+            printSpan.textContent = item.full;
+            resultsBox.classList.remove("open");
+            onUpdateMap(m, true);
+          });
+          resultsBox.appendChild(itemEl);
         });
+        resultsBox.classList.add("open");
+      };
 
-        sel.addEventListener("change", () => {
-          const m = getMap();
-          if (sel.value) m[partId] = sel.value;
-          else delete m[partId];
-          onUpdateMap(m);
-        });
+      sel.addEventListener("change", () => {
+        const m = getMap();
+        if (sel.value) {
+          m[partId] = sel.value;
+          inp.value = sel.value;
+          chip.textContent = sel.value;
+          printSpan.textContent = sel.value;
+        } else {
+          delete m[partId];
+          inp.value = "";
+          chip.textContent = defaultColor;
+          printSpan.textContent = defaultColor;
+        }
+        resultsBox.classList.remove("open");
+        onUpdateMap(m, true);
+      });
 
-        const inp = document.createElement("input");
-        inp.type = "text";
-        inp.placeholder = "Adaugă cod / denumire...";
-        inp.value = getMap()[partId] || "";
-        inp.addEventListener("input", () => {
-          const m = getMap();
-          if (inp.value.trim()) m[partId] = inp.value;
-          else delete m[partId];
-          onUpdateMap(m, true);
-        });
+      inp.addEventListener("focus", populateRowResults);
+      inp.addEventListener("input", () => {
+        const m = getMap();
+        if (inp.value.trim()) {
+          m[partId] = inp.value;
+          if (ALL_DECOR_OPTIONS.includes(inp.value.trim())) {
+            sel.value = inp.value.trim();
+          }
+          chip.textContent = inp.value.trim();
+          printSpan.textContent = inp.value.trim();
+        } else {
+          delete m[partId];
+          sel.value = "";
+          chip.textContent = defaultColor;
+          printSpan.textContent = defaultColor;
+        }
+        populateRowResults();
+        onUpdateMap(m, true);
+      });
 
-        box.append(sel, inp);
-        td.appendChild(box);
-      }
+      inp.addEventListener("blur", () => {
+        setTimeout(() => resultsBox.classList.remove("open"), 150);
+      });
 
+      box.append(sel, inp, resultsBox);
+      td.append(chip, box, printSpan);
       return td;
     }
 
@@ -1933,19 +2013,10 @@
         const tdName = document.createElement("td"); tdName.textContent = p.name;
 
         const tdColor = buildColorCell(
-          p.id, p.color, defColor, `curr_${p.id}`, openColorEditors,
+          p.id, p.color, defColor, `curr_${p.id}`, st.palBrand,
           () => partColorOverrides,
-          (newMap, skipFullRender) => {
+          (newMap) => {
             partColorOverrides = newMap;
-            if (!skipFullRender) renderAll();
-            else {
-              document.querySelectorAll(`#currentTableBody tr`).forEach((rowEl, idx) => {
-                if (parts[idx] && parts[idx].id === p.id) {
-                  const chip = rowEl.querySelector(".color-chip");
-                  if (chip) chip.textContent = getPartColor(st, p.id, partColorOverrides);
-                }
-              });
-            }
           }
         );
 
@@ -2069,21 +2140,16 @@
         tbl.innerHTML = `<thead><tr><th>Piesă</th><th>Culoare / Decor</th><th style="text-align:right;">Lungime (L)</th><th style="text-align:right;">Lățime (l)</th><th style="text-align:right;">Buc</th><th>Observații</th></tr></thead>`;
         const tb = document.createElement("tbody");
 
-        parts.forEach((p, pIdx) => {
+        parts.forEach((p) => {
           const tr = document.createElement("tr");
           const tdN = document.createElement("td"); tdN.textContent = p.name;
 
           const tdColor = buildColorCell(
-            p.id, p.color, palInfo, `proj_${idx}_${p.id}`, openColorEditors,
+            p.id, p.color, palInfo, `proj_${idx}_${p.id}`, corp.state.palBrand || "Egger",
             () => corp.partColors,
-            (newMap, skipFullRender) => {
+            (newMap) => {
               corp.partColors = newMap;
               saveProject();
-              if (!skipFullRender) renderProjectList();
-              else {
-                const chip = tb.children[pIdx] && tb.children[pIdx].querySelector(".color-chip");
-                if (chip) chip.textContent = getPartColor(corp.state, p.id, corp.partColors);
-              }
             }
           );
 
