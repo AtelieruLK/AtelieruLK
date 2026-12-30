@@ -14,8 +14,8 @@
     :root {
       --bg: #f6f3ee;
       --card: #ffffff;
-      --ink: #221c18;
-      --muted: #665d55;
+      --ink: #14100d;
+      --muted: #1b1511;
       --line: #ddd4c8;
       --accent: #2b211b;
       --accent-soft: #efe8de;
@@ -52,8 +52,8 @@
       padding: 2px;
       flex: 0 0 auto;
     }
-    .brand-title { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.2px; }
-    .brand-sub { font-size: 0.85rem; color: var(--muted); }
+    .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.2px; color: var(--ink); }
+    .brand-sub { font-size: 0.86rem; font-weight: 600; color: var(--muted); }
     .net-pill {
       display: inline-flex;
       align-items: center;
@@ -92,7 +92,9 @@
     .full-span { grid-column: 1 / -1; }
     h2 {
       margin: 0 0 12px;
-      font-size: 1.02rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink);
       border-bottom: 1px solid var(--line);
       padding-bottom: 8px;
     }
@@ -104,22 +106,24 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
     }
     input, select {
       height: 38px;
-      border: 1px solid #cbbda9;
+      border: 1px solid #b8a892;
       border-radius: 8px;
       padding: 0 10px;
       font-size: 0.95rem;
+      font-weight: 600;
       color: var(--ink);
       background: #fff;
     }
     .manual-row-inputs input {
       height: 32px;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
+      font-weight: 600;
       padding: 0 7px;
       width: 100%;
     }
@@ -130,20 +134,21 @@
       height: 30px;
       padding: 0 6px;
       text-align: right;
-      font-size: 0.84rem;
-      font-weight: 700;
+      font-size: 0.88rem;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
-    .qty-print-text { display: none; font-weight: 700; }
+    .qty-print-text { display: none; font-weight: 800; }
     .mini-btn {
       height: 30px;
       padding: 0 10px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
+      font-weight: 700;
       border-radius: 7px;
     }
     .view-toggle-group {
       display: inline-flex;
-      border: 1px solid #cbbda9;
+      border: 1px solid #b8a892;
       border-radius: 8px;
       overflow: hidden;
       background: #fff;
@@ -155,8 +160,8 @@
       border: none;
       border-radius: 0;
       background: #fff;
-      color: var(--muted);
-      font-size: 0.78rem;
+      color: var(--ink);
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -176,11 +181,11 @@
       gap: 6px;
     }
     .top-quick-label {
-      font-size: 0.78rem;
-      font-weight: 700;
+      font-size: 0.8rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.3px;
-      color: var(--muted);
+      color: var(--ink);
     }
     .top-quick-row {
       display: flex;
@@ -206,8 +211,8 @@
       background: #fcf9f3;
     }
     .trapez-title {
-      font-size: 0.88rem;
-      font-weight: 700;
+      font-size: 0.9rem;
+      font-weight: 800;
       color: var(--ink);
       margin-bottom: 8px;
       display: flex;
@@ -224,7 +229,8 @@
     }
     .obs-input {
       height: 32px;
-      font-size: 0.82rem;
+      font-size: 0.86rem;
+      font-weight: 600;
       padding: 0 7px;
       width: 100%;
     }
@@ -234,13 +240,13 @@
       gap: 4px;
     }
     .obs-chip, .preset-chip {
-      border: 1px solid #cbbda9;
+      border: 1px solid #b8a892;
       background: #faf7f2;
       color: var(--ink);
       border-radius: 999px;
       height: 24px;
       padding: 0 8px;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -250,23 +256,24 @@
       color: #fff;
       border-color: var(--accent);
     }
-    .obs-print-text { display: none; }
+    .obs-print-text { display: none; font-weight: 600; color: var(--ink); }
     .row-inline { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
     .check-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 6px 10px;
-      border: 1px solid var(--line);
+      border: 1px solid #cbbda9;
       border-radius: 999px;
       background: #fff;
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
       cursor: pointer;
     }
     .check-pill:has(input:checked) {
       background: var(--accent-soft);
-      border-color: #b7a58e;
+      border-color: #9e8a70;
     }
     .check-pill input { width: auto; height: auto; margin: 0; }
     button {
@@ -276,19 +283,20 @@
       border: 1px solid var(--accent);
       background: var(--accent);
       color: #fff;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 0.9rem;
       cursor: pointer;
     }
-    button.secondary { background: #fff; color: var(--ink); border-color: #cbbda9; }
+    button.secondary { background: #fff; color: var(--ink); border-color: #b8a892; }
     button.danger { background: #fff; color: #9e2a2b; border-color: #e0b4b4; }
     .badge {
       display: inline-block;
       padding: 3px 8px;
       border-radius: 6px;
       background: var(--accent-soft);
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink);
       margin-bottom: 8px;
     }
     .drawer-list {
@@ -303,7 +311,7 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .drawer-row span { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+    .drawer-row span { font-size: 0.92rem; font-weight: 700; color: var(--ink); }
     .drawer-row select, .drawer-row input { flex: 0 0 190px; }
     .spec-box {
       margin-top: 12px;
@@ -311,7 +319,8 @@
       border: 1px solid #eadca6;
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
       color: var(--ink);
     }
     .color-box {
@@ -322,8 +331,8 @@
       background: #faf7f2;
     }
     .color-title {
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 0.9rem;
+      font-weight: 800;
       color: var(--ink);
       margin-bottom: 8px;
     }
@@ -344,7 +353,9 @@
     .color-results.open { display: block; }
     .color-result-item {
       padding: 7px 10px;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink);
       cursor: pointer;
       border-bottom: 1px solid #f0e9de;
       display: flex;
@@ -355,14 +366,15 @@
     .color-result-item:last-child { border-bottom: none; }
     .color-result-item:hover, .color-result-item.selected {
       background: var(--accent-soft);
-      font-weight: 700;
+      font-weight: 800;
     }
     .color-result-tag {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
+      font-weight: 700;
       padding: 1px 6px;
       border-radius: 999px;
       background: #f3ece2;
-      color: var(--muted);
+      color: var(--ink);
       flex: 0 0 auto;
     }
     .project-name-box {
@@ -384,25 +396,26 @@
       flex-wrap: wrap;
     }
     .corp-obs-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
       flex: 0 0 auto;
     }
     .corp-obs-input {
       flex: 1 1 240px;
       height: 32px;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
+      font-weight: 600;
       padding: 0 9px;
-      border: 1px solid #cbbda9;
+      border: 1px solid #b8a892;
       border-radius: 7px;
       background: #fff;
       color: var(--ink);
     }
     .corp-obs-print {
       display: none;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       color: var(--ink);
     }
     .photo-import-box {
@@ -434,7 +447,8 @@
     }
     .module-row input, .module-row select {
       height: 32px;
-      font-size: 0.82rem;
+      font-size: 0.84rem;
+      font-weight: 600;
       padding: 0 7px;
     }
     .svg-wrap {
@@ -473,9 +487,9 @@
       justify-content: center;
     }
     .sketch-saved-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #221c18;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--ink);
       margin-bottom: 4px;
     }
     .sketch-saved-img {
@@ -510,6 +524,27 @@
       flex-wrap: wrap;
       gap: 6px;
     }
+    .sketch-dim-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px dashed #b8a892;
+      border-radius: 8px;
+      background: #faf7f2;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .sketch-dim-bar.open { display: flex; }
+    .sketch-dim-bar input {
+      height: 30px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 0 8px;
+      width: 130px;
+    }
     .sketch-canvas-box {
       position: relative;
       width: 100%;
@@ -529,8 +564,8 @@
       cursor: crosshair;
     }
     .sketch-angle-badge {
-      font-size: 0.78rem;
-      font-weight: 700;
+      font-size: 0.8rem;
+      font-weight: 800;
       color: #9e2a2b;
       background: #fdf2f2;
       border: 1px solid #f0c2c2;
@@ -547,17 +582,18 @@
       .sketch-form { grid-template-columns: 1fr 1fr; }
     }
     .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 8px; }
-    th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: middle; }
-    th { background: #faf7f2; font-size: 0.8rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-top: 8px; color: var(--ink); }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: middle; color: var(--ink); }
+    td { font-weight: 600; }
+    th { background: #faf7f2; font-size: 0.84rem; font-weight: 800; color: var(--ink); }
     .color-chip {
       display: inline-block;
       padding: 2px 7px;
       border-radius: 6px;
       background: #faf7f2;
-      border: 1px solid #dfd5c7;
-      font-size: 0.78rem;
-      font-weight: 700;
+      border: 1px solid #cbbda9;
+      font-size: 0.8rem;
+      font-weight: 800;
       color: var(--ink);
       margin-bottom: 4px;
     }
@@ -571,7 +607,8 @@
     .row-color-editor select,
     .row-color-editor input {
       height: 30px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 600;
       padding: 0 7px;
       width: 100%;
     }
@@ -585,10 +622,10 @@
       display: none;
     }
     .row-color-results.open { display: block; }
-    .row-color-print-text { display: none; font-size: 0.84rem; font-weight: 600; }
-    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; cursor: pointer; user-select: none; }
+    .row-color-print-text { display: none; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--ink); cursor: pointer; user-select: none; }
     .num:hover { background: #f3ece2; }
-    .qty-cell { text-align: right; font-variant-numeric: tabular-nums; }
+    .qty-cell { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--ink); }
     .show-cant .cant-1 { display: inline-block; border-bottom: 2px solid var(--ink); padding-bottom: 1px; }
     .show-cant .cant-2 {
       display: inline-block;
@@ -598,8 +635,8 @@
       margin-bottom: 3px;
     }
     .corp-block { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; background: #fff; }
-    .corp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    .corp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; color: var(--ink); }
+    .hint { font-size: 0.84rem; font-weight: 600; color: var(--ink); margin-top: 6px; }
     @media print {
       header, .no-print, .row-color-editor, .color-chip, .obs-input, .obs-chips, .manual-entry-row, .qty-input, .view-toggle-group, .sketch-wrap, .corp-obs-input { display: none !important; }
       .row-color-print-text, .obs-print-text, .qty-print-text, .corp-obs-print { display: inline !important; }
@@ -678,7 +715,7 @@
       </div>
 
       <div class="riflaje-box" id="riflajeSection" style="display:none;">
-        <div style="font-size:0.9rem; font-weight:700; color:var(--ink); margin-bottom:8px;">
+        <div style="font-size:0.92rem; font-weight:800; color:var(--ink); margin-bottom:8px;">
           Calculator Riflaje + Placă suport
         </div>
         <div class="grid-2">
@@ -772,7 +809,7 @@
         </div>
 
         <div id="drawerTypesWrap" style="margin-top:12px;">
-          <div style="font-size:0.85rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
+          <div style="font-size:0.88rem; font-weight:800; color:var(--ink); margin-bottom:6px;">
             Tip înălțime per sertar GTV AXIS PRO (de sus în jos):
           </div>
           <div class="drawer-list" id="drawerTypesList"></div>
@@ -960,7 +997,7 @@
       </div>
 
       <div class="adj-box" id="frontAdjBox">
-        <div style="font-size:0.85rem; font-weight:700; color:var(--ink); margin-bottom:6px;">
+        <div style="font-size:0.88rem; font-weight:800; color:var(--ink); margin-bottom:6px;">
           Ajustare înălțime uși / fețe de sertare față de corp (Gola / suspendate)
         </div>
         <div class="grid-2" style="align-items:end;">
@@ -1043,6 +1080,7 @@
             <button type="button" class="preset-chip" id="toolCircleBtn">Cerc</button>
             <button type="button" class="preset-chip" id="toolTriangleBtn">Triunghi</button>
             <button type="button" class="preset-chip" id="toolTrapezBtn">Trapez</button>
+            <button type="button" class="preset-chip" id="toolDimBtn">Cotă / Text</button>
             <button type="button" class="preset-chip" id="toolLineBtn">Linie / Unghi</button>
             <button type="button" class="preset-chip" id="toolEraserBtn">Gumă</button>
             <button type="button" class="preset-chip" id="sketchUndoBtn">Undo</button>
@@ -1051,19 +1089,25 @@
           <span class="sketch-angle-badge" id="sketchAngleBadge" style="display:none;">Unghi: —</span>
         </div>
 
+        <div class="sketch-dim-bar" id="sketchDimBar">
+          <span><strong>Cotă / etichetă:</strong></span>
+          <input type="text" id="sketchDimTextInput" placeholder="ex: 450, 60, Ø480" />
+          <span>Apoi <b>apasă pe desen</b> unde vrei să pui cota (stânga, față, dreapta, spate).</span>
+        </div>
+
         <div class="sketch-canvas-box">
           <canvas id="sketchCanvas"></canvas>
         </div>
 
         <div class="sketch-form">
           <label>Nume piesă
-            <input type="text" id="sketchPartName" placeholder="ex: Piesă cu unghi / decupaj" style="height:32px;font-size:0.84rem;" />
+            <input type="text" id="sketchPartName" placeholder="ex: Blat cu decupaj chiuvetă" style="height:32px;font-size:0.84rem;" />
           </label>
           <label>L [mm]
-            <input type="number" id="sketchL" placeholder="ex: 720" min="1" style="height:32px;font-size:0.84rem;" />
+            <input type="number" id="sketchL" placeholder="ex: 2400" min="1" style="height:32px;font-size:0.84rem;" />
           </label>
           <label>l [mm]
-            <input type="number" id="sketchW" placeholder="ex: 520" min="1" style="height:32px;font-size:0.84rem;" />
+            <input type="number" id="sketchW" placeholder="ex: 600" min="1" style="height:32px;font-size:0.84rem;" />
           </label>
           <label>Buc
             <input type="number" id="sketchQty" value="1" min="1" style="height:32px;font-size:0.84rem;" />
@@ -1072,7 +1116,7 @@
 
         <div class="grid-2" style="align-items:end;">
           <label>Unghi / Decupaj (note sau auto)
-            <input type="text" id="sketchObs" placeholder="ex: Tăiere la 32° / decupaj țeavă" style="height:32px;font-size:0.84rem;" />
+            <input type="text" id="sketchObs" placeholder="ex: Decupaj chiuvetă Ø480 / 450 st, 60 față" style="height:32px;font-size:0.84rem;" />
           </label>
           <button type="button" class="mini-btn" id="sketchAddPartBtn" style="height:32px;">+ Adaugă piesa în tabel</button>
         </div>
@@ -1367,12 +1411,12 @@
       const topRightY = baseY - hR;
 
       let svg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
-      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.2" font-weight="700" fill="#221c18">Piesă 2D — St ${tm.hLeft} / Dr ${tm.hRight} × Bază ${tm.base} mm</text>`;
+      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.2" font-weight="700" fill="#14100d">Piesă 2D — St ${tm.hLeft} / Dr ${tm.hRight} × Bază ${tm.base} mm</text>`;
       svg += `<polygon points="${leftX},${baseY} ${rightX},${baseY} ${rightX},${topRightY} ${leftX},${topLeftY}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
       svg += `<line x1="${leftX}" y1="${topLeftY}" x2="${rightX}" y2="${topRightY}" stroke="#9e2a2b" stroke-width="2.2" />`;
-      svg += `<text x="${leftX - 5}" y="${(topLeftY + baseY) / 2 + 3}" text-anchor="end" font-size="10" font-weight="700" fill="#221c18">${tm.hLeft}</text>`;
-      svg += `<text x="${rightX + 5}" y="${(topRightY + baseY) / 2 + 3}" text-anchor="start" font-size="10" font-weight="700" fill="#221c18">${tm.hRight}</text>`;
-      svg += `<text x="${leftX + w / 2}" y="${baseY + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="#221c18">Bază: ${tm.base} mm</text>`;
+      svg += `<text x="${leftX - 5}" y="${(topLeftY + baseY) / 2 + 3}" text-anchor="end" font-size="10" font-weight="700" fill="#14100d">${tm.hLeft}</text>`;
+      svg += `<text x="${rightX + 5}" y="${(topRightY + baseY) / 2 + 3}" text-anchor="start" font-size="10" font-weight="700" fill="#14100d">${tm.hRight}</text>`;
+      svg += `<text x="${leftX + w / 2}" y="${baseY + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="#14100d">Bază: ${tm.base} mm</text>`;
       svg += `<text x="${leftX + w / 2}" y="${Math.min(topLeftY, topRightY) - 6}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#9e2a2b">Pantă ${r(tm.slopeLen)} mm (~${tm.angleDeg.toFixed(1)}°)</text>`;
       svg += `</svg></div>`;
       return svg;
@@ -1782,6 +1826,7 @@
       if (document.getElementById("sketchW")) document.getElementById("sketchW").value = "";
       if (document.getElementById("sketchQty")) document.getElementById("sketchQty").value = "1";
       if (document.getElementById("sketchObs")) document.getElementById("sketchObs").value = "";
+      if (document.getElementById("sketchDimTextInput")) document.getElementById("sketchDimTextInput").value = "";
       sketchStrokes = [];
       lastMeasuredAngle = null;
       redrawSketch();
@@ -2342,7 +2387,7 @@
       const prefixTxt = titlePrefix ? `${titlePrefix} — ` : "";
 
       let svg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
-      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.2" font-weight="700" fill="#221c18">${prefixTxt}Riflaje: ${rm.cutCount} buc → ${rm.resultingCount} buc (${rm.finalDepth} mm)</text>`;
+      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.2" font-weight="700" fill="#14100d">${prefixTxt}Riflaje: ${rm.cutCount} buc → ${rm.resultingCount} buc (${rm.finalDepth} mm)</text>`;
       svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f7f1e6" stroke="#2b211b" stroke-width="1.4" />`;
 
       for (let i = 0; i < rm.count; i++) {
@@ -2351,8 +2396,8 @@
         svg += `<rect x="${lx.toFixed(1)}" y="${y}" width="${lwPx.toFixed(1)}" height="${h}" fill="#c48b4c" stroke="#2b211b" stroke-width="0.6" />`;
       }
 
-      svg += `<text x="${x - 5}" y="${y + h / 2 + 3}" text-anchor="end" font-size="9.5" font-weight="700" fill="#221c18">${rm.rH}</text>`;
-      svg += `<text x="${boxW / 2}" y="${y + h + 13}" text-anchor="middle" font-size="9.3" font-weight="700" fill="#221c18">Placă suport: ${rm.rH} × ${rm.exactBoardWidth} mm (Deb. ${rm.rAdanc} mm)</text>`;
+      svg += `<text x="${x - 5}" y="${y + h / 2 + 3}" text-anchor="end" font-size="9.5" font-weight="700" fill="#14100d">${rm.rH}</text>`;
+      svg += `<text x="${boxW / 2}" y="${y + h + 13}" text-anchor="middle" font-size="9.3" font-weight="700" fill="#14100d">Placă suport: ${rm.rH} × ${rm.exactBoardWidth} mm (Deb. ${rm.rAdanc} mm)</text>`;
       svg += `</svg></div>`;
       return svg;
     }
@@ -2370,7 +2415,7 @@
       const prefixTxt = titlePrefix ? `${titlePrefix} — ` : "";
 
       let svg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
-      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#221c18">${prefixTxt}3D Placă ${rm.rH}×${rm.exactBoardWidth} • ${rm.cutCount} buc → ${rm.resultingCount} buc</text>`;
+      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#14100d">${prefixTxt}3D Placă ${rm.rH}×${rm.exactBoardWidth} • ${rm.cutCount} buc → ${rm.resultingCount} buc</text>`;
       svg += `<rect x="${baseX.toFixed(1)}" y="${(baseY - h).toFixed(1)}" width="${totalW.toFixed(1)}" height="${h.toFixed(1)}" fill="#efe3d0" stroke="#2b211b" stroke-width="1.2" />`;
 
       for (let i = 0; i < rm.count; i++) {
@@ -2384,7 +2429,7 @@
         svg += `<rect x="${x1.toFixed(1)}" y="${yTop}" width="${lwPx.toFixed(1)}" height="${h}" fill="#d2a065" stroke="#2b211b" stroke-width="0.6" />`;
       }
 
-      svg += `<text x="${baseX + totalW / 2}" y="${baseY + 14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#221c18">Placă: ${rm.exactBoardWidth} mm • ${rm.rGros} / ${rm.rSpatiu} mm</text>`;
+      svg += `<text x="${baseX + totalW / 2}" y="${baseY + 14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#14100d">Placă: ${rm.exactBoardWidth} mm • ${rm.rGros} / ${rm.rSpatiu} mm</text>`;
       svg += `</svg></div>`;
       return svg;
     }
@@ -2408,18 +2453,18 @@
         const topRightY = baseY - hR;
 
         let corpSvg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
-        corpSvg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="#221c18">${prefixTxt}Corp mansardă — unghiuri stânga / dreapta</text>`;
+        corpSvg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14100d">${prefixTxt}Corp mansardă — unghiuri stânga / dreapta</text>`;
         corpSvg += `<polygon points="${leftX},${baseY} ${rightX},${baseY} ${rightX},${topRightY} ${leftX},${topLeftY}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
         corpSvg += `<rect x="${leftX}" y="${baseY - gPx}" width="${w}" height="${gPx}" fill="#d9a76a" />`;
         corpSvg += `<rect x="${leftX}" y="${topLeftY}" width="${gPx}" height="${Math.max(8, hL - gPx)}" fill="#c48b4c" />`;
         corpSvg += `<rect x="${rightX - gPx}" y="${topRightY}" width="${gPx}" height="${Math.max(8, hR - gPx)}" fill="#c48b4c" />`;
         corpSvg += `<line x1="${leftX}" y1="${topLeftY}" x2="${rightX}" y2="${topRightY}" stroke="#2b211b" stroke-width="3" />`;
-        corpSvg += `<text x="${leftX - 5}" y="${(topLeftY + baseY) / 2 + 3}" text-anchor="end" font-size="10" font-weight="700" fill="#221c18">${m.hLeft}</text>`;
-        corpSvg += `<text x="${rightX + 5}" y="${(topRightY + baseY) / 2 + 3}" text-anchor="start" font-size="10" font-weight="700" fill="#221c18">${m.hRight}</text>`;
-        corpSvg += `<text x="${leftX + w / 2}" y="${baseY + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="#221c18">Bază L: ${st.L} mm</text>`;
+        corpSvg += `<text x="${leftX - 5}" y="${(topLeftY + baseY) / 2 + 3}" text-anchor="end" font-size="10" font-weight="700" fill="#14100d">${m.hLeft}</text>`;
+        corpSvg += `<text x="${rightX + 5}" y="${(topRightY + baseY) / 2 + 3}" text-anchor="start" font-size="10" font-weight="700" fill="#14100d">${m.hRight}</text>`;
+        corpSvg += `<text x="${leftX + w / 2}" y="${baseY + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="#14100d">Bază L: ${st.L} mm</text>`;
         corpSvg += `<text x="${leftX + 6}" y="${topLeftY + 14}" text-anchor="start" font-size="9.5" font-weight="700" fill="#9e2a2b">St: ${m.angleLeft.toFixed(1)}°</text>`;
         corpSvg += `<text x="${rightX - 6}" y="${topRightY + 14}" text-anchor="end" font-size="9.5" font-weight="700" fill="#9e2a2b">Dr: ${m.angleRight.toFixed(1)}°</text>`;
-        corpSvg += `<text x="${leftX + w / 2}" y="${Math.min(topLeftY, topRightY) - 6}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2b211b">Pantă ${r(m.slopeLen)} mm (cant ~${m.angleDeg.toFixed(1)}°)</text>`;
+        corpSvg += `<text x="${leftX + w / 2}" y="${Math.min(topLeftY, topRightY) - 6}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#14100d">Pantă ${r(m.slopeLen)} mm (cant ~${m.angleDeg.toFixed(1)}°)</text>`;
         corpSvg += `</svg></div>`;
 
         const bmc = getBackMaterialConfig(st.spateMaterial);
@@ -2440,12 +2485,12 @@
         const bTopRightY = bBaseY - bhR;
 
         let backSvg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
-        backSvg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="#221c18">${bLabel} — decupaj la unghi</text>`;
+        backSvg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14100d">${bLabel} — decupaj la unghi</text>`;
         backSvg += `<polygon points="${bLeftX},${bBaseY} ${bRightX},${bBaseY} ${bRightX},${bTopRightY} ${bLeftX},${bTopLeftY}" fill="#efe2cc" stroke="#2b211b" stroke-width="2" />`;
         backSvg += `<line x1="${bLeftX}" y1="${bTopLeftY}" x2="${bRightX}" y2="${bTopRightY}" stroke="#9e2a2b" stroke-width="2" stroke-dasharray="4,2" />`;
-        backSvg += `<text x="${bLeftX - 5}" y="${(bTopLeftY + bBaseY) / 2 + 3}" text-anchor="end" font-size="10" font-weight="700" fill="#221c18">${bLeftH}</text>`;
-        backSvg += `<text x="${bRightX + 5}" y="${(bTopRightY + bBaseY) / 2 + 3}" text-anchor="start" font-size="10" font-weight="700" fill="#221c18">${bRightH}</text>`;
-        backSvg += `<text x="${bLeftX + bw / 2}" y="${bBaseY + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="#221c18">Lățime spate: ${bWidth} mm</text>`;
+        backSvg += `<text x="${bLeftX - 5}" y="${(bTopLeftY + bBaseY) / 2 + 3}" text-anchor="end" font-size="10" font-weight="700" fill="#14100d">${bLeftH}</text>`;
+        backSvg += `<text x="${bRightX + 5}" y="${(bTopRightY + bBaseY) / 2 + 3}" text-anchor="start" font-size="10" font-weight="700" fill="#14100d">${bRightH}</text>`;
+        backSvg += `<text x="${bLeftX + bw / 2}" y="${bBaseY + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="#14100d">Lățime spate: ${bWidth} mm</text>`;
         backSvg += `<text x="${bLeftX + bw / 2}" y="${Math.min(bTopLeftY, bTopRightY) - 6}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#9e2a2b">Tăiere ~${m.angleDeg.toFixed(1)}°</text>`;
         backSvg += `</svg></div>`;
 
@@ -2460,7 +2505,7 @@
 
       let svg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
       if (titlePrefix) {
-        svg += `<text x="${boxW / 2}" y="12" text-anchor="middle" font-size="10" font-weight="700" fill="#221c18">${titlePrefix}</text>`;
+        svg += `<text x="${boxW / 2}" y="12" text-anchor="middle" font-size="10" font-weight="700" fill="#14100d">${titlePrefix}</text>`;
       }
       svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
 
@@ -2572,7 +2617,7 @@
         : (st.mansardMode ? `Vizualizare 3D — Mansardă ~${m.angleDeg.toFixed(1)}°` : "Vizualizare 3D — Corp");
 
       let svg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
-      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="#221c18">${titleTxt}</text>`;
+      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14100d">${titleTxt}</text>`;
       if (st.spatePfl) svg += `<polygon points="${pt(backLeftX, baseBackY)} ${pt(backRightX, baseBackY)} ${pt(backRightX, bTopRightY)} ${pt(backLeftX, bTopLeftY)}" fill="#e9dcc8" stroke="#8a7965" stroke-width="1.2" />`;
       svg += `<polygon points="${pt(backLeftX, baseBackY)} ${pt(frontLeftX, baseFrontY)} ${pt(frontLeftX, fTopLeftY)} ${pt(backLeftX, bTopLeftY)}" fill="#d9be9c" stroke="#2b211b" stroke-width="1.6" />`;
       svg += `<polygon points="${pt(backLeftX, baseBackY)} ${pt(backRightX, baseBackY)} ${pt(frontRightX, baseFrontY)} ${pt(frontLeftX, baseFrontY)}" fill="#e6cfa9" stroke="#2b211b" stroke-width="1.6" />`;
@@ -2626,9 +2671,9 @@
       }
 
       svg += `<polygon points="${pt(frontRightX, baseFrontY)} ${pt(backRightX, baseBackY)} ${pt(backRightX, bTopRightY)} ${pt(frontRightX, fTopRightY)}" fill="#d4b38b" stroke="#2b211b" stroke-width="1.6" />`;
-      svg += `<text x="${(frontLeftX + frontRightX) / 2}" y="${baseFrontY + 13}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#221c18">L: ${st.L} mm</text>`;
-      svg += `<text x="${frontLeftX - 4}" y="${(fTopLeftY + baseFrontY) / 2 + 3}" text-anchor="end" font-size="9.5" font-weight="700" fill="#221c18">${hL}</text>`;
-      svg += `<text x="${(frontRightX + backRightX) / 2 + 5}" y="${(baseFrontY + baseBackY) / 2 + 10}" text-anchor="start" font-size="9" font-weight="700" fill="#665d55">A: ${st.A}</text>`;
+      svg += `<text x="${(frontLeftX + frontRightX) / 2}" y="${baseFrontY + 13}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#14100d">L: ${st.L} mm</text>`;
+      svg += `<text x="${frontLeftX - 4}" y="${(fTopLeftY + baseFrontY) / 2 + 3}" text-anchor="end" font-size="9.5" font-weight="700" fill="#14100d">${hL}</text>`;
+      svg += `<text x="${(frontRightX + backRightX) / 2 + 5}" y="${(baseFrontY + baseBackY) / 2 + 10}" text-anchor="start" font-size="9" font-weight="700" fill="#14100d">A: ${st.A}</text>`;
       svg += `</svg></div>`;
       return svg;
     }
@@ -2975,7 +3020,7 @@
 
       const cmdName = getProjectName();
       const cmdLine = cmdName
-        ? `<p style="font-family:Calibri,Arial,sans-serif;font-size:12pt;font-weight:bold;color:#221c18;margin:0 0 6pt 0;">Comandă / Proiect: ${cmdName}</p>`
+        ? `<p style="font-family:Calibri,Arial,sans-serif;font-size:12pt;font-weight:bold;color:#14100d;margin:0 0 6pt 0;">Comandă / Proiect: ${cmdName}</p>`
         : "";
 
       let bodyHtml = `
@@ -2983,7 +3028,7 @@
           AtelieruL.K — Listă debitare proiect
         </h1>
         ${cmdLine}
-        <p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;color:#665d55;margin:0 0 14pt 0;">
+        <p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;font-weight:bold;color:#14100d;margin:0 0 14pt 0;">
           Total corpuri: <strong>${projectCorps.length}</strong> • Cote de produs finit (fără scădere cant ABS)
         </p>
       `;
@@ -3002,14 +3047,14 @@
             : `H ${st.H} × L ${st.L} × A ${st.A} mm (${st.g} mm)`;
 
         bodyHtml += `
-          <h2 style="font-family:Calibri,Arial,sans-serif;font-size:12pt;color:#221c18;margin:14pt 0 4pt 0;border-bottom:1px solid #bbb;padding-bottom:3pt;">
+          <h2 style="font-family:Calibri,Arial,sans-serif;font-size:12pt;color:#14100d;margin:14pt 0 4pt 0;border-bottom:1px solid #bbb;padding-bottom:3pt;">
             Corp ${idx + 1} — ${dimLabel} • ${palInfo}
           </h2>
         `;
 
         if ((corp.corpObs || "").trim()) {
           bodyHtml += `
-            <p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;color:#221c18;margin:2pt 0 6pt 0;">
+            <p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;color:#14100d;margin:2pt 0 6pt 0;">
               <strong>Observații Corp ${idx + 1}:</strong> ${corp.corpObs}
             </p>
           `;
@@ -3017,13 +3062,13 @@
 
         if (corp.sketchDataUrl) {
           bodyHtml += `
-            <p style="font-family:Calibri,Arial,sans-serif;font-size:9.5pt;color:#665d55;margin:4pt 0 4pt 0;">Schiță desenată — Corp ${idx + 1}:</p>
+            <p style="font-family:Calibri,Arial,sans-serif;font-size:9.5pt;font-weight:bold;color:#14100d;margin:4pt 0 4pt 0;">Schiță desenată — Corp ${idx + 1}:</p>
             <p style="margin:0 0 8pt 0;"><img src="${corp.sketchDataUrl}" alt="Schiță Corp ${idx + 1}" style="max-width:340px;height:auto;border:1px solid #bbb;" /></p>
           `;
         }
 
         bodyHtml += `
-          <table style="width:100%;border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:10pt;">
+          <table style="width:100%;border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:10pt;color:#14100d;">
             <thead>
               <tr style="background:#efe8de;">
                 <th style="border:1px solid #999;padding:5px;text-align:left;">Piesă</th>
@@ -3040,12 +3085,12 @@
         parts.forEach((p) => {
           bodyHtml += `
             <tr>
-              <td style="border:1px solid #bbb;padding:5px;">${p.name}</td>
-              <td style="border:1px solid #bbb;padding:5px;">${p.color}</td>
+              <td style="border:1px solid #bbb;padding:5px;font-weight:bold;">${p.name}</td>
+              <td style="border:1px solid #bbb;padding:5px;font-weight:bold;">${p.color}</td>
               <td style="border:1px solid #bbb;padding:5px;text-align:right;font-weight:bold;">${formatWordCant(p.L, p.cantL)}</td>
               <td style="border:1px solid #bbb;padding:5px;text-align:right;font-weight:bold;">${formatWordCant(p.l, p.cantW)}</td>
               <td style="border:1px solid #bbb;padding:5px;text-align:right;font-weight:bold;">${p.qty}</td>
-              <td style="border:1px solid #bbb;padding:5px;">${p.obs}</td>
+              <td style="border:1px solid #bbb;padding:5px;font-weight:bold;">${p.obs}</td>
             </tr>
           `;
         });
@@ -3191,20 +3236,20 @@
             `<strong>Specificații Glisiere pe bile</strong><br>` +
             `Lățime interioară corp (LW): <strong>${lw} mm</strong><br>` +
             `Lățime exterioară cutie (LW − 26): <strong>${boxW} mm</strong> • Față/spate între laterale: <strong>${innerW} mm</strong><br>` +
-            `<span style="font-size:0.8rem;color:#665d55;">Laterale cutie: ${st.nlSertar} mm • Fund sub cutie: ${boxW} × ${st.nlSertar} mm</span>`;
+            `<span style="font-size:0.82rem;font-weight:700;color:#14100d;">Laterale cutie: ${st.nlSertar} mm • Fund sub cutie: ${boxW} × ${st.nlSertar} mm</span>`;
         } else if (st.drawerSystem === "hafele_sub") {
           const skw = Math.max(20, lw - 42);
           document.getElementById("gtvSpecBox").innerHTML =
             `<strong>Specificații Glisiere sub sertar Häfele</strong><br>` +
             `Lățime interioară corp (LW): <strong>${lw} mm</strong><br>` +
             `Lățime interioară cutie (SKW = LW − 42): <strong>${skw} mm</strong> • Adâncime minimă corp (NL + 10): <strong>${st.nlSertar + 10} mm</strong><br>` +
-            `<span style="font-size:0.8rem;color:#665d55;">Laterale cutie: ${st.nlSertar} mm • Fund sub laterale: ${skw + 2 * st.g} × ${Math.max(20, st.nlSertar - 10)} mm</span>`;
+            `<span style="font-size:0.82rem;font-weight:700;color:#14100d;">Laterale cutie: ${st.nlSertar} mm • Fund sub laterale: ${skw + 2 * st.g} × ${Math.max(20, st.nlSertar - 10)} mm</span>`;
         } else {
           document.getElementById("gtvSpecBox").innerHTML =
             `<strong>Specificații GTV AXIS PRO</strong><br>` +
             `Lățime interioară corp (LW): <strong>${lw} mm</strong><br>` +
             `Adâncime minimă necesară (NL + 10): <strong>${st.nlSertar + 10} mm</strong><br>` +
-            `<span style="font-size:0.8rem;color:#665d55;">Spate: LW − 87 mm (86 / 116 / 168 / 199 mm) • Fund: (LW − 75) × (NL − 24) mm</span>`;
+            `<span style="font-size:0.82rem;font-weight:700;color:#14100d;">Spate: LW − 87 mm (86 / 116 / 168 / 199 mm) • Fund: (LW − 75) × (NL − 24) mm</span>`;
         }
 
         document.querySelectorAll("#frontOffsetPresets .preset-chip").forEach((chip) => {
@@ -3228,7 +3273,7 @@
       renderProjectList();
     }
 
-    // --- Schiță cu creionul & forme geometrice curate (Boox / tabletă) ---
+    // --- Schiță cu creionul, forme geometrice & cote (Boox / tabletă) ---
     let sketchTool = "pen";
     let sketchStrokes = [];
     let isDrawingSketch = false;
@@ -3239,8 +3284,32 @@
     const sketchCtx = sketchCanvas ? sketchCanvas.getContext("2d") : null;
     const sketchWrap = document.getElementById("sketchWrap");
     const sketchAngleBadge = document.getElementById("sketchAngleBadge");
+    const sketchDimBar = document.getElementById("sketchDimBar");
+    const sketchDimTextInput = document.getElementById("sketchDimTextInput");
 
     function drawSketchStrokeOnContext(ctx, st, eraserColor) {
+      if (st.tool === "dim" && st.points && st.points.length >= 1 && st.text) {
+        const p = st.points[0];
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.font = "bold 12px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const padX = 5;
+        const textW = ctx.measureText(st.text).width;
+        const boxW = textW + padX * 2;
+        const boxH = 19;
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#2b211b";
+        ctx.lineWidth = 1;
+        ctx.fillRect(p.x - boxW / 2, p.y - boxH / 2, boxW, boxH);
+        ctx.strokeRect(p.x - boxW / 2, p.y - boxH / 2, boxW, boxH);
+        ctx.fillStyle = "#14100d";
+        ctx.fillText(st.text, p.x, p.y + 0.5);
+        ctx.restore();
+        return;
+      }
+
       if (!st.points || st.points.length < 2) return;
       const p0 = st.points[0];
       const p1 = st.points[st.points.length - 1];
@@ -3258,7 +3327,7 @@
       } else {
         ctx.globalCompositeOperation = "source-over";
         ctx.lineWidth = st.tool === "line" ? 2.5 : 2;
-        ctx.strokeStyle = st.tool === "line" ? "#9e2a2b" : "#221c18";
+        ctx.strokeStyle = st.tool === "line" ? "#9e2a2b" : "#14100d";
       }
 
       ctx.lineCap = "round";
@@ -3385,8 +3454,19 @@
     if (sketchCanvas && sketchCtx) {
       sketchCanvas.addEventListener("pointerdown", (e) => {
         e.preventDefault();
-        sketchCanvas.setPointerCapture(e.pointerId);
         const p = getCanvasPoint(e);
+
+        if (sketchTool === "dim") {
+          const val = (sketchDimTextInput?.value || "").trim();
+          const finalText = val || (prompt("Scrie cota (ex: 450, 60, Ø480):", "") || "").trim();
+          if (finalText) {
+            sketchStrokes.push({ tool: "dim", points: [p], text: finalText });
+            redrawSketch();
+          }
+          return;
+        }
+
+        sketchCanvas.setPointerCapture(e.pointerId);
         isDrawingSketch = true;
         activeStroke = { tool: sketchTool, points: [p], angleText: "" };
         sketchStrokes.push(activeStroke);
@@ -3439,12 +3519,19 @@
         circle: "toolCircleBtn",
         triangle: "toolTriangleBtn",
         trapez: "toolTrapezBtn",
+        dim: "toolDimBtn",
         line: "toolLineBtn",
         eraser: "toolEraserBtn"
       };
       Object.entries(map).forEach(([key, id]) => {
         document.getElementById(id)?.classList.toggle("active", key === tool);
       });
+      if (sketchDimBar) {
+        sketchDimBar.classList.toggle("open", tool === "dim");
+        if (tool === "dim" && sketchDimTextInput) {
+          sketchDimTextInput.focus();
+        }
+      }
       if (sketchAngleBadge) {
         sketchAngleBadge.style.display = (tool === "line" && lastMeasuredAngle) ? "inline-block" : "none";
       }
@@ -3456,6 +3543,7 @@
     document.getElementById("toolCircleBtn")?.addEventListener("click", () => setSketchTool("circle"));
     document.getElementById("toolTriangleBtn")?.addEventListener("click", () => setSketchTool("triangle"));
     document.getElementById("toolTrapezBtn")?.addEventListener("click", () => setSketchTool("trapez"));
+    document.getElementById("toolDimBtn")?.addEventListener("click", () => setSketchTool("dim"));
     document.getElementById("toolLineBtn")?.addEventListener("click", () => setSketchTool("line"));
     document.getElementById("toolEraserBtn")?.addEventListener("click", () => setSketchTool("eraser"));
     document.getElementById("sketchUndoBtn")?.addEventListener("click", () => {
@@ -3730,7 +3818,7 @@
     });
 
     document.querySelectorAll("input, select").forEach((el) => {
-      if (["palBrand", "palFilter", "palCustom", "projectNameInput", "montajCorp", "adancimePolita", "trapezTargetCorpSelect"].includes(el.id)) return;
+      if (["palBrand", "palFilter", "palCustom", "projectNameInput", "montajCorp", "adancimePolita", "trapezTargetCorpSelect", "sketchDimTextInput"].includes(el.id)) return;
       const handleStateChange = () => {
         if (el.id === "aInput") syncShelfDepthToBody();
         if (el.id === "nrSertare") syncDrawerSelectors();
