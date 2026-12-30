@@ -98,6 +98,7 @@
     }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-1 { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (max-width: 600px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     label {
       display: flex;
@@ -197,6 +198,24 @@
     .mansard-box { border-color: #d8c7ab; background: #fcf9f2; }
     .adj-box { border-color: #d8c7ab; background: #fdfaf3; }
     .riflaje-box { border-color: #cbbda9; background: #f8f4ed; }
+    .trapez-box {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid #d5c3a8;
+      border-radius: 10px;
+      background: #fcf9f3;
+    }
+    .trapez-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
     .obs-box {
       display: flex;
       flex-direction: column;
@@ -352,6 +371,39 @@
       border: 1px solid var(--line);
       border-radius: 10px;
       background: #faf7f2;
+    }
+    .corp-obs-bar {
+      margin: 6px 0 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #faf7f2;
+      border: 1px solid #e5ddd0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .corp-obs-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+    .corp-obs-input {
+      flex: 1 1 240px;
+      height: 32px;
+      font-size: 0.86rem;
+      padding: 0 9px;
+      border: 1px solid #cbbda9;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .corp-obs-print {
+      display: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
     }
     .photo-import-box {
       margin-top: 10px;
@@ -549,8 +601,9 @@
     .corp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
     .hint { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
     @media print {
-      header, .no-print, .row-color-editor, .color-chip, .obs-input, .obs-chips, .manual-entry-row, .qty-input, .view-toggle-group, .sketch-wrap { display: none !important; }
-      .row-color-print-text, .obs-print-text, .qty-print-text { display: inline !important; }
+      header, .no-print, .row-color-editor, .color-chip, .obs-input, .obs-chips, .manual-entry-row, .qty-input, .view-toggle-group, .sketch-wrap, .corp-obs-input { display: none !important; }
+      .row-color-print-text, .obs-print-text, .qty-print-text, .corp-obs-print { display: inline !important; }
+      .corp-obs-bar { background: #fff; border: none; border-left: 3px solid #2b211b; border-radius: 0; padding: 2px 8px; }
       body { background: #fff; }
       main { display: block; margin: 0; padding: 0; }
       .card { border: none; box-shadow: none; padding: 8px 0; }
@@ -851,6 +904,18 @@
         </label>
       </div>
 
+      <div class="grid-1" style="margin-top:10px;" id="topStandardRow">
+        <label>Partea superioară
+          <select id="topType">
+            <option value="traverse" selected>Traverse / șipci sus</option>
+            <option value="capac_plin">Capac plin</option>
+          </select>
+        </label>
+        <label id="latimeTraverseWrap">Lățime traverse / șipci [mm]
+          <input type="number" id="latimeTraverse" value="100" min="20" step="1" />
+        </label>
+      </div>
+
       <div class="color-box">
         <div class="color-title">Culoare / Decor PAL implicit (Egger &amp; Kronospan)</div>
         <div class="grid-2">
@@ -861,7 +926,7 @@
             </select>
           </label>
           <label>Filtrează cod / denumire
-            <input type="text" id="palFilter" placeholder="ex: W1000, stejar, cașmir..." />
+            <input type="text" id="palFilter" placeholder="ex: W960, stejar, cașmir..." />
           </label>
         </div>
         <label style="margin-top:8px;">Cod / Denumire decor
@@ -869,22 +934,10 @@
         </label>
         <div class="color-search-wrap">
           <label>Caută cod / decor în catalog (opțional — apasă pe rezultat pentru a actualiza lista)
-            <input type="text" id="palCustom" autocomplete="off" placeholder="Scrie un cod (ex: U702, K001) sau denumire și apasă pe el..." />
+            <input type="text" id="palCustom" autocomplete="off" placeholder="Scrie un cod (ex: W960, U702, K001) sau denumire și apasă pe el..." />
           </label>
           <div class="color-results" id="palSearchResults" role="listbox"></div>
         </div>
-      </div>
-
-      <div class="grid-2" style="margin-top:10px;" id="topStandardRow">
-        <label>Partea superioară
-          <select id="topType">
-            <option value="traverse" selected>Traverse / șipci sus</option>
-            <option value="capac_plin">Capac plin</option>
-          </select>
-        </label>
-        <label id="latimeTraverseWrap">Lățime traverse / șipci [mm]
-          <input type="number" id="latimeTraverse" value="100" min="20" step="1" />
-        </label>
       </div>
 
       <div class="grid-2" style="margin-top:10px;" id="absRow">
@@ -937,25 +990,65 @@
       <h2>Schiță &amp; Specificații rapide</h2>
       <div class="row-inline" style="margin-top:0; margin-bottom:8px;">
         <span class="badge" id="dimBadge" style="margin-bottom:0;">H 720 × L 932 × A 520 mm</span>
-        <span class="badge" id="colorBadge" style="margin-bottom:0; background:#efe3d0;">Egger W1000 ST9 — Alb Premium</span>
+        <span class="badge" id="colorBadge" style="margin-bottom:0; background:#efe3d0;">Egger W960 ST7</span>
         <div class="view-toggle-group" id="mainViewToggle">
           <button type="button" class="view-toggle-btn active" data-view="2d">2D</button>
           <button type="button" class="view-toggle-btn" data-view="3d">3D</button>
           <button type="button" class="view-toggle-btn" data-view="sketch">Schiță</button>
         </div>
       </div>
+
       <div class="svg-wrap" id="svgPreview"></div>
+
+      <div class="trapez-box no-print" id="trapezPieceBox">
+        <div class="trapez-title">
+          <span>Piesă teșită / trapezoidală (o singură piesă, ca la mansardă)</span>
+          <span class="badge" id="trapezBadge" style="margin-bottom:0;">St 900 • Dr 700 • Bază 500 mm</span>
+        </div>
+        <div class="grid-3">
+          <label>Înălțime stânga [mm]
+            <input type="number" id="trapezHLeft" value="900" min="10" step="1" />
+          </label>
+          <label>Înălțime dreapta [mm]
+            <input type="number" id="trapezHRight" value="700" min="10" step="1" />
+          </label>
+          <label>Bază / Lățime [mm]
+            <input type="number" id="trapezBase" value="500" min="10" step="1" />
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <label>Denumire piesă
+            <input type="text" id="trapezName" value="Piesă teșită / laterală trapezoidală" />
+          </label>
+          <label>Observație suplimentară (opțional)
+            <input type="text" id="trapezObsExtra" placeholder="ex: Cant pe pantă / decupaj" />
+          </label>
+        </div>
+        <div class="hint" id="trapezCalcHint"></div>
+        <div class="row-inline" style="margin-top:8px;">
+          <button type="button" class="mini-btn" id="addTrapezToCurrentBtn">+ Adaugă piesa în Corp curent</button>
+          <select id="trapezTargetCorpSelect" style="height:30px; font-size:0.8rem; padding:0 8px; flex:1; min-width:170px;">
+            <option value="">Alege corp din Listă Proiect...</option>
+          </select>
+          <button type="button" class="secondary mini-btn" id="addTrapezToProjectCorpBtn">+ Adaugă în Corpul ales</button>
+        </div>
+      </div>
 
       <div class="sketch-wrap" id="sketchWrap">
         <div class="sketch-toolbar">
           <div class="sketch-tools">
             <button type="button" class="preset-chip active" id="toolPenBtn">Creion</button>
+            <button type="button" class="preset-chip" id="toolStraightBtn">Linie dreaptă</button>
+            <button type="button" class="preset-chip" id="toolRectBtn">Dreptunghi / Pătrat</button>
+            <button type="button" class="preset-chip" id="toolCircleBtn">Cerc</button>
+            <button type="button" class="preset-chip" id="toolTriangleBtn">Triunghi</button>
+            <button type="button" class="preset-chip" id="toolTrapezBtn">Trapez</button>
             <button type="button" class="preset-chip" id="toolLineBtn">Linie / Unghi</button>
             <button type="button" class="preset-chip" id="toolEraserBtn">Gumă</button>
             <button type="button" class="preset-chip" id="sketchUndoBtn">Undo</button>
             <button type="button" class="preset-chip" id="sketchClearBtn">Șterge tot</button>
           </div>
-          <span class="sketch-angle-badge" id="sketchAngleBadge">Unghi: —</span>
+          <span class="sketch-angle-badge" id="sketchAngleBadge" style="display:none;">Unghi: —</span>
         </div>
 
         <div class="sketch-canvas-box">
@@ -1043,8 +1136,9 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v28";
+    const STORAGE_KEY = "atelierulk_proiect_v29";
     const LEGACY_STORAGE_KEYS = [
+      "atelierulk_proiect_v28",
       "atelierulk_proiect_v27",
       "atelierulk_proiect_v26",
       "atelierulk_proiect_v25",
@@ -1055,6 +1149,7 @@
       "atelierulk_proiect_v20"
     ];
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
+    const DEFAULT_EGGER_DECOR = "W960 ST7";
     const QUICK_OBS = ["Canal LED", "Decupaj", "Canal falț", "MDF vopsit"];
 
     const DRAWER_TYPES = {
@@ -1066,6 +1161,7 @@
 
     const PAL_DECORURI = {
       Egger: [
+        "W960 ST7",
         "W1000 ST9 — Alb Premium",
         "W1000 PG — Alb Premium Lucios",
         "W1000 PM — Alb Premium Mat",
@@ -1226,6 +1322,90 @@
 
     const r = (v) => Math.round(Number(v) || 0);
 
+    function getTrapezMetrics() {
+      const hLeft = Math.max(10, r(document.getElementById("trapezHLeft")?.value) || 900);
+      const hRight = Math.max(10, r(document.getElementById("trapezHRight")?.value) || 700);
+      const base = Math.max(10, r(document.getElementById("trapezBase")?.value) || 500);
+      const maxLen = Math.max(hLeft, hRight);
+      const dH = Math.abs(hRight - hLeft);
+      const slopeLen = Math.sqrt(dH * dH + base * base);
+      const angleDeg = (Math.atan2(dH, base) * 180) / Math.PI;
+      const angleLeft = hRight >= hLeft ? 90 - angleDeg : 90 + angleDeg;
+      const angleRight = hRight >= hLeft ? 90 + angleDeg : 90 - angleDeg;
+      return { hLeft, hRight, base, maxLen, dH, slopeLen, angleDeg, angleLeft, angleRight };
+    }
+
+    function buildTrapezPieceObject(st) {
+      const tm = getTrapezMetrics();
+      const nameVal = (document.getElementById("trapezName")?.value || "").trim() || "Piesă teșită / trapezoidală";
+      const extraObs = (document.getElementById("trapezObsExtra")?.value || "").trim();
+      const autoObs = `H st ${tm.hLeft} / H dr ${tm.hRight} mm • Bază ${tm.base} mm • Pantă ${r(tm.slopeLen)} mm (~${tm.angleDeg.toFixed(1)}°, unghiuri ${tm.angleLeft.toFixed(1)}° / ${tm.angleRight.toFixed(1)}°)`;
+      return {
+        id: `trapez_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: nameVal,
+        color: getPalLabel(st),
+        L: tm.maxLen,
+        l: tm.base,
+        qty: 1,
+        cantL: 1,
+        cantW: 0,
+        obs: [autoObs, extraObs].filter(Boolean).join(" • ")
+      };
+    }
+
+    function buildTrapezSvgHtml() {
+      const tm = getTrapezMetrics();
+      const boxW = 290, boxH = 195;
+      const scale = Math.min((boxW - 96) / tm.base, (boxH - 58) / tm.maxLen);
+      const w = Math.max(55, tm.base * scale);
+      const hL = Math.max(24, tm.hLeft * scale);
+      const hR = Math.max(24, tm.hRight * scale);
+      const baseY = boxH - 24;
+      const leftX = (boxW - w) / 2;
+      const rightX = leftX + w;
+      const topLeftY = baseY - hL;
+      const topRightY = baseY - hR;
+
+      let svg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
+      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.2" font-weight="700" fill="#221c18">Piesă 2D — St ${tm.hLeft} / Dr ${tm.hRight} × Bază ${tm.base} mm</text>`;
+      svg += `<polygon points="${leftX},${baseY} ${rightX},${baseY} ${rightX},${topRightY} ${leftX},${topLeftY}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
+      svg += `<line x1="${leftX}" y1="${topLeftY}" x2="${rightX}" y2="${topRightY}" stroke="#9e2a2b" stroke-width="2.2" />`;
+      svg += `<text x="${leftX - 5}" y="${(topLeftY + baseY) / 2 + 3}" text-anchor="end" font-size="10" font-weight="700" fill="#221c18">${tm.hLeft}</text>`;
+      svg += `<text x="${rightX + 5}" y="${(topRightY + baseY) / 2 + 3}" text-anchor="start" font-size="10" font-weight="700" fill="#221c18">${tm.hRight}</text>`;
+      svg += `<text x="${leftX + w / 2}" y="${baseY + 14}" text-anchor="middle" font-size="10" font-weight="700" fill="#221c18">Bază: ${tm.base} mm</text>`;
+      svg += `<text x="${leftX + w / 2}" y="${Math.min(topLeftY, topRightY) - 6}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#9e2a2b">Pantă ${r(tm.slopeLen)} mm (~${tm.angleDeg.toFixed(1)}°)</text>`;
+      svg += `</svg></div>`;
+      return svg;
+    }
+
+    function syncTrapezCorpSelect() {
+      const sel = document.getElementById("trapezTargetCorpSelect");
+      if (!sel) return;
+      const prev = sel.value;
+      sel.innerHTML = `<option value="">Alege corp din Listă Proiect...</option>`;
+      projectCorps.forEach((corp, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        const st = corp.state || {};
+        opt.textContent = `Corp ${idx + 1} (${st.H || "?"}×${st.L || "?"}×${st.A || "?"})`;
+        if (String(idx) === prev) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderTrapezPanel() {
+      const tm = getTrapezMetrics();
+      const badge = document.getElementById("trapezBadge");
+      const hint = document.getElementById("trapezCalcHint");
+      if (badge) {
+        badge.textContent = `St ${tm.hLeft} • Dr ${tm.hRight} • Bază ${tm.base} mm`;
+      }
+      if (hint) {
+        hint.textContent = `1 piesă rezultată: L max = ${tm.maxLen} mm, l (bază) = ${tm.base} mm • Pantă = ${r(tm.slopeLen)} mm • Unghi pantă ~${tm.angleDeg.toFixed(1)}° (St ${tm.angleLeft.toFixed(1)}° / Dr ${tm.angleRight.toFixed(1)}°)`;
+      }
+      syncTrapezCorpSelect();
+    }
+
     function getBackMaterialConfig(spateMaterial) {
       const norm = spateMaterial === "pal" ? "pal_int" : spateMaterial;
       if (norm === "pal_int") {
@@ -1349,7 +1529,8 @@
         ? allList.filter((item) => item.toLowerCase().includes(filterText))
         : allList;
       const listToShow = filtered.length ? filtered : allList;
-      const target = selectedValue || sel.value;
+      const defaultForBrand = brand === "Egger" ? DEFAULT_EGGER_DECOR : (listToShow[0] || "");
+      const target = selectedValue || defaultForBrand || sel.value;
 
       sel.innerHTML = "";
       listToShow.forEach((item) => {
@@ -1540,6 +1721,73 @@
         riflajPanza: Math.max(0, Number(document.getElementById("riflajPanza").value) || 0),
         riflajObs: document.getElementById("riflajObs").value
       };
+    }
+
+    function resetNewCorpDefaults() {
+      manualOverrides = {}; partColorOverrides = {}; partObsOverrides = {}; qtyOverrides = {}; customPartsList = [];
+      shelfDepthManual = false; currentViewMode = "2d"; drawerTypes = ["B", "B", "C", "C", "C"];
+      palSearchOpen = false;
+      renderPalSearchDropdown(false);
+      document.getElementById("mansardMode").checked = false;
+      document.getElementById("hLeftInput").value = 1430;
+      document.getElementById("hRightInput").value = 1793;
+      document.getElementById("hInput").value = 720;
+      document.getElementById("lInput").value = 932;
+      document.getElementById("aInput").value = 520;
+      syncShelfDepthToBody();
+      document.getElementById("grosimeCorp").value = "18";
+      document.getElementById("montajCorp").value = "laterale_peste_fund";
+      document.getElementById("topType").value = "traverse";
+      document.getElementById("latimeTraverse").value = 100;
+      document.getElementById("absCorp").value = "0.4";
+      document.getElementById("absFront").value = "0.4";
+      document.getElementById("despartitorMijloc").checked = false;
+      document.getElementById("rafturiStanga").value = 1;
+      document.getElementById("rafturiDreapta").value = 1;
+      document.getElementById("palBrand").value = "Egger";
+      document.getElementById("palFilter").value = "";
+      document.getElementById("palCustom").value = "";
+      syncPalCodes(DEFAULT_EGGER_DECOR);
+      document.getElementById("modUsi").checked = true;
+      document.getElementById("spatePfl").checked = true;
+      document.getElementById("spateMaterial").value = "pfl_hdf";
+      document.getElementById("topDrawerFrontH").value = 160;
+      document.getElementById("topDrawerFrontGapH").value = 3;
+      document.getElementById("topDrawerFrontGapL").value = 4;
+      document.getElementById("topDrawerDoors").value = "2";
+      document.getElementById("topDrawerGapH").value = 3;
+      document.getElementById("topDrawerPoliteMobile").value = 1;
+      document.getElementById("topDrawerPoliteFixe").value = 0;
+      document.getElementById("topDrawerType").value = "B";
+      document.getElementById("drawerSystem").value = "gtv_axis_pro";
+      document.getElementById("sharedBoxHeight").value = 120;
+      document.getElementById("nrSertare").value = 3;
+      document.getElementById("rostFrontH").value = 3;
+      document.getElementById("rostFrontL").value = 4;
+      document.getElementById("frontHeightOffset").value = 0;
+      document.getElementById("riflajH").value = 2000;
+      document.getElementById("riflajPlacaL").value = 500;
+      document.getElementById("riflajGrosime").value = 18;
+      document.getElementById("riflajSpatiu").value = 19;
+      document.getElementById("riflajAdancime").value = 75;
+      document.getElementById("riflajPanza").value = 5;
+      document.getElementById("riflajObs").value = "Retăiate la jumătate";
+      document.getElementById("trapezHLeft").value = 900;
+      document.getElementById("trapezHRight").value = 700;
+      document.getElementById("trapezBase").value = 500;
+      document.getElementById("trapezName").value = "Piesă teșită / laterală trapezoidală";
+      document.getElementById("trapezObsExtra").value = "";
+      if (document.getElementById("sketchPartName")) document.getElementById("sketchPartName").value = "";
+      if (document.getElementById("sketchL")) document.getElementById("sketchL").value = "";
+      if (document.getElementById("sketchW")) document.getElementById("sketchW").value = "";
+      if (document.getElementById("sketchQty")) document.getElementById("sketchQty").value = "1";
+      if (document.getElementById("sketchObs")) document.getElementById("sketchObs").value = "";
+      sketchStrokes = [];
+      lastMeasuredAngle = null;
+      redrawSketch();
+      setSketchTool("pen");
+      syncDrawerSelectors();
+      renderAll();
     }
 
     function appendSingleDrawerBoxParts(pushPart, st, lw, boxIndex, tKey, boxH) {
@@ -2390,7 +2638,9 @@
     }
 
     function renderSvg(st) {
-      document.getElementById("svgPreview").innerHTML = buildCorpPreviewHtml(st, currentViewMode);
+      const baseHtml = buildCorpPreviewHtml(st, currentViewMode);
+      const trapezHtml = buildTrapezSvgHtml();
+      document.getElementById("svgPreview").innerHTML = baseHtml + trapezHtml;
     }
 
     function cycleCant(current) { return (current + 1) % 3; }
@@ -2439,7 +2689,7 @@
             else qtyOverrides[p.id] = nextQty;
           },
           () => {
-            if (p.isManual && customPartsList[p.manualIndex]) customPartsList.splice(p.manualIndex, 1);
+            if (p.isManual && customPartsList[p.manualIndex]) customPartsList[p.manualIndex].qty = 0;
             else qtyOverrides[p.id] = 0;
             renderAll();
           }
@@ -2475,12 +2725,14 @@
     function renderProjectList() {
       const container = document.getElementById("projectList");
       document.getElementById("projectCount").textContent = projectCorps.length;
+      syncTrapezCorpSelect();
       container.innerHTML = "";
       if (!projectCorps.length) {
         container.innerHTML = `<p class="hint">Nu ai adăugat încă niciun corp în listă.</p>`;
         return;
       }
       projectCorps.forEach((corp, idx) => {
+        corp.corpObs = corp.corpObs || "";
         corp.partColors = corp.partColors || {};
         corp.partObs = corp.partObs || {};
         corp.qtyOverrides = corp.qtyOverrides || {};
@@ -2543,6 +2795,35 @@
         rightControls.appendChild(delBtn);
         head.appendChild(rightControls);
         div.appendChild(head);
+
+        const obsBar = document.createElement("div");
+        obsBar.className = "corp-obs-bar";
+
+        const obsLbl = document.createElement("label");
+        obsLbl.className = "corp-obs-label";
+        obsLbl.style.flexDirection = "row";
+        obsLbl.style.alignItems = "center";
+        obsLbl.style.gap = "6px";
+        obsLbl.textContent = `Observații Corp ${idx + 1}:`;
+
+        const obsInp = document.createElement("input");
+        obsInp.type = "text";
+        obsInp.className = "corp-obs-input";
+        obsInp.placeholder = `Scrie observație pentru Corp ${idx + 1} (ex: balamale Blum, decupaj plintă, cant 2mm)...`;
+        obsInp.value = corp.corpObs || "";
+
+        const obsPrintSpan = document.createElement("span");
+        obsPrintSpan.className = "corp-obs-print";
+        obsPrintSpan.textContent = corp.corpObs ? `Observații Corp ${idx + 1}: ${corp.corpObs}` : "";
+
+        obsInp.addEventListener("input", () => {
+          corp.corpObs = obsInp.value;
+          obsPrintSpan.textContent = corp.corpObs ? `Observații Corp ${idx + 1}: ${corp.corpObs}` : "";
+          saveProject();
+        });
+
+        obsBar.append(obsLbl, obsInp, obsPrintSpan);
+        div.appendChild(obsBar);
 
         const corpSvgDiv = document.createElement("div");
         corpSvgDiv.className = "corp-svg-wrap";
@@ -2656,11 +2937,19 @@
 
     function exportCsv() {
       const cmdName = getProjectName();
-      const rows = [["Comanda", "Corp", "Piesa", "Culoare / Decor", "Lungime (L)", "Latime (l)", "Buc", "Observatii"]];
+      const rows = [["Comanda", "Corp", "Observatii corp", "Piesa", "Culoare / Decor", "Lungime (L)", "Latime (l)", "Buc", "Observatii"]];
       const listToExport = projectCorps.length
-        ? projectCorps.map((c, i) => ({ label: `Corp ${i + 1}`, parts: computeParts(c.state, c.overrides || {}, c.partColors || {}, c.partObs || {}, c.customParts || [], c.qtyOverrides || {}) }))
-        : [{ label: "Corp curent", parts: computeParts(getState(), manualOverrides, partColorOverrides, partObsOverrides, customPartsList, qtyOverrides) }];
-      listToExport.forEach((item) => item.parts.forEach((p) => rows.push([cmdName, item.label, p.name, p.color, p.L, p.l, p.qty, p.obs])));
+        ? projectCorps.map((c, i) => ({
+            label: `Corp ${i + 1}`,
+            corpObs: c.corpObs || "",
+            parts: computeParts(c.state, c.overrides || {}, c.partColors || {}, c.partObs || {}, c.customParts || [], c.qtyOverrides || {})
+          }))
+        : [{
+            label: "Corp curent",
+            corpObs: "",
+            parts: computeParts(getState(), manualOverrides, partColorOverrides, partObsOverrides, customPartsList, qtyOverrides)
+          }];
+      listToExport.forEach((item) => item.parts.forEach((p) => rows.push([cmdName, item.label, item.corpObs, p.name, p.color, p.L, p.l, p.qty, p.obs])));
       const csvContent = "\uFEFF" + rows.map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
@@ -2713,10 +3002,18 @@
             : `H ${st.H} × L ${st.L} × A ${st.A} mm (${st.g} mm)`;
 
         bodyHtml += `
-          <h2 style="font-family:Calibri,Arial,sans-serif;font-size:12pt;color:#221c18;margin:14pt 0 6pt 0;border-bottom:1px solid #bbb;padding-bottom:3pt;">
+          <h2 style="font-family:Calibri,Arial,sans-serif;font-size:12pt;color:#221c18;margin:14pt 0 4pt 0;border-bottom:1px solid #bbb;padding-bottom:3pt;">
             Corp ${idx + 1} — ${dimLabel} • ${palInfo}
           </h2>
         `;
+
+        if ((corp.corpObs || "").trim()) {
+          bodyHtml += `
+            <p style="font-family:Calibri,Arial,sans-serif;font-size:10pt;color:#221c18;margin:2pt 0 6pt 0;">
+              <strong>Observații Corp ${idx + 1}:</strong> ${corp.corpObs}
+            </p>
+          `;
+        }
 
         if (corp.sketchDataUrl) {
           bodyHtml += `
@@ -2925,12 +3222,13 @@
       document.getElementById("appRoot").classList.toggle("show-cant", showCantLines);
       document.getElementById("toggleCantBtn").textContent = `Subliniere cant ABS: ${showCantLines ? "ON" : "OFF"}`;
 
+      renderTrapezPanel();
       renderSvg(st);
       renderCurrentTable(st, computeParts(st, manualOverrides, partColorOverrides, partObsOverrides, customPartsList, qtyOverrides));
       renderProjectList();
     }
 
-    // --- Schiță cu creionul (Boox / tabletă) ---
+    // --- Schiță cu creionul & forme geometrice curate (Boox / tabletă) ---
     let sketchTool = "pen";
     let sketchStrokes = [];
     let isDrawingSketch = false;
@@ -2941,6 +3239,82 @@
     const sketchCtx = sketchCanvas ? sketchCanvas.getContext("2d") : null;
     const sketchWrap = document.getElementById("sketchWrap");
     const sketchAngleBadge = document.getElementById("sketchAngleBadge");
+
+    function drawSketchStrokeOnContext(ctx, st, eraserColor) {
+      if (!st.points || st.points.length < 2) return;
+      const p0 = st.points[0];
+      const p1 = st.points[st.points.length - 1];
+      ctx.save();
+
+      if (st.tool === "eraser") {
+        if (eraserColor) {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.strokeStyle = eraserColor;
+        } else {
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.strokeStyle = "#000";
+        }
+        ctx.lineWidth = 18;
+      } else {
+        ctx.globalCompositeOperation = "source-over";
+        ctx.lineWidth = st.tool === "line" ? 2.5 : 2;
+        ctx.strokeStyle = st.tool === "line" ? "#9e2a2b" : "#221c18";
+      }
+
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+
+      if (st.tool === "rect") {
+        ctx.strokeRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+      } else if (st.tool === "circle") {
+        const cx = (p0.x + p1.x) / 2;
+        const cy = (p0.y + p1.y) / 2;
+        const rx = Math.abs(p1.x - p0.x) / 2;
+        const ry = Math.abs(p1.y - p0.y) / 2;
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (st.tool === "triangle") {
+        const minX = Math.min(p0.x, p1.x);
+        const maxX = Math.max(p0.x, p1.x);
+        const minY = Math.min(p0.y, p1.y);
+        const maxY = Math.max(p0.y, p1.y);
+        ctx.moveTo((minX + maxX) / 2, minY);
+        ctx.lineTo(maxX, maxY);
+        ctx.lineTo(minX, maxY);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (st.tool === "trapez") {
+        const minX = Math.min(p0.x, p1.x);
+        const maxX = Math.max(p0.x, p1.x);
+        const minY = Math.min(p0.y, p1.y);
+        const maxY = Math.max(p0.y, p1.y);
+        const inset = (maxX - minX) * 0.2;
+        ctx.moveTo(minX + inset, minY);
+        ctx.lineTo(maxX - inset, minY);
+        ctx.lineTo(maxX, maxY);
+        ctx.lineTo(minX, maxY);
+        ctx.closePath();
+        ctx.stroke();
+      } else {
+        ctx.moveTo(p0.x, p0.y);
+        for (let i = 1; i < st.points.length; i++) {
+          ctx.lineTo(st.points[i].x, st.points[i].y);
+        }
+        ctx.stroke();
+      }
+
+      if (st.tool === "line" && st.angleText) {
+        const mx = (p0.x + p1.x) / 2;
+        const my = (p0.y + p1.y) / 2 - 6;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.fillStyle = "#9e2a2b";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.fillText(st.angleText, mx, my);
+      }
+
+      ctx.restore();
+    }
 
     function resizeSketchCanvas() {
       if (!sketchCanvas || !sketchCtx) return;
@@ -2957,40 +3331,7 @@
       if (!sketchCanvas || !sketchCtx) return;
       const rect = sketchCanvas.getBoundingClientRect();
       sketchCtx.clearRect(0, 0, rect.width || sketchCanvas.width, 240);
-
-      sketchStrokes.forEach((st) => {
-        if (!st.points || st.points.length < 2) return;
-        sketchCtx.save();
-        if (st.tool === "eraser") {
-          sketchCtx.globalCompositeOperation = "destination-out";
-          sketchCtx.lineWidth = 18;
-          sketchCtx.strokeStyle = "#000";
-        } else {
-          sketchCtx.globalCompositeOperation = "source-over";
-          sketchCtx.lineWidth = st.tool === "line" ? 2.5 : 2;
-          sketchCtx.strokeStyle = st.tool === "line" ? "#9e2a2b" : "#221c18";
-        }
-        sketchCtx.lineCap = "round";
-        sketchCtx.lineJoin = "round";
-        sketchCtx.beginPath();
-        sketchCtx.moveTo(st.points[0].x, st.points[0].y);
-        for (let i = 1; i < st.points.length; i++) {
-          sketchCtx.lineTo(st.points[i].x, st.points[i].y);
-        }
-        sketchCtx.stroke();
-
-        if (st.tool === "line" && st.angleText) {
-          const p0 = st.points[0];
-          const p1 = st.points[st.points.length - 1];
-          const mx = (p0.x + p1.x) / 2;
-          const my = (p0.y + p1.y) / 2 - 6;
-          sketchCtx.globalCompositeOperation = "source-over";
-          sketchCtx.fillStyle = "#9e2a2b";
-          sketchCtx.font = "bold 11px system-ui, sans-serif";
-          sketchCtx.fillText(st.angleText, mx, my);
-        }
-        sketchCtx.restore();
-      });
+      sketchStrokes.forEach((st) => drawSketchStrokeOnContext(sketchCtx, st, null));
     }
 
     function captureSketchDataUrl() {
@@ -3022,32 +3363,7 @@
         ectx.stroke();
       }
 
-      sketchStrokes.forEach((st) => {
-        if (!st.points || st.points.length < 2) return;
-        ectx.save();
-        ectx.lineWidth = st.tool === "eraser" ? 18 : (st.tool === "line" ? 2.5 : 2);
-        ectx.strokeStyle = st.tool === "eraser" ? "#ffffff" : (st.tool === "line" ? "#9e2a2b" : "#221c18");
-        ectx.lineCap = "round";
-        ectx.lineJoin = "round";
-        ectx.beginPath();
-        ectx.moveTo(st.points[0].x, st.points[0].y);
-        for (let i = 1; i < st.points.length; i++) {
-          ectx.lineTo(st.points[i].x, st.points[i].y);
-        }
-        ectx.stroke();
-
-        if (st.tool === "line" && st.angleText) {
-          const p0 = st.points[0];
-          const p1 = st.points[st.points.length - 1];
-          const mx = (p0.x + p1.x) / 2;
-          const my = (p0.y + p1.y) / 2 - 6;
-          ectx.fillStyle = "#9e2a2b";
-          ectx.font = "bold 11px system-ui, sans-serif";
-          ectx.fillText(st.angleText, mx, my);
-        }
-        ectx.restore();
-      });
-
+      sketchStrokes.forEach((st) => drawSketchStrokeOnContext(ectx, st, "#ffffff"));
       return exportCanvas.toDataURL("image/png");
     }
 
@@ -3064,6 +3380,8 @@
       return norm;
     }
 
+    const SHAPE_TOOLS = new Set(["straight", "rect", "circle", "triangle", "trapez", "line"]);
+
     if (sketchCanvas && sketchCtx) {
       sketchCanvas.addEventListener("pointerdown", (e) => {
         e.preventDefault();
@@ -3078,12 +3396,17 @@
         if (!isDrawingSketch || !activeStroke) return;
         e.preventDefault();
         const p = getCanvasPoint(e);
-        if (activeStroke.tool === "line") {
+        if (SHAPE_TOOLS.has(activeStroke.tool)) {
           activeStroke.points = [activeStroke.points[0], p];
-          const ang = calcAngleFromLine(activeStroke.points[0], p);
-          lastMeasuredAngle = ang.toFixed(1);
-          activeStroke.angleText = `${lastMeasuredAngle}°`;
-          if (sketchAngleBadge) sketchAngleBadge.textContent = `Unghi: ${lastMeasuredAngle}°`;
+          if (activeStroke.tool === "line") {
+            const ang = calcAngleFromLine(activeStroke.points[0], p);
+            lastMeasuredAngle = ang.toFixed(1);
+            activeStroke.angleText = `${lastMeasuredAngle}°`;
+            if (sketchAngleBadge) {
+              sketchAngleBadge.style.display = "inline-block";
+              sketchAngleBadge.textContent = `Unghi: ${lastMeasuredAngle}°`;
+            }
+          }
         } else {
           activeStroke.points.push(p);
         }
@@ -3109,12 +3432,30 @@
 
     function setSketchTool(tool) {
       sketchTool = tool;
-      document.getElementById("toolPenBtn").classList.toggle("active", tool === "pen");
-      document.getElementById("toolLineBtn").classList.toggle("active", tool === "line");
-      document.getElementById("toolEraserBtn").classList.toggle("active", tool === "eraser");
+      const map = {
+        pen: "toolPenBtn",
+        straight: "toolStraightBtn",
+        rect: "toolRectBtn",
+        circle: "toolCircleBtn",
+        triangle: "toolTriangleBtn",
+        trapez: "toolTrapezBtn",
+        line: "toolLineBtn",
+        eraser: "toolEraserBtn"
+      };
+      Object.entries(map).forEach(([key, id]) => {
+        document.getElementById(id)?.classList.toggle("active", key === tool);
+      });
+      if (sketchAngleBadge) {
+        sketchAngleBadge.style.display = (tool === "line" && lastMeasuredAngle) ? "inline-block" : "none";
+      }
     }
 
     document.getElementById("toolPenBtn")?.addEventListener("click", () => setSketchTool("pen"));
+    document.getElementById("toolStraightBtn")?.addEventListener("click", () => setSketchTool("straight"));
+    document.getElementById("toolRectBtn")?.addEventListener("click", () => setSketchTool("rect"));
+    document.getElementById("toolCircleBtn")?.addEventListener("click", () => setSketchTool("circle"));
+    document.getElementById("toolTriangleBtn")?.addEventListener("click", () => setSketchTool("triangle"));
+    document.getElementById("toolTrapezBtn")?.addEventListener("click", () => setSketchTool("trapez"));
     document.getElementById("toolLineBtn")?.addEventListener("click", () => setSketchTool("line"));
     document.getElementById("toolEraserBtn")?.addEventListener("click", () => setSketchTool("eraser"));
     document.getElementById("sketchUndoBtn")?.addEventListener("click", () => {
@@ -3124,7 +3465,10 @@
     document.getElementById("sketchClearBtn")?.addEventListener("click", () => {
       sketchStrokes = [];
       lastMeasuredAngle = null;
-      if (sketchAngleBadge) sketchAngleBadge.textContent = "Unghi: —";
+      if (sketchAngleBadge) {
+        sketchAngleBadge.style.display = "none";
+        sketchAngleBadge.textContent = "Unghi: —";
+      }
       redrawSketch();
     });
 
@@ -3137,7 +3481,7 @@
       }
       const st = getState();
       const rawObs = (document.getElementById("sketchObs").value || "").trim();
-      const angleNote = lastMeasuredAngle ? `Unghi desenat ~${lastMeasuredAngle}°` : "";
+      const angleNote = (sketchTool === "line" && lastMeasuredAngle) ? `Unghi desenat ~${lastMeasuredAngle}°` : "";
       const finalObs = [rawObs, angleNote].filter(Boolean).join(" • ") || "Din schiță tabletă";
 
       customPartsList.push({
@@ -3158,6 +3502,29 @@
       document.getElementById("sketchQty").value = "1";
       document.getElementById("sketchObs").value = "";
       renderAll();
+    });
+
+    // --- Adăugare piesă teșită / trapezoidală (o singură piesă) ---
+    document.getElementById("addTrapezToCurrentBtn")?.addEventListener("click", () => {
+      const st = getState();
+      customPartsList.push(buildTrapezPieceObject(st));
+      renderAll();
+    });
+
+    document.getElementById("addTrapezToProjectCorpBtn")?.addEventListener("click", () => {
+      const sel = document.getElementById("trapezTargetCorpSelect");
+      const targetIdx = sel && sel.value !== "" ? r(sel.value) : -1;
+      if (targetIdx < 0 || !projectCorps[targetIdx]) {
+        alert("Alege mai întâi un corp din Listă Proiect.");
+        return;
+      }
+      const targetCorp = projectCorps[targetIdx];
+      targetCorp.customParts = targetCorp.customParts || [];
+      const piece = buildTrapezPieceObject(targetCorp.state || getState());
+      piece.color = getPalLabel(targetCorp.state || getState());
+      targetCorp.customParts.push(piece);
+      saveProject();
+      renderProjectList();
     });
 
     // --- Manager module numerotate (M1, M2, M3...) din poză / schiță ---
@@ -3289,6 +3656,7 @@
         };
         projectCorps.push({
           state: modState,
+          corpObs: "",
           viewMode: "2d",
           sketchDataUrl: referencePhotoDataUrl || "",
           overrides: {},
@@ -3362,7 +3730,7 @@
     });
 
     document.querySelectorAll("input, select").forEach((el) => {
-      if (["palBrand", "palFilter", "palCustom", "projectNameInput", "montajCorp", "adancimePolita"].includes(el.id)) return;
+      if (["palBrand", "palFilter", "palCustom", "projectNameInput", "montajCorp", "adancimePolita", "trapezTargetCorpSelect"].includes(el.id)) return;
       const handleStateChange = () => {
         if (el.id === "aInput") syncShelfDepthToBody();
         if (el.id === "nrSertare") syncDrawerSelectors();
@@ -3377,6 +3745,7 @@
       const sketchDataUrl = captureSketchDataUrl() || referencePhotoDataUrl || "";
       projectCorps.push({
         state: getState(),
+        corpObs: "",
         viewMode: currentViewMode === "sketch" ? "2d" : currentViewMode,
         sketchDataUrl,
         overrides: { ...manualOverrides },
@@ -3386,62 +3755,10 @@
         customParts: customPartsList.map((item) => ({ ...item }))
       });
       saveProject();
-      renderProjectList();
-      saveProjectPdf({ silent: true });
+      resetNewCorpDefaults();
     });
 
-    document.getElementById("resetFormBtn").addEventListener("click", () => {
-      manualOverrides = {}; partColorOverrides = {}; partObsOverrides = {}; qtyOverrides = {}; customPartsList = [];
-      shelfDepthManual = false; currentViewMode = "2d"; drawerTypes = ["B", "B", "C", "C", "C"];
-      palSearchOpen = false;
-      renderPalSearchDropdown(false);
-      document.getElementById("mansardMode").checked = false;
-      document.getElementById("hLeftInput").value = 1430;
-      document.getElementById("hRightInput").value = 1793;
-      document.getElementById("hInput").value = 720;
-      document.getElementById("lInput").value = 932;
-      document.getElementById("aInput").value = 520;
-      syncShelfDepthToBody();
-      document.getElementById("grosimeCorp").value = "18";
-      document.getElementById("montajCorp").value = "laterale_peste_fund";
-      document.getElementById("topType").value = "traverse";
-      document.getElementById("latimeTraverse").value = 100;
-      document.getElementById("absCorp").value = "0.4";
-      document.getElementById("absFront").value = "0.4";
-      document.getElementById("despartitorMijloc").checked = false;
-      document.getElementById("rafturiStanga").value = 1;
-      document.getElementById("rafturiDreapta").value = 1;
-      document.getElementById("palBrand").value = "Egger";
-      document.getElementById("palFilter").value = "";
-      document.getElementById("palCustom").value = "";
-      syncPalCodes();
-      document.getElementById("modUsi").checked = true;
-      document.getElementById("spatePfl").checked = true;
-      document.getElementById("spateMaterial").value = "pfl_hdf";
-      document.getElementById("topDrawerFrontH").value = 160;
-      document.getElementById("topDrawerFrontGapH").value = 3;
-      document.getElementById("topDrawerFrontGapL").value = 4;
-      document.getElementById("topDrawerDoors").value = "2";
-      document.getElementById("topDrawerGapH").value = 3;
-      document.getElementById("topDrawerPoliteMobile").value = 1;
-      document.getElementById("topDrawerPoliteFixe").value = 0;
-      document.getElementById("topDrawerType").value = "B";
-      document.getElementById("drawerSystem").value = "gtv_axis_pro";
-      document.getElementById("sharedBoxHeight").value = 120;
-      document.getElementById("nrSertare").value = 3;
-      document.getElementById("rostFrontH").value = 3;
-      document.getElementById("rostFrontL").value = 4;
-      document.getElementById("frontHeightOffset").value = 0;
-      document.getElementById("riflajH").value = 2000;
-      document.getElementById("riflajPlacaL").value = 500;
-      document.getElementById("riflajGrosime").value = 18;
-      document.getElementById("riflajSpatiu").value = 19;
-      document.getElementById("riflajAdancime").value = 75;
-      document.getElementById("riflajPanza").value = 5;
-      document.getElementById("riflajObs").value = "Retăiate la jumătate";
-      syncDrawerSelectors();
-      renderAll();
-    });
+    document.getElementById("resetFormBtn").addEventListener("click", resetNewCorpDefaults);
 
     document.getElementById("toggleCantBtn").addEventListener("click", () => { showCantLines = !showCantLines; renderAll(); });
     document.getElementById("clearProjectBtn").addEventListener("click", () => { projectCorps = []; saveProject(); renderProjectList(); });
@@ -3457,7 +3774,7 @@
     registerOfflineServiceWorker();
     loadProjectName();
     loadProject();
-    syncPalCodes();
+    syncPalCodes(DEFAULT_EGGER_DECOR);
     syncDrawerSelectors();
     syncShelfDepthToBody();
     renderModulesManager();
