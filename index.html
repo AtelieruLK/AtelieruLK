@@ -254,7 +254,7 @@
       gap: 10px;
     }
     .drawer-row span { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
-    .drawer-row select { flex: 0 0 190px; }
+    .drawer-row select, .drawer-row input { flex: 0 0 190px; }
     .spec-box {
       margin-top: 12px;
       background: #fbf8e8;
@@ -573,7 +573,7 @@
 
       <div class="row-inline" style="margin-top:12px;">
         <span class="check-pill"><input type="radio" name="modCorp" id="modUsi" value="usi" checked /> Uși &amp; polițe</span>
-        <span class="check-pill"><input type="radio" name="modCorp" id="modSertare" value="sertare" /> Sertare GTV AXIS PRO</span>
+        <span class="check-pill"><input type="radio" name="modCorp" id="modSertare" value="sertare" /> Sertare</span>
         <span class="check-pill"><input type="radio" name="modCorp" id="modRiflaje" value="riflaje" /> Riflaje</span>
       </div>
 
@@ -615,6 +615,14 @@
       </div>
 
       <div id="sertareSection" style="display:none; margin-top:12px;">
+        <label style="margin-bottom:10px;">Model sistem sertar / glisieră
+          <select id="drawerSystem">
+            <option value="gtv_axis_pro" selected>GTV AXIS PRO</option>
+            <option value="bile">Glisiere pe bile</option>
+            <option value="hafele_sub">Glisiere sub sertar Häfele</option>
+          </select>
+        </label>
+
         <div class="grid-2">
           <label>Număr sertare (1–5)
             <div class="row-inline" style="margin-top:0;">
@@ -638,7 +646,7 @@
         </div>
 
         <div style="margin-top:12px;">
-          <div style="font-size:0.85rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
+          <div id="drawerTypesHeading" style="font-size:0.85rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
             Tip înălțime per sertar (de sus în jos):
           </div>
           <div class="drawer-list" id="drawerTypesList"></div>
@@ -785,6 +793,12 @@
       B: { label: "Tip B (116 mm)", h: 116 },
       C: { label: "Tip C (168 mm)", h: 168 },
       D: { label: "Tip D (199 mm)", h: 199 }
+    };
+
+    const DRAWER_SYSTEM_LABELS = {
+      gtv_axis_pro: "GTV AXIS PRO",
+      bile: "Glisiere pe bile",
+      hafele_sub: "Glisiere sub sertar Häfele"
     };
 
     const PAL_DECORURI = {
@@ -934,9 +948,9 @@
     let partObsOverrides = {};
     let qtyOverrides = {};
     let customPartsList = [];
-    let openColorEditors = {};
     let projectCorps = [];
     let drawerTypes = ["B", "B", "C", "C", "C"];
+    let drawerBoxHeights = [100, 100, 150, 150, 150];
     let shelfDepthManual = false;
     let palSearchOpen = false;
 
@@ -1102,32 +1116,61 @@
 
     function syncDrawerSelectors() {
       const nr = Math.min(5, Math.max(1, r(document.getElementById("nrSertare").value) || 3));
+      const sys = (document.getElementById("drawerSystem") || {}).value || "gtv_axis_pro";
+      const heading = document.getElementById("drawerTypesHeading");
       const container = document.getElementById("drawerTypesList");
       container.innerHTML = "";
 
-      for (let i = 0; i < nr; i++) {
-        if (!drawerTypes[i]) drawerTypes[i] = "B";
-        const row = document.createElement("div");
-        row.className = "drawer-row";
+      if (sys === "gtv_axis_pro") {
+        if (heading) heading.textContent = "Tip înălțime per sertar GTV AXIS PRO (de sus în jos):";
+        for (let i = 0; i < nr; i++) {
+          if (!drawerTypes[i]) drawerTypes[i] = "B";
+          const row = document.createElement("div");
+          row.className = "drawer-row";
 
-        const lbl = document.createElement("span");
-        lbl.textContent = `Sertar ${i + 1}`;
+          const lbl = document.createElement("span");
+          lbl.textContent = `Sertar ${i + 1}`;
 
-        const sel = document.createElement("select");
-        Object.keys(DRAWER_TYPES).forEach((key) => {
-          const opt = document.createElement("option");
-          opt.value = key;
-          opt.textContent = DRAWER_TYPES[key].label;
-          if (drawerTypes[i] === key) opt.selected = true;
-          sel.appendChild(opt);
-        });
-        sel.addEventListener("change", () => {
-          drawerTypes[i] = sel.value;
-          renderAll();
-        });
+          const sel = document.createElement("select");
+          Object.keys(DRAWER_TYPES).forEach((key) => {
+            const opt = document.createElement("option");
+            opt.value = key;
+            opt.textContent = DRAWER_TYPES[key].label;
+            if (drawerTypes[i] === key) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener("change", () => {
+            drawerTypes[i] = sel.value;
+            renderAll();
+          });
 
-        row.append(lbl, sel);
-        container.appendChild(row);
+          row.append(lbl, sel);
+          container.appendChild(row);
+        }
+      } else {
+        const sysName = DRAWER_SYSTEM_LABELS[sys] || "Sertar";
+        if (heading) heading.textContent = `Înălțime cutie sertar [mm] — ${sysName} (de sus în jos):`;
+        for (let i = 0; i < nr; i++) {
+          if (!drawerBoxHeights[i]) drawerBoxHeights[i] = 120;
+          const row = document.createElement("div");
+          row.className = "drawer-row";
+
+          const lbl = document.createElement("span");
+          lbl.textContent = `Sertar ${i + 1} (H cutie [mm])`;
+
+          const inp = document.createElement("input");
+          inp.type = "number";
+          inp.min = "40";
+          inp.step = "1";
+          inp.value = drawerBoxHeights[i];
+          inp.addEventListener("input", () => {
+            drawerBoxHeights[i] = Math.max(40, r(inp.value) || 100);
+            renderAll();
+          });
+
+          row.append(lbl, inp);
+          container.appendChild(row);
+        }
       }
     }
 
@@ -1192,6 +1235,7 @@
       const mod = document.querySelector('input[name="modCorp"]:checked').value;
       const spatePfl = document.getElementById("spatePfl").checked;
       const spateMaterial = document.getElementById("spateMaterial").value || "pfl_hdf";
+      const drawerSystem = (document.getElementById("drawerSystem") || {}).value || "gtv_axis_pro";
       const nrSertare = Math.min(5, Math.max(1, r(document.getElementById("nrSertare").value) || 3));
       const frontHeightOffset = r(document.getElementById("frontHeightOffset").value);
 
@@ -1209,8 +1253,10 @@
         rostUsaH: r(document.getElementById("rostUsaH").value),
         rostUsa1L: r(document.getElementById("rostUsa1L").value),
         rostUsa2L: r(document.getElementById("rostUsa2L").value),
+        drawerSystem,
         nrSertare,
         drawerTypes: drawerTypes.slice(0, nrSertare),
+        drawerBoxHeights: drawerBoxHeights.slice(0, nrSertare),
         nlSertar: r(document.getElementById("nlSertar").value),
         rostFrontH: r(document.getElementById("rostFrontH").value),
         rostFrontL: r(document.getElementById("rostFrontL").value),
@@ -1377,15 +1423,38 @@
           else if (st.nrUsi === 2) pushPart("usa_2", "Uși", usaH, (L - st.rostUsa2L) / 2, 2, 2, 2, absFront, offsetObs);
         } else {
           const lw = lInt;
+          const sys = st.drawerSystem || "gtv_axis_pro";
           const totalFrontH = H + frontOffset;
           const frontH = (totalFrontH - st.rostFrontH * st.nrSertare) / st.nrSertare;
           const frontL = L - st.rostFrontL;
           pushPart("front_s", "Fronturi sertar", frontH, frontL, st.nrSertare, 2, 2, absFront, offsetObs);
-          st.drawerTypes.forEach((tKey, i) => {
-            const info = DRAWER_TYPES[tKey] || DRAWER_TYPES.B;
-            pushPart(`spate_s_${i + 1}`, `Spate sertar ${i + 1} — Tip ${tKey} (${info.h} mm)`, lw - 87, info.h, 1, 1, 2, absCorp);
-          });
-          pushPart("fund_s", "Fund sertar GTV", lw - 75, st.nlSertar - 24, st.nrSertare, 1, 0, absCorp);
+
+          if (sys === "bile") {
+            const boxW = Math.max(20, lw - 26);
+            const innerW = Math.max(20, boxW - 2 * g);
+            for (let i = 0; i < st.nrSertare; i++) {
+              const bh = Math.max(40, r((st.drawerBoxHeights || [])[i] || 120));
+              pushPart(`lat_bile_${i + 1}`, `Laterale sertar ${i + 1} (pe bile)`, st.nlSertar, bh, 2, 1, 0, absCorp, "Joc glisieră 13 mm/parte");
+              pushPart(`fs_bile_${i + 1}`, `Față/spate cutie sertar ${i + 1} (pe bile)`, innerW, bh, 2, 1, 0, absCorp);
+            }
+            pushPart("fund_bile", "Fund sertar (pe bile)", boxW, st.nlSertar, st.nrSertare, 0, 0, absCorp, "Sub cutie sertar (LW − 26 × NL)");
+          } else if (sys === "hafele_sub") {
+            const skw = Math.max(20, lw - 42);
+            const fundW = skw + 2 * g;
+            const fundL = Math.max(20, st.nlSertar - 10);
+            for (let i = 0; i < st.nrSertare; i++) {
+              const bh = Math.max(40, r((st.drawerBoxHeights || [])[i] || 120));
+              pushPart(`lat_haf_${i + 1}`, `Laterale sertar ${i + 1} (Häfele sub sertar)`, st.nlSertar, bh, 2, 1, 0, absCorp, "Glisieră sub sertar Häfele");
+              pushPart(`fs_haf_${i + 1}`, `Față/spate cutie sertar ${i + 1} (Häfele)`, skw, bh, 2, 1, 0, absCorp, "SKW = LW − 42 mm");
+            }
+            pushPart("fund_haf", "Fund sertar (Häfele sub sertar)", fundW, fundL, st.nrSertare, 0, 0, absCorp, "Încadrat sub laterale (NL − 10 mm)");
+          } else {
+            (st.drawerTypes || []).forEach((tKey, i) => {
+              const info = DRAWER_TYPES[tKey] || DRAWER_TYPES.B;
+              pushPart(`spate_s_${i + 1}`, `Spate sertar ${i + 1} — Tip ${tKey} (${info.h} mm)`, lw - 87, info.h, 1, 1, 2, absCorp);
+            });
+            pushPart("fund_s", "Fund sertar GTV", lw - 75, st.nlSertar - 24, st.nrSertare, 1, 0, absCorp);
+          }
         }
       }
 
@@ -2321,271 +2390,4 @@
       `;
 
       const safePart = sanitizeFilenamePart(cmdName);
-      const fileName = safePart ? `atelierulk_${safePart}.doc` : "atelierulk_lista_proiect.doc";
-      const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = fileName; a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function saveProjectPdf() {
-      if (!projectCorps.length) {
-        alert("Lista de proiect este goală. Adaugă cel puțin un corp înainte de a salva PDF-ul.");
-        return;
-      }
-
-      const originalTitle = document.title;
-      const cmdName = getProjectName();
-      document.title = cmdName ? `AtelieruL.K - ${cmdName}` : "AtelieruL.K - Lista Proiect";
-      document.body.classList.add("print-project-only");
-
-      const cleanup = () => {
-        document.body.classList.remove("print-project-only");
-        document.title = originalTitle;
-        window.removeEventListener("afterprint", cleanup);
-      };
-
-      window.addEventListener("afterprint", cleanup);
-      window.print();
-      setTimeout(cleanup, 1500);
-    }
-
-    function renderAll() {
-      const st = getState();
-      const isRiflaje = st.mod === "riflaje";
-
-      document.querySelectorAll("#mainViewToggle .view-toggle-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.view === currentViewMode);
-      });
-
-      document.getElementById("mansardBox").style.display = isRiflaje ? "none" : "block";
-      document.getElementById("mainDimsRow").style.display = isRiflaje ? "none" : "grid";
-      document.getElementById("grosimeMontajRow").style.display = isRiflaje ? "none" : "grid";
-      document.getElementById("topStandardRow").style.display = isRiflaje || st.mansardMode ? "none" : "grid";
-      document.getElementById("absRow").style.display = isRiflaje ? "none" : "grid";
-      document.getElementById("dividerBox").style.display = isRiflaje ? "none" : "block";
-      document.getElementById("backBox").style.display = isRiflaje ? "none" : "block";
-      document.getElementById("frontAdjBox").style.display = isRiflaje ? "none" : "block";
-
-      document.getElementById("usiSection").style.display = st.mod === "usi" ? "block" : "none";
-      document.getElementById("sertareSection").style.display = st.mod === "sertare" ? "block" : "none";
-      document.getElementById("riflajeSection").style.display = isRiflaje ? "block" : "none";
-
-      if (isRiflaje) {
-        const rm = getRiflajeMetrics(st);
-        document.getElementById("dimBadge").textContent = `Placă ${rm.rH} × ${rm.exactBoardWidth} mm • ${rm.cutCount} buc → ${rm.resultingCount} buc de ${rm.finalDepth} mm`;
-        document.getElementById("riflajeSpecBox").innerHTML =
-          `<strong>Calcul riflaje &amp; placă suport (spațiu liber ${rm.rSpatiu} mm)</strong><br>` +
-          `Necesar pe placă: <strong>${rm.count} buc</strong> (${rm.rGros} mm PAL + ${rm.rSpatiu} mm spațiu liber)<br>` +
-          `Placă suport rotunjită (ocupă placa întreagă): <strong>${rm.rH} × ${rm.exactBoardWidth} mm</strong> (diferență față de ${rm.rPlacaL} mm: ${rm.restWidth} mm)<br>` +
-          `Debitare (retăiate în jumătate, pânză ${rm.rPanza} mm): <strong>${rm.cutCount} buc × ${rm.rAdanc} mm</strong> → rezultă <strong>${rm.resultingCount} buc de ${rm.finalDepth} mm</strong>`;
-      } else {
-        const lw = st.L - 2 * st.g;
-        const sideL = r((st.L - 3 * st.g) / 2);
-        const effectiveTopType = st.montaj === "laterale_fund_capac_intre" ? "capac_plin" : st.topType;
-
-        document.getElementById("mansardInputsWrap").style.display = st.mansardMode ? "block" : "none";
-        document.getElementById("hStandardWrap").style.display = st.mansardMode ? "none" : "flex";
-
-        let angleSuffix = "";
-        if (st.mansardMode) {
-          const m = getMansardMetrics(st);
-          angleSuffix = ` • Tăiere placă la unghi ~${m.angleDeg.toFixed(1)}°`;
-          document.getElementById("mansardAngleInfo").textContent =
-            `Unghi stânga: ${m.angleLeft.toFixed(1)}° • Unghi dreapta: ${m.angleRight.toFixed(1)}° • Pantă: ${r(m.slopeLen)} mm (tăiere pe cant ~${m.angleDeg.toFixed(1)}°)`;
-          document.getElementById("dimBadge").textContent = `Mansardă H ${st.hLeft}/${st.hRight} × L ${st.L} × A ${st.A} mm`;
-        } else {
-          document.getElementById("dimBadge").textContent = `H ${st.H} × L ${st.L} × A ${st.A} mm`;
-        }
-
-        document.getElementById("latimeTraverseWrap").style.display = effectiveTopType === "traverse" ? "flex" : "none";
-        document.getElementById("dividerShelvesWrap").style.display = st.despartitorMijloc ? "block" : "none";
-        document.getElementById("dividerHint").textContent =
-          `Despărțitor: ${r(st.H - 2 * st.g)} × ${r(st.A)} mm • Rafturi stânga/dreapta: ${sideL} × ${r(st.adancimePolita)} mm`;
-
-        document.getElementById("spateMaterial").disabled = !st.spatePfl;
-        const normMat = st.spateMaterial === "pal" ? "pal_int" : st.spateMaterial;
-        document.getElementById("backHint").textContent = !st.spatePfl
-          ? "Spatele este dezactivat."
-          : normMat === "pal_int"
-            ? `Spate PAL ${st.g} mm (interior): ${r(st.H - 2 * st.g)} × ${r(st.L - 2 * st.g)} mm${angleSuffix}`
-            : normMat === "pal_ext"
-              ? `Spate PAL ${st.g} mm (exterior -2 mm): ${r(st.H - 2)} × ${r(st.L - 2)} mm${angleSuffix}`
-              : `Spate PFL / HDF 3 mm (exterior -2 mm): ${r(st.H - 2)} × ${r(st.L - 2)} mm${angleSuffix}`;
-
-        document.getElementById("gtvSpecBox").innerHTML =
-          `<strong>Specificații GTV AXIS PRO</strong><br>` +
-          `Lățime interioară corp (LW): <strong>${lw} mm</strong><br>` +
-          `Adâncime minimă necesară (NL + 10): <strong>${st.nlSertar + 10} mm</strong><br>` +
-          `<span style="font-size:0.8rem;color:#665d55;">Spate: LW − 87 mm (86 / 116 / 168 / 199 mm) • Fund: (LW − 75) × (NL − 24) mm</span>`;
-
-        document.querySelectorAll("#frontOffsetPresets .preset-chip").forEach((chip) => {
-          chip.classList.toggle("active", r(chip.dataset.offset) === st.frontHeightOffset);
-        });
-        document.getElementById("frontAdjHint").textContent =
-          st.frontHeightOffset === 0
-            ? "0 mm — la nivelul corpului (cu rosturile standard)."
-            : st.frontHeightOffset > 0
-              ? `+${st.frontHeightOffset} mm — uși / fronturi mai lungi față de corp (ex. corp suspendat bucătărie).`
-              : `${st.frontHeightOffset} mm — uși / fronturi mai scurte față de corp (ex. profil Gola).`;
-      }
-
-      document.getElementById("colorBadge").textContent = getPalLabel(st);
-      document.getElementById("appRoot").classList.toggle("show-cant", showCantLines);
-      document.getElementById("toggleCantBtn").textContent = `Subliniere cant ABS: ${showCantLines ? "ON" : "OFF"}`;
-
-      renderSvg(st);
-      renderCurrentTable(st, computeParts(st, manualOverrides, partColorOverrides, partObsOverrides, customPartsList, qtyOverrides));
-      renderProjectList();
-    }
-
-    document.querySelectorAll("#mainViewToggle .view-toggle-btn").forEach((btn) => {
-      btn.addEventListener("click", () => { currentViewMode = btn.dataset.view || "2d"; renderAll(); });
-    });
-
-    document.querySelectorAll("#frontOffsetPresets .preset-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        document.getElementById("frontHeightOffset").value = chip.dataset.offset;
-        renderAll();
-      });
-    });
-
-    document.getElementById("projectNameInput").addEventListener("input", saveProjectName);
-    document.getElementById("adancimePolita").addEventListener("input", () => { shelfDepthManual = true; renderAll(); });
-    document.getElementById("resetPolitaAdancimeBtn").addEventListener("click", () => {
-      shelfDepthManual = false;
-      syncShelfDepthToBody();
-      renderAll();
-    });
-
-    document.getElementById("decSertareBtn").addEventListener("click", () => setDrawerCount((r(document.getElementById("nrSertare").value) || 3) - 1));
-    document.getElementById("incSertareBtn").addEventListener("click", () => setDrawerCount((r(document.getElementById("nrSertare").value) || 3) + 1));
-
-    const palCustomInput = document.getElementById("palCustom");
-    palCustomInput.addEventListener("focus", () => {
-      palSearchOpen = true;
-      renderPalSearchDropdown(true);
-    });
-    palCustomInput.addEventListener("input", () => {
-      palSearchOpen = true;
-      renderPalSearchDropdown(true);
-      renderAll();
-    });
-    palCustomInput.addEventListener("blur", () => {
-      setTimeout(() => {
-        palSearchOpen = false;
-        renderPalSearchDropdown(false);
-      }, 150);
-    });
-    document.addEventListener("click", (e) => {
-      const wrap = document.querySelector(".color-search-wrap");
-      if (wrap && !wrap.contains(e.target)) {
-        palSearchOpen = false;
-        renderPalSearchDropdown(false);
-      }
-    });
-
-    document.getElementById("palBrand").addEventListener("change", () => {
-      syncPalCodes();
-      if (palSearchOpen) renderPalSearchDropdown(true);
-      renderAll();
-    });
-    document.getElementById("palFilter").addEventListener("input", () => { syncPalCodes(); renderAll(); });
-    document.getElementById("montajCorp").addEventListener("change", () => {
-      if (document.getElementById("montajCorp").value === "laterale_fund_capac_intre") {
-        document.getElementById("topType").value = "capac_plin";
-      }
-      renderAll();
-    });
-
-    document.querySelectorAll("input, select").forEach((el) => {
-      if (["palBrand", "palFilter", "palCustom", "projectNameInput", "montajCorp", "adancimePolita"].includes(el.id)) return;
-      el.addEventListener("input", () => {
-        if (el.id === "aInput") syncShelfDepthToBody();
-        if (el.id === "nrSertare") syncDrawerSelectors();
-        if (el.name === "modCorp") manualOverrides = {};
-        renderAll();
-      });
-      el.addEventListener("change", () => {
-        if (el.id === "aInput") syncShelfDepthToBody();
-        if (el.id === "nrSertare") syncDrawerSelectors();
-        if (el.name === "modCorp") manualOverrides = {};
-        renderAll();
-      });
-    });
-
-    document.getElementById("addCorpBtn").addEventListener("click", () => {
-      projectCorps.push({
-        state: getState(),
-        viewMode: currentViewMode,
-        overrides: { ...manualOverrides },
-        partColors: { ...partColorOverrides },
-        partObs: { ...partObsOverrides },
-        qtyOverrides: { ...qtyOverrides },
-        customParts: customPartsList.map((item) => ({ ...item }))
-      });
-      saveProject(); renderProjectList();
-    });
-
-    document.getElementById("resetFormBtn").addEventListener("click", () => {
-      manualOverrides = {}; partColorOverrides = {}; partObsOverrides = {}; qtyOverrides = {}; customPartsList = []; openColorEditors = {};
-      shelfDepthManual = false; currentViewMode = "2d"; drawerTypes = ["B", "B", "C", "C", "C"];
-      palSearchOpen = false;
-      renderPalSearchDropdown(false);
-      document.getElementById("mansardMode").checked = false;
-      document.getElementById("hLeftInput").value = 1430;
-      document.getElementById("hRightInput").value = 1793;
-      document.getElementById("hInput").value = 720;
-      document.getElementById("lInput").value = 932;
-      document.getElementById("aInput").value = 520;
-      syncShelfDepthToBody();
-      document.getElementById("grosimeCorp").value = "18";
-      document.getElementById("montajCorp").value = "laterale_peste_fund";
-      document.getElementById("topType").value = "traverse";
-      document.getElementById("latimeTraverse").value = 100;
-      document.getElementById("absCorp").value = "0.4";
-      document.getElementById("absFront").value = "0.4";
-      document.getElementById("despartitorMijloc").checked = false;
-      document.getElementById("rafturiStanga").value = 1;
-      document.getElementById("rafturiDreapta").value = 1;
-      document.getElementById("palBrand").value = "Egger";
-      document.getElementById("palFilter").value = "";
-      document.getElementById("palCustom").value = "";
-      syncPalCodes();
-      document.getElementById("modUsi").checked = true;
-      document.getElementById("spatePfl").checked = true;
-      document.getElementById("spateMaterial").value = "pfl_hdf";
-      document.getElementById("nrSertare").value = 3;
-      document.getElementById("frontHeightOffset").value = 0;
-      document.getElementById("riflajH").value = 2000;
-      document.getElementById("riflajPlacaL").value = 500;
-      document.getElementById("riflajGrosime").value = 18;
-      document.getElementById("riflajSpatiu").value = 19;
-      document.getElementById("riflajAdancime").value = 75;
-      document.getElementById("riflajPanza").value = 5;
-      document.getElementById("riflajObs").value = "Retăiate la jumătate";
-      syncDrawerSelectors();
-      renderAll();
-    });
-
-    document.getElementById("toggleCantBtn").addEventListener("click", () => { showCantLines = !showCantLines; renderAll(); });
-    document.getElementById("clearProjectBtn").addEventListener("click", () => { projectCorps = []; saveProject(); renderProjectList(); });
-    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("exportProjectWordBtn").addEventListener("click", exportProjectWord);
-    document.getElementById("saveProjectPdfBtn").addEventListener("click", saveProjectPdf);
-    document.getElementById("printBtn").addEventListener("click", () => window.print());
-
-    window.addEventListener("online", updateNetworkBadge);
-    window.addEventListener("offline", updateNetworkBadge);
-
-    updateNetworkBadge();
-    registerOfflineServiceWorker();
-    loadProjectName();
-    loadProject();
-    syncPalCodes();
-    syncDrawerSelectors();
-    syncShelfDepthToBody();
-    renderAll();
-  </script>
-</body>
-</html>
+      const fileName = safePart ? `atelierulk_${safePart}.doc` : "atelierulk_lista_
