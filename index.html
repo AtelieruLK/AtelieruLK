@@ -353,6 +353,38 @@
       border-radius: 10px;
       background: #faf7f2;
     }
+    .photo-import-box {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px dashed #b7a58e;
+      border-radius: 10px;
+      background: #faf7f2;
+    }
+    .photo-import-preview {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      margin-top: 8px;
+      display: none;
+      background: #fff;
+    }
+    .photo-import-preview.show { display: block; }
+    .module-row {
+      display: grid;
+      grid-template-columns: 74px 1.2fr 1fr 78px 78px 78px auto;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    @media (max-width: 780px) {
+      .module-row { grid-template-columns: 1fr 1fr; }
+    }
+    .module-row input, .module-row select {
+      height: 32px;
+      font-size: 0.82rem;
+      padding: 0 7px;
+    }
     .svg-wrap {
       display: flex;
       flex-wrap: wrap;
@@ -991,6 +1023,21 @@
         </label>
       </div>
 
+      <div class="photo-import-box no-print" id="photoImportBox">
+        <div class="row-inline" style="margin-top:0; justify-content:space-between;">
+          <label style="flex:1; min-width:220px;">Încarcă poză / captură schiță (pentru module numerotate M1, M2, M3...)
+            <input type="file" id="sketchPhotoInput" accept="image/*" style="padding-top:6px;" />
+          </label>
+          <div class="row-inline" style="margin-top:0;">
+            <button type="button" class="secondary mini-btn" id="addModuleRowBtn">+ Modul (M)</button>
+            <button type="button" class="mini-btn" id="pushAllModulesBtn">Adaugă toate modulele în Proiect</button>
+          </div>
+        </div>
+        <img id="sketchPhotoPreview" class="photo-import-preview" alt="Poză schiță referință" />
+        <div class="hint">Numerotează modulele pe poză (M1, M2, M3...), introdu cotele H / L / A pentru fiecare și adaugă-le pe toate odată în proiect.</div>
+        <div id="modulesContainer" style="margin-top:8px;"></div>
+      </div>
+
       <div id="projectList"></div>
     </section>
   </main>
@@ -1169,6 +1216,13 @@
     let shelfDepthManual = false;
     let palSearchOpen = false;
     let pdfPrintCleanupTimer = null;
+
+    let sketchModules = [
+      { code: "M1", name: "Polițe stânga", mod: "usi", H: 2200, L: 980, A: 510 },
+      { code: "M2", name: "Cuier + bancă mijloc", mod: "sertar_usi", H: 2200, L: 980, A: 510 },
+      { code: "M3", name: "Umerașe dreapta", mod: "usi", H: 2200, L: 980, A: 510 }
+    ];
+    let referencePhotoDataUrl = "";
 
     const r = (v) => Math.round(Number(v) || 0);
 
@@ -2494,7 +2548,7 @@
         corpSvgDiv.className = "corp-svg-wrap";
         let previewHtml = buildCorpPreviewHtml(corp.state, corp.viewMode, `Corp ${idx + 1}`);
         if (corp.sketchDataUrl) {
-          previewHtml += `<div class="svg-panel"><div class="sketch-saved-title">Schiță desenată — Corp ${idx + 1}</div><img src="${corp.sketchDataUrl}" alt="Schiță Corp ${idx + 1}" class="sketch-saved-img" /></div>`;
+          previewHtml += `<div class="svg-panel"><div class="sketch-saved-title">Schiță / poză atașată — Corp ${idx + 1}</div><img src="${corp.sketchDataUrl}" alt="Schiță Corp ${idx + 1}" class="sketch-saved-img" /></div>`;
         }
         corpSvgDiv.innerHTML = previewHtml;
         div.appendChild(corpSvgDiv);
@@ -3106,6 +3160,148 @@
       renderAll();
     });
 
+    // --- Manager module numerotate (M1, M2, M3...) din poză / schiță ---
+    function renderModulesManager() {
+      const container = document.getElementById("modulesContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      sketchModules.forEach((m, idx) => {
+        const row = document.createElement("div");
+        row.className = "module-row";
+
+        const codeInp = document.createElement("input");
+        codeInp.type = "text";
+        codeInp.value = m.code;
+        codeInp.placeholder = "M1";
+        codeInp.addEventListener("input", () => { m.code = codeInp.value; });
+
+        const nameInp = document.createElement("input");
+        nameInp.type = "text";
+        nameInp.value = m.name;
+        nameInp.placeholder = "Descriere modul";
+        nameInp.addEventListener("input", () => { m.name = nameInp.value; });
+
+        const modSel = document.createElement("select");
+        [
+          ["usi", "Uși / polițe"],
+          ["sertare", "Sertare"],
+          ["sertar_usi", "Sertar sus + ușă"]
+        ].forEach(([val, lbl]) => {
+          const opt = document.createElement("option");
+          opt.value = val;
+          opt.textContent = lbl;
+          if (m.mod === val) opt.selected = true;
+          modSel.appendChild(opt);
+        });
+        modSel.addEventListener("change", () => { m.mod = modSel.value; });
+
+        const hInp = document.createElement("input");
+        hInp.type = "number";
+        hInp.value = m.H;
+        hInp.placeholder = "H";
+        hInp.addEventListener("input", () => { m.H = r(hInp.value); });
+
+        const lInp = document.createElement("input");
+        lInp.type = "number";
+        lInp.value = m.L;
+        lInp.placeholder = "L";
+        lInp.addEventListener("input", () => { m.L = r(lInp.value); });
+
+        const aInp = document.createElement("input");
+        aInp.type = "number";
+        aInp.value = m.A;
+        aInp.placeholder = "A";
+        aInp.addEventListener("input", () => { m.A = r(aInp.value); });
+
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.gap = "4px";
+
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "secondary mini-btn";
+        loadBtn.textContent = "Încarcă";
+        loadBtn.addEventListener("click", () => {
+          document.getElementById("hInput").value = m.H || 720;
+          document.getElementById("lInput").value = m.L || 600;
+          document.getElementById("aInput").value = m.A || 520;
+          const radio = document.querySelector(`input[name="modCorp"][value="${m.mod}"]`);
+          if (radio) radio.checked = true;
+          syncShelfDepthToBody();
+          renderAll();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "danger mini-btn";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          sketchModules.splice(idx, 1);
+          renderModulesManager();
+        });
+
+        actions.append(loadBtn, delBtn);
+        row.append(codeInp, nameInp, modSel, hInp, lInp, aInp, actions);
+        container.appendChild(row);
+      });
+    }
+
+    document.getElementById("sketchPhotoInput")?.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        referencePhotoDataUrl = String(ev.target.result || "");
+        const img = document.getElementById("sketchPhotoPreview");
+        if (img) {
+          img.src = referencePhotoDataUrl;
+          img.classList.add("show");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("addModuleRowBtn")?.addEventListener("click", () => {
+      const nextNum = sketchModules.length + 1;
+      sketchModules.push({
+        code: `M${nextNum}`,
+        name: `Modul ${nextNum}`,
+        mod: "usi",
+        H: 2200,
+        L: 980,
+        A: 510
+      });
+      renderModulesManager();
+    });
+
+    document.getElementById("pushAllModulesBtn")?.addEventListener("click", () => {
+      if (!sketchModules.length) return;
+      const baseState = getState();
+      sketchModules.forEach((m) => {
+        const modState = {
+          ...baseState,
+          mod: m.mod || "usi",
+          mansardMode: false,
+          H: Math.max(50, r(m.H) || baseState.H),
+          L: Math.max(50, r(m.L) || baseState.L),
+          A: Math.max(50, r(m.A) || baseState.A)
+        };
+        projectCorps.push({
+          state: modState,
+          viewMode: "2d",
+          sketchDataUrl: referencePhotoDataUrl || "",
+          overrides: {},
+          partColors: {},
+          partObs: { lat: `${m.code} — ${m.name}` },
+          qtyOverrides: {},
+          customParts: []
+        });
+      });
+      saveProject();
+      renderProjectList();
+    });
+
     document.querySelectorAll("#mainViewToggle .view-toggle-btn").forEach((btn) => {
       btn.addEventListener("click", () => { currentViewMode = btn.dataset.view || "2d"; renderAll(); });
     });
@@ -3178,7 +3374,7 @@
     });
 
     document.getElementById("addCorpBtn").addEventListener("click", () => {
-      const sketchDataUrl = captureSketchDataUrl();
+      const sketchDataUrl = captureSketchDataUrl() || referencePhotoDataUrl || "";
       projectCorps.push({
         state: getState(),
         viewMode: currentViewMode === "sketch" ? "2d" : currentViewMode,
@@ -3264,6 +3460,7 @@
     syncPalCodes();
     syncDrawerSelectors();
     syncShelfDepthToBody();
+    renderModulesManager();
     renderAll();
   </script>
 </body>
