@@ -563,6 +563,7 @@
           <label style="flex:1; min-width:210px;">Material spate
             <select id="spateMaterial">
               <option value="pfl_hdf" selected>PFL / HDF exterior (H-2 × L-2)</option>
+              <option value="pfl_minus_12">PFL / HDF −12 mm (H-12 × L-12)</option>
               <option value="pal_int">PAL interior (H-2g × L-2g)</option>
               <option value="pal_ext">PAL exterior (H-2 × L-2)</option>
             </select>
@@ -829,7 +830,17 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v27";
+    const STORAGE_KEY = "atelierulk_proiect_v28";
+    const LEGACY_STORAGE_KEYS = [
+      "atelierulk_proiect_v27",
+      "atelierulk_proiect_v26",
+      "atelierulk_proiect_v25",
+      "atelierulk_proiect_v24",
+      "atelierulk_proiect_v23",
+      "atelierulk_proiect_v22",
+      "atelierulk_proiect_v21",
+      "atelierulk_proiect_v20"
+    ];
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const QUICK_OBS = ["Canal LED", "Decupaj", "Canal falț", "MDF vopsit"];
 
@@ -991,8 +1002,23 @@
     let drawerTypes = ["B", "B", "C", "C", "C"];
     let shelfDepthManual = false;
     let palSearchOpen = false;
+    let pdfPrintCleanupTimer = null;
 
     const r = (v) => Math.round(Number(v) || 0);
+
+    function getBackMaterialConfig(spateMaterial) {
+      const norm = spateMaterial === "pal" ? "pal_int" : spateMaterial;
+      if (norm === "pal_int") {
+        return { norm: "pal_int", reduce: null, useG: true, isPfl: false, label: "PAL interior", shortDesc: "interior" };
+      }
+      if (norm === "pal_ext") {
+        return { norm: "pal_ext", reduce: 2, useG: false, isPfl: false, label: "PAL exterior (-2 mm)", shortDesc: "exterior -2 mm" };
+      }
+      if (norm === "pfl_minus_12") {
+        return { norm: "pfl_minus_12", reduce: 12, useG: false, isPfl: true, label: "PFL / HDF −12 mm", shortDesc: "−12 mm pe L și l" };
+      }
+      return { norm: "pfl_hdf", reduce: 2, useG: false, isPfl: true, label: "PFL / HDF 3 mm (exterior -2 mm)", shortDesc: "exterior -2 mm" };
+    }
 
     function searchCatalogDecor(query, preferredBrand = "Egger", limit = 20) {
       const q = (query || "").trim().toLowerCase();
@@ -1433,20 +1459,21 @@
 
         if (spatePfl) {
           const backObs = mansardMode ? `Tăiere placă la unghi ~${mansardAngleTxt}°` : "";
-          const normMat = spateMaterial === "pal" ? "pal_int" : spateMaterial;
-          if (normMat === "pal_int") {
+          const bmc = getBackMaterialConfig(spateMaterial);
+          if (bmc.useG) {
             pushPart("pfl", `Spate PAL ${g} mm (interior)`, H - 2 * g, L - 2 * g, 1, 1, 1, absCorp, backObs);
-          } else if (normMat === "pal_ext") {
-            pushPart("pfl", `Spate PAL ${g} mm (exterior -2 mm)`, H - 2, L - 2, 1, 1, 1, absCorp, backObs);
-          } else {
+          } else if (bmc.isPfl) {
             const pflQty = resolveQty("pfl", 1);
             if (pflQty > 0) {
+              const titleText = bmc.norm === "pfl_minus_12"
+                ? "Spate PFL / HDF (−12 mm pe L și l)"
+                : "Spate PFL / HDF 3 mm (exterior -2 mm)";
               parts.push({
                 id: "pfl",
-                name: "Spate PFL / HDF 3 mm (exterior -2 mm)",
+                name: titleText,
                 color: getPartColor(st, "pfl", colorMap),
-                L: r(H - 2),
-                l: r(L - 2),
+                L: r(H - bmc.reduce),
+                l: r(L - bmc.reduce),
                 qty: pflQty,
                 cantL: 0,
                 cantW: 0,
@@ -1455,6 +1482,8 @@
                 isManual: false
               });
             }
+          } else {
+            pushPart("pfl", `Spate PAL ${g} mm (exterior -2 mm)`, H - 2, L - 2, 1, 1, 1, absCorp, backObs);
           }
         }
 
@@ -1925,12 +1954,12 @@
         corpSvg += `<text x="${leftX + w / 2}" y="${Math.min(topLeftY, topRightY) - 6}" text-anchor="middle" font-size="9.2" font-weight="700" fill="#2b211b">Pantă ${r(m.slopeLen)} mm (cant ~${m.angleDeg.toFixed(1)}°)</text>`;
         corpSvg += `</svg></div>`;
 
-        const normMat = st.spateMaterial === "pal" ? "pal_int" : st.spateMaterial;
-        const backReduce = normMat === "pal_int" ? 2 * st.g : 2;
+        const bmc = getBackMaterialConfig(st.spateMaterial);
+        const backReduce = bmc.useG ? 2 * st.g : bmc.reduce;
         const bLeftH = Math.max(20, r(m.hLeft - backReduce));
         const bRightH = Math.max(20, r(m.hRight - backReduce));
         const bWidth = Math.max(20, r(st.L - backReduce));
-        const bLabel = normMat === "pal_int" ? `Spate PAL int. (-${2 * st.g})` : normMat === "pal_ext" ? "Spate PAL ext. (-2)" : "Spate PFL / HDF (-2)";
+        const bLabel = bmc.useG ? `Spate PAL int. (-${2 * st.g})` : `Spate ${bmc.label}`;
         const bMaxH = Math.max(bLeftH, bRightH);
         const bScale = Math.min((boxW - 86) / bWidth, (boxH - 58) / bMaxH);
         const bw = Math.max(60, bWidth * bScale);
@@ -2365,8 +2394,24 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v26") || localStorage.getItem("atelierulk_proiect_v25");
-        if (raw) projectCorps = JSON.parse(raw) || [];
+        const candidateKeys = [STORAGE_KEY, ...LEGACY_STORAGE_KEYS];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("atelierulk_proiect_") && !candidateKeys.includes(k)) {
+            candidateKeys.push(k);
+          }
+        }
+        for (const key of candidateKeys) {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            projectCorps = parsed;
+            if (key !== STORAGE_KEY) saveProject();
+            return;
+          }
+        }
+        projectCorps = [];
       } catch (e) { projectCorps = []; }
     }
 
@@ -2478,9 +2523,12 @@
       URL.revokeObjectURL(url);
     }
 
-    function saveProjectPdf() {
+    function saveProjectPdf(options = {}) {
+      const silent = Boolean(options && options.silent);
       if (!projectCorps.length) {
-        alert("Lista de proiect este goală. Adaugă cel puțin un corp înainte de a salva PDF-ul.");
+        if (!silent) {
+          alert("Lista de proiect este goală. Adaugă cel puțin un corp înainte de a salva PDF-ul.");
+        }
         return;
       }
 
@@ -2489,7 +2537,16 @@
       document.title = cmdName ? `AtelieruL.K - ${cmdName}` : "AtelieruL.K - Lista Proiect";
       document.body.classList.add("print-project-only");
 
+      if (pdfPrintCleanupTimer) {
+        clearTimeout(pdfPrintCleanupTimer);
+        pdfPrintCleanupTimer = null;
+      }
+
       const cleanup = () => {
+        if (pdfPrintCleanupTimer) {
+          clearTimeout(pdfPrintCleanupTimer);
+          pdfPrintCleanupTimer = null;
+        }
         document.body.classList.remove("print-project-only");
         document.title = originalTitle;
         window.removeEventListener("afterprint", cleanup);
@@ -2497,7 +2554,7 @@
 
       window.addEventListener("afterprint", cleanup);
       window.print();
-      setTimeout(cleanup, 1500);
+      pdfPrintCleanupTimer = setTimeout(cleanup, 2000);
     }
 
     function renderAll() {
@@ -2559,14 +2616,12 @@
           `Despărțitor: ${r(st.H - 2 * st.g)} × ${r(st.A)} mm • Rafturi stânga/dreapta: ${sideL} × ${r(st.adancimePolita)} mm`;
 
         document.getElementById("spateMaterial").disabled = !st.spatePfl;
-        const normMat = st.spateMaterial === "pal" ? "pal_int" : st.spateMaterial;
+        const bmc = getBackMaterialConfig(st.spateMaterial);
         document.getElementById("backHint").textContent = !st.spatePfl
           ? "Spatele este dezactivat."
-          : normMat === "pal_int"
+          : bmc.useG
             ? `Spate PAL ${st.g} mm (interior): ${r(st.H - 2 * st.g)} × ${r(st.L - 2 * st.g)} mm${angleSuffix}`
-            : normMat === "pal_ext"
-              ? `Spate PAL ${st.g} mm (exterior -2 mm): ${r(st.H - 2)} × ${r(st.L - 2)} mm${angleSuffix}`
-              : `Spate PFL / HDF 3 mm (exterior -2 mm): ${r(st.H - 2)} × ${r(st.L - 2)} mm${angleSuffix}`;
+            : `Spate ${bmc.label}: ${r(st.H - bmc.reduce)} × ${r(st.L - bmc.reduce)} mm${angleSuffix}`;
 
         if (isSertarUsi) {
           const dm = getTopDrawerDoorMetrics(st);
@@ -2700,7 +2755,9 @@
         qtyOverrides: { ...qtyOverrides },
         customParts: customPartsList.map((item) => ({ ...item }))
       });
-      saveProject(); renderProjectList();
+      saveProject();
+      renderProjectList();
+      saveProjectPdf({ silent: true });
     });
 
     document.getElementById("resetFormBtn").addEventListener("click", () => {
@@ -2760,7 +2817,7 @@
     document.getElementById("clearProjectBtn").addEventListener("click", () => { projectCorps = []; saveProject(); renderProjectList(); });
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
     document.getElementById("exportProjectWordBtn").addEventListener("click", exportProjectWord);
-    document.getElementById("saveProjectPdfBtn").addEventListener("click", saveProjectPdf);
+    document.getElementById("saveProjectPdfBtn").addEventListener("click", () => saveProjectPdf({ silent: false }));
     document.getElementById("printBtn").addEventListener("click", () => window.print());
 
     window.addEventListener("online", updateNetworkBadge);
