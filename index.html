@@ -122,23 +122,23 @@
     }
     .manual-row-inputs input {
       height: 32px;
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 0.85rem;
+      font-weight: 400;
       padding: 0 7px;
       width: 100%;
     }
-    .manual-num { text-align: right; min-width: 72px; }
-    .manual-qty { text-align: right; min-width: 56px; }
+    .manual-num { text-align: right; min-width: 72px; font-weight: 400; }
+    .manual-qty { text-align: right; min-width: 56px; font-weight: 400; }
     .qty-input {
       width: 62px;
-      height: 30px;
+      height: 28px;
       padding: 0 6px;
       text-align: right;
-      font-size: 0.88rem;
-      font-weight: 800;
+      font-size: 0.85rem;
+      font-weight: 400;
       font-variant-numeric: tabular-nums;
     }
-    .qty-print-text { display: none; font-weight: 800; }
+    .qty-print-text { display: none; font-weight: 400; }
     .mini-btn {
       height: 30px;
       padding: 0 10px;
@@ -623,9 +623,9 @@
     }
     .row-color-results.open { display: block; }
     .row-color-print-text { display: none; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
-    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--ink); cursor: pointer; user-select: none; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 400; color: var(--ink); cursor: pointer; user-select: none; }
     .num:hover { background: #f3ece2; }
-    .qty-cell { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--ink); }
+    .qty-cell { text-align: right; font-variant-numeric: tabular-nums; font-weight: 400; color: var(--ink); }
     .show-cant .cant-1 { display: inline-block; border-bottom: 2px solid var(--ink); padding-bottom: 1px; }
     .show-cant .cant-2 {
       display: inline-block;
@@ -844,10 +844,10 @@
         </div>
         <div class="grid-2" style="margin-top:10px;">
           <label>Rost înălțime front sertar sus [mm]
-            <input type="number" id="topDrawerFrontGapH" value="3" step="1" />
+            <input type="number" id="topDrawerFrontGapH" value="3" min="0" step="1" />
           </label>
           <label>Rost lățime front sertar sus [mm]
-            <input type="number" id="topDrawerFrontGapL" value="4" step="1" />
+            <input type="number" id="topDrawerFrontGapL" value="4" min="0" step="1" />
           </label>
         </div>
         <div class="grid-3" style="margin-top:10px;">
@@ -3087,9 +3087,9 @@
             <tr>
               <td style="border:1px solid #bbb;padding:5px;font-weight:bold;">${p.name}</td>
               <td style="border:1px solid #bbb;padding:5px;font-weight:bold;">${p.color}</td>
-              <td style="border:1px solid #bbb;padding:5px;text-align:right;font-weight:bold;">${formatWordCant(p.L, p.cantL)}</td>
-              <td style="border:1px solid #bbb;padding:5px;text-align:right;font-weight:bold;">${formatWordCant(p.l, p.cantW)}</td>
-              <td style="border:1px solid #bbb;padding:5px;text-align:right;font-weight:bold;">${p.qty}</td>
+              <td style="border:1px solid #bbb;padding:5px;text-align:right;">${formatWordCant(p.L, p.cantL)}</td>
+              <td style="border:1px solid #bbb;padding:5px;text-align:right;">${formatWordCant(p.l, p.cantW)}</td>
+              <td style="border:1px solid #bbb;padding:5px;text-align:right;">${p.qty}</td>
               <td style="border:1px solid #bbb;padding:5px;font-weight:bold;">${p.obs}</td>
             </tr>
           `;
@@ -3756,6 +3756,7 @@
       });
       saveProject();
       renderProjectList();
+      saveProjectPdf({ silent: true });
     });
 
     document.querySelectorAll("#mainViewToggle .view-toggle-btn").forEach((btn) => {
@@ -3844,6 +3845,7 @@
       });
       saveProject();
       resetNewCorpDefaults();
+      saveProjectPdf({ silent: true });
     });
 
     document.getElementById("resetFormBtn").addEventListener("click", resetNewCorpDefaults);
