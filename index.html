@@ -630,6 +630,14 @@
             <input type="number" id="topDrawerGapH" value="3" min="0" step="1" />
           </label>
         </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <label>Rost înălțime front sertar sus [mm]
+            <input type="number" id="topDrawerFrontGapH" value="3" step="1" />
+          </label>
+          <label>Rost lățime front sertar sus [mm]
+            <input type="number" id="topDrawerFrontGapL" value="4" step="1" />
+          </label>
+        </div>
         <div class="grid-3" style="margin-top:10px;">
           <label>Polițe mobile (sub sertar)
             <input type="number" id="topDrawerPoliteMobile" value="1" min="0" step="1" />
@@ -821,7 +829,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v26";
+    const STORAGE_KEY = "atelierulk_proiect_v27";
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const QUICK_OBS = ["Canal LED", "Decupaj", "Canal falț", "MDF vopsit"];
 
@@ -1028,15 +1036,20 @@
 
     function getTopDrawerDoorMetrics(st) {
       const frontOffset = r(st.frontHeightOffset || 0);
-      const topFrontH = Math.max(30, r(st.topDrawerFrontH) || 160);
+      const rawTopFrontH = Math.max(30, r(st.topDrawerFrontH) || 160);
+      const topFrontGapH = r(st.topDrawerFrontGapH ?? 3);
+      const topFrontGapL = r(st.topDrawerFrontGapL ?? st.rostFrontL ?? 4);
+      const topFrontH = Math.max(20, rawTopFrontH - topFrontGapH);
+      const topFrontL = Math.max(20, st.L - topFrontGapL);
+
       const gapH = Math.max(0, r(st.topDrawerGapH ?? 3));
       const bottomGapH = Math.max(0, r(st.rostUsaH ?? 3));
-      const doorH = Math.max(30, st.H - topFrontH - gapH - bottomGapH + frontOffset);
+      const doorH = Math.max(30, st.H - rawTopFrontH - gapH - bottomGapH + frontOffset);
       const doorsCount = r(st.topDrawerDoors) === 1 ? 1 : 2;
       const doorW = doorsCount === 1
         ? Math.max(20, st.L - r(st.rostUsa1L ?? 3))
         : Math.max(20, (st.L - r(st.rostUsa2L ?? 2)) / 2);
-      return { topFrontH, gapH, bottomGapH, doorH, doorsCount, doorW };
+      return { rawTopFrontH, topFrontH, topFrontL, topFrontGapH, topFrontGapL, gapH, bottomGapH, doorH, doorsCount, doorW };
     }
 
     function syncShelfDepthToBody() {
@@ -1258,6 +1271,8 @@
         rostUsa1L: r(document.getElementById("rostUsa1L").value),
         rostUsa2L: r(document.getElementById("rostUsa2L").value),
         topDrawerFrontH: Math.max(30, r(document.getElementById("topDrawerFrontH").value) || 160),
+        topDrawerFrontGapH: r(document.getElementById("topDrawerFrontGapH").value ?? 3),
+        topDrawerFrontGapL: r(document.getElementById("topDrawerFrontGapL").value ?? 4),
         topDrawerDoors: r(document.getElementById("topDrawerDoors").value) === 1 ? 1 : 2,
         topDrawerGapH: Math.max(0, r(document.getElementById("topDrawerGapH").value ?? 3)),
         topDrawerPoliteMobile: Math.max(0, r(document.getElementById("topDrawerPoliteMobile").value)),
@@ -1458,8 +1473,8 @@
           else if (st.nrUsi === 2) pushPart("usa_2", "Uși", usaH, (L - st.rostUsa2L) / 2, 2, 2, 2, absFront, offsetObs);
         } else if (mod === "sertar_usi") {
           const dm = getTopDrawerDoorMetrics(st);
-          const frontL = Math.max(20, L - st.rostFrontL);
-          pushPart("front_s_top", "Front sertar sus", dm.topFrontH, frontL, 1, 2, 2, absFront, offsetObs);
+          const topObs = [offsetObs, dm.topFrontGapH ? `Rost H −${dm.topFrontGapH} mm` : "", dm.topFrontGapL ? `Rost L −${dm.topFrontGapL} mm` : ""].filter(Boolean).join(" • ");
+          pushPart("front_s_top", "Front sertar sus", dm.topFrontH, dm.topFrontL, 1, 2, 2, absFront, topObs);
           appendSingleDrawerBoxParts(pushPart, st, lInt, 0, st.topDrawerType || "B", st.sharedBoxHeight || 120);
 
           if (st.topDrawerPoliteMobile > 0) {
@@ -1987,7 +2002,9 @@
         const gapPx = Math.max(2, dm.gapH * scale);
         const doorTopY = y + 3 + topHpx + gapPx;
         const doorHpx = Math.max(12, y + h - 3 - doorTopY);
-        svg += `<rect x="${x + 3}" y="${y + 3}" width="${Math.max(10, w - 6)}" height="${topHpx}" fill="#fff" stroke="#2b211b" stroke-width="1.3" rx="2" />`;
+        const frontWPx = Math.max(10, Math.min(w - 6, dm.topFrontL * scale));
+        const frontXPx = x + (w - frontWPx) / 2;
+        svg += `<rect x="${frontXPx}" y="${y + 3}" width="${frontWPx}" height="${topHpx}" fill="#fff" stroke="#2b211b" stroke-width="1.3" rx="2" />`;
         if (dm.doorsCount === 1) {
           svg += `<rect x="${x + 3}" y="${doorTopY}" width="${Math.max(10, w - 6)}" height="${doorHpx}" fill="none" stroke="#2b211b" stroke-width="1.4" />`;
         } else {
@@ -2080,8 +2097,11 @@
         const topFrontBotY = topFrontTopY + topHpx;
         const doorTopY = topFrontBotY + gapPx;
         const doorBotY = baseFrontY - 3;
+        const frontWPx = Math.max(10, Math.min(w - 6, dm.topFrontL * scale));
+        const fTopLeftX = frontLeftX + (w - frontWPx) / 2;
+        const fTopRightX = fTopLeftX + frontWPx;
 
-        svg += `<polygon points="${pt(frontLeftX + 3, topFrontBotY)} ${pt(frontRightX - 3, topFrontBotY)} ${pt(frontRightX - 3, topFrontTopY)} ${pt(frontLeftX + 3, topFrontTopY)}" fill="#ffffff" fill-opacity="0.85" stroke="#2b211b" stroke-width="1.3" />`;
+        svg += `<polygon points="${pt(fTopLeftX, topFrontBotY)} ${pt(fTopRightX, topFrontBotY)} ${pt(fTopRightX, topFrontTopY)} ${pt(fTopLeftX, topFrontTopY)}" fill="#ffffff" fill-opacity="0.85" stroke="#2b211b" stroke-width="1.3" />`;
         if (doorBotY > doorTopY + 4) {
           if (dm.doorsCount === 1) {
             svg += `<polygon points="${pt(frontLeftX + 3, doorBotY)} ${pt(frontRightX - 3, doorBotY)} ${pt(frontRightX - 3, doorTopY)} ${pt(frontLeftX + 3, doorTopY)}" fill="#ffffff" fill-opacity="0.55" stroke="#2b211b" stroke-width="1.4" />`;
@@ -2345,7 +2365,7 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v25") || localStorage.getItem("atelierulk_proiect_v24");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v26") || localStorage.getItem("atelierulk_proiect_v25");
         if (raw) projectCorps = JSON.parse(raw) || [];
       } catch (e) { projectCorps = []; }
     }
@@ -2552,7 +2572,7 @@
           const dm = getTopDrawerDoorMetrics(st);
           document.getElementById("topDrawerUsiSpecBox").innerHTML =
             `<strong>Sertar sus + ${dm.doorsCount === 1 ? "1 ușă dedesubt" : "2 uși dedesubt"}</strong><br>` +
-            `Front sertar sus: <strong>${dm.topFrontH} × ${r(Math.max(20, st.L - st.rostFrontL))} mm</strong> • ` +
+            `Front sertar sus: <strong>${r(dm.topFrontH)} × ${r(dm.topFrontL)} mm</strong> (rost H −${dm.topFrontGapH} mm, rost L −${dm.topFrontGapL} mm) • ` +
             `${dm.doorsCount === 1 ? "Ușă" : "Uși"} jos: <strong>${r(dm.doorH)} × ${r(dm.doorW)} mm</strong> (${dm.doorsCount} buc)`;
         }
 
@@ -2712,6 +2732,8 @@
       document.getElementById("spatePfl").checked = true;
       document.getElementById("spateMaterial").value = "pfl_hdf";
       document.getElementById("topDrawerFrontH").value = 160;
+      document.getElementById("topDrawerFrontGapH").value = 3;
+      document.getElementById("topDrawerFrontGapL").value = 4;
       document.getElementById("topDrawerDoors").value = "2";
       document.getElementById("topDrawerGapH").value = 3;
       document.getElementById("topDrawerPoliteMobile").value = 1;
@@ -2720,6 +2742,8 @@
       document.getElementById("drawerSystem").value = "gtv_axis_pro";
       document.getElementById("sharedBoxHeight").value = 120;
       document.getElementById("nrSertare").value = 3;
+      document.getElementById("rostFrontH").value = 3;
+      document.getElementById("rostFrontL").value = 4;
       document.getElementById("frontHeightOffset").value = 0;
       document.getElementById("riflajH").value = 2000;
       document.getElementById("riflajPlacaL").value = 500;
