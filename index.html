@@ -160,8 +160,35 @@
       cursor: pointer;
     }
     .view-toggle-btn.active { background: var(--accent); color: #fff; }
+    .top-quick-config {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #faf7f2;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .top-quick-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .top-quick-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--muted);
+    }
+    .top-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
     .mansard-box, .divider-box, .back-box, .adj-box, .riflaje-box {
-      margin-top: 12px;
+      margin-top: 10px;
       padding: 10px 12px;
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -213,10 +240,14 @@
       padding: 6px 10px;
       border: 1px solid var(--line);
       border-radius: 999px;
-      background: var(--accent-soft);
+      background: #fff;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+    }
+    .check-pill:has(input:checked) {
+      background: var(--accent-soft);
+      border-color: #b7a58e;
     }
     .check-pill input { width: auto; height: auto; margin: 0; }
     button {
@@ -443,9 +474,37 @@
     <section class="card no-print">
       <h2>Dimensiuni &amp; Configurație corp</h2>
 
-      <div class="mansard-box" id="mansardBox">
-        <span class="check-pill"><input type="checkbox" id="mansardMode" /> Corp mansardă / înclinat (2 înălțimi + pantă)</span>
-        <div id="mansardInputsWrap" style="display:none; margin-top:10px;">
+      <!-- Zona de sus: exact ordinea și gruparea din notiță -->
+      <div class="top-quick-config" id="topQuickConfig">
+        <div class="top-quick-group">
+          <div class="top-quick-label">Configurație corp</div>
+          <div class="top-quick-row">
+            <span class="check-pill"><input type="radio" name="modCorp" id="modUsi" value="usi" checked /> Uși și polițe</span>
+            <span class="check-pill"><input type="checkbox" id="mansardMode" /> Corp mansardă</span>
+            <span class="check-pill"><input type="radio" name="modCorp" id="modRiflaje" value="riflaje" /> Riflaje</span>
+          </div>
+        </div>
+
+        <div class="top-quick-group">
+          <div class="top-quick-label">Sertare</div>
+          <div class="top-quick-row">
+            <span class="check-pill"><input type="radio" name="modCorp" id="modSertare" value="sertare" /> Sertare</span>
+            <span class="check-pill"><input type="radio" name="modCorp" id="modSertarUsi" value="sertar_usi" /> Sertare sus + ușă</span>
+          </div>
+        </div>
+
+        <div class="top-quick-group">
+          <div class="top-quick-label">Structură &amp; spate</div>
+          <div class="top-quick-row">
+            <span class="check-pill"><input type="checkbox" id="despartitorMijloc" /> Despărțitor pe mijloc</span>
+            <span class="check-pill"><input type="checkbox" id="spatePfl" checked /> Spate corp</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detalii extinse pentru opțiunile active din partea de sus -->
+      <div class="mansard-box" id="mansardBox" style="display:none;">
+        <div id="mansardInputsWrap">
           <div class="grid-2">
             <label>Înălțime stânga (H stânga) [mm]
               <input type="number" id="hLeftInput" value="1430" min="50" step="1" />
@@ -458,7 +517,206 @@
         </div>
       </div>
 
-      <div class="grid-3" style="margin-top:10px;" id="mainDimsRow">
+      <div class="riflaje-box" id="riflajeSection" style="display:none;">
+        <div style="font-size:0.9rem; font-weight:700; color:var(--ink); margin-bottom:8px;">
+          Calculator Riflaje + Placă suport
+        </div>
+        <div class="grid-2">
+          <label>Înălțime placă / riflaj [mm]
+            <input type="number" id="riflajH" value="2000" min="50" step="1" />
+          </label>
+          <label>Lățime placă / zonă riflaje [mm]
+            <input type="number" id="riflajPlacaL" value="500" min="20" step="1" />
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <label>Grosime PAL / lamelă [mm]
+            <input type="number" id="riflajGrosime" value="18" min="1" step="1" />
+          </label>
+          <label>Spațiu liber între lamele [mm]
+            <input type="number" id="riflajSpatiu" value="19" min="0" step="1" />
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <label>Adâncime debitare (înainte de retăiere) [mm]
+            <input type="number" id="riflajAdancime" value="75" min="10" step="1" />
+          </label>
+          <label>Grosime pânză tăiere [mm]
+            <input type="number" id="riflajPanza" value="5" min="0" step="0.5" />
+          </label>
+        </div>
+        <label style="margin-top:10px;">Observație implicită debitare riflaje
+          <input type="text" id="riflajObs" value="Retăiate la jumătate" />
+        </label>
+        <div class="spec-box" id="riflajeSpecBox"></div>
+      </div>
+
+      <div id="usiSection" style="margin-top:12px;">
+        <div class="grid-3">
+          <label>Număr uși
+            <select id="nrUsi">
+              <option value="0">0 uși</option>
+              <option value="1">1 ușă</option>
+              <option value="2" selected>2 uși</option>
+            </select>
+          </label>
+          <label>Polițe mobile
+            <input type="number" id="politeMobile" value="1" min="0" step="1" />
+          </label>
+          <label>Polițe fixe
+            <input type="number" id="politeFixe" value="0" min="0" step="1" />
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <label>Adâncime poliță [mm]
+            <input type="number" id="adancimePolita" value="520" min="20" step="1" />
+          </label>
+          <div class="row-inline" style="align-items:flex-end; margin-top:0;">
+            <button type="button" class="secondary mini-btn" id="resetPolitaAdancimeBtn">La adâncimea corpului</button>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <label>Rost înălțime ușă [mm]
+            <input type="number" id="rostUsaH" value="3" step="1" />
+          </label>
+          <label>Rost lățime 1 ușă [mm]
+            <input type="number" id="rostUsa1L" value="3" step="1" />
+          </label>
+          <label>Rost total 2 uși [mm]
+            <input type="number" id="rostUsa2L" value="2" step="1" />
+          </label>
+        </div>
+      </div>
+
+      <div id="sertareSection" style="display:none; margin-top:12px;">
+        <div class="grid-2">
+          <label>Număr sertare (1–5)
+            <div class="row-inline" style="margin-top:0;">
+              <button type="button" class="secondary" id="decSertareBtn" style="width:42px; padding:0;">−</button>
+              <input type="number" id="nrSertare" value="3" min="1" max="5" step="1" style="flex:1; min-width:64px; text-align:center;" />
+              <button type="button" class="secondary" id="incSertareBtn" style="width:42px; padding:0;">+</button>
+            </div>
+          </label>
+          <label>Glisieră NL (mm)
+            <select id="nlSertar">
+              <option value="250">250 mm</option>
+              <option value="300">300 mm</option>
+              <option value="350">350 mm</option>
+              <option value="400">400 mm</option>
+              <option value="450" selected>450 mm</option>
+              <option value="500">500 mm</option>
+              <option value="550">550 mm</option>
+              <option value="600">600 mm</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="drawerTypesWrap" style="margin-top:12px;">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
+            Tip înălțime per sertar GTV AXIS PRO (de sus în jos):
+          </div>
+          <div class="drawer-list" id="drawerTypesList"></div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <label>Rost înălțime front [mm]
+            <input type="number" id="rostFrontH" value="3" step="1" />
+          </label>
+          <label>Rost lățime front [mm]
+            <input type="number" id="rostFrontL" value="4" step="1" />
+          </label>
+        </div>
+
+        <div class="spec-box" id="gtvSpecBox"></div>
+      </div>
+
+      <div id="sertarUsiSection" style="display:none; margin-top:12px;">
+        <div class="grid-3">
+          <label>Înălțime front sertar sus [mm]
+            <input type="number" id="topDrawerFrontH" value="160" min="50" step="1" />
+          </label>
+          <label>Uși dedesubt
+            <select id="topDrawerDoors">
+              <option value="1">1 ușă</option>
+              <option value="2" selected>2 uși</option>
+            </select>
+          </label>
+          <label>Rost între sertar și ușă [mm]
+            <input type="number" id="topDrawerGapH" value="3" min="0" step="1" />
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <label>Rost înălțime front sertar sus [mm]
+            <input type="number" id="topDrawerFrontGapH" value="3" step="1" />
+          </label>
+          <label>Rost lățime front sertar sus [mm]
+            <input type="number" id="topDrawerFrontGapL" value="4" step="1" />
+          </label>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <label>Polițe mobile (sub sertar)
+            <input type="number" id="topDrawerPoliteMobile" value="1" min="0" step="1" />
+          </label>
+          <label>Polițe fixe (sub sertar)
+            <input type="number" id="topDrawerPoliteFixe" value="0" min="0" step="1" />
+          </label>
+          <label>Tip sertar sus (GTV)
+            <select id="topDrawerType">
+              <option value="A">Tip A (86 mm)</option>
+              <option value="B" selected>Tip B (116 mm)</option>
+              <option value="C">Tip C (168 mm)</option>
+              <option value="D">Tip D (199 mm)</option>
+            </select>
+          </label>
+        </div>
+        <div class="spec-box" id="topDrawerUsiSpecBox"></div>
+      </div>
+
+      <div id="sharedDrawerGlisiereBox" style="display:none; margin-top:10px;">
+        <div class="grid-2">
+          <label>Model sistem sertar / glisieră
+            <select id="drawerSystem">
+              <option value="gtv_axis_pro" selected>GTV AXIS PRO</option>
+              <option value="bile">Glisiere pe bile</option>
+              <option value="hafele_sub">Glisiere sub sertar Häfele</option>
+            </select>
+          </label>
+          <label id="sharedBoxHeightWrap">Înălțime cutie sertar [mm]
+            <input type="number" id="sharedBoxHeight" value="120" min="40" step="1" />
+          </label>
+        </div>
+      </div>
+
+      <div class="divider-box" id="dividerBox" style="display:none;">
+        <div id="dividerShelvesWrap">
+          <div class="grid-2">
+            <label>Rafturi stânga
+              <input type="number" id="rafturiStanga" value="1" min="0" step="1" />
+            </label>
+            <label>Rafturi dreapta
+              <input type="number" id="rafturiDreapta" value="1" min="0" step="1" />
+            </label>
+          </div>
+          <div class="hint" id="dividerHint"></div>
+        </div>
+      </div>
+
+      <div class="back-box" id="backBox">
+        <div class="row-inline" style="margin-top:0;">
+          <label style="flex:1; min-width:210px;">Material spate
+            <select id="spateMaterial">
+              <option value="pfl_hdf" selected>PFL / HDF exterior (H-2 × L-2)</option>
+              <option value="pfl_minus_12">PFL / HDF −12 mm (H-12 × L-12)</option>
+              <option value="pal_int">PAL interior (H-2g × L-2g)</option>
+              <option value="pal_ext">PAL exterior (H-2 × L-2)</option>
+            </select>
+          </label>
+        </div>
+        <div class="hint" id="backHint"></div>
+      </div>
+
+      <!-- Restul câmpurilor și setărilor -->
+      <div class="grid-3" style="margin-top:12px;" id="mainDimsRow">
         <label id="hStandardWrap">Înălțime (H) [mm]
           <input type="number" id="hInput" value="720" min="50" step="1" />
         </label>
@@ -542,179 +800,6 @@
         </label>
       </div>
 
-      <div class="divider-box" id="dividerBox">
-        <span class="check-pill"><input type="checkbox" id="despartitorMijloc" /> Despărțitor pe mijloc (corp lung)</span>
-        <div id="dividerShelvesWrap" style="display:none; margin-top:10px;">
-          <div class="grid-2">
-            <label>Rafturi stânga
-              <input type="number" id="rafturiStanga" value="1" min="0" step="1" />
-            </label>
-            <label>Rafturi dreapta
-              <input type="number" id="rafturiDreapta" value="1" min="0" step="1" />
-            </label>
-          </div>
-          <div class="hint" id="dividerHint"></div>
-        </div>
-      </div>
-
-      <div class="back-box" id="backBox">
-        <div class="row-inline" style="margin-top:0;">
-          <span class="check-pill"><input type="checkbox" id="spatePfl" checked /> Spate corp</span>
-          <label style="flex:1; min-width:210px;">Material spate
-            <select id="spateMaterial">
-              <option value="pfl_hdf" selected>PFL / HDF exterior (H-2 × L-2)</option>
-              <option value="pfl_minus_12">PFL / HDF −12 mm (H-12 × L-12)</option>
-              <option value="pal_int">PAL interior (H-2g × L-2g)</option>
-              <option value="pal_ext">PAL exterior (H-2 × L-2)</option>
-            </select>
-          </label>
-        </div>
-        <div class="hint" id="backHint"></div>
-      </div>
-
-      <div class="row-inline" style="margin-top:12px;">
-        <span class="check-pill"><input type="radio" name="modCorp" id="modUsi" value="usi" checked /> Uși &amp; polițe</span>
-        <span class="check-pill"><input type="radio" name="modCorp" id="modSertare" value="sertare" /> Sertare</span>
-        <span class="check-pill"><input type="radio" name="modCorp" id="modSertarUsi" value="sertar_usi" /> Sertar sus + ușă(i) jos</span>
-        <span class="check-pill"><input type="radio" name="modCorp" id="modRiflaje" value="riflaje" /> Riflaje</span>
-      </div>
-
-      <div id="usiSection" style="margin-top:12px;">
-        <div class="grid-3">
-          <label>Număr uși
-            <select id="nrUsi">
-              <option value="0">0 uși</option>
-              <option value="1">1 ușă</option>
-              <option value="2" selected>2 uși</option>
-            </select>
-          </label>
-          <label>Polițe mobile
-            <input type="number" id="politeMobile" value="1" min="0" step="1" />
-          </label>
-          <label>Polițe fixe
-            <input type="number" id="politeFixe" value="0" min="0" step="1" />
-          </label>
-        </div>
-        <div class="grid-2" style="margin-top:10px;">
-          <label>Adâncime poliță [mm]
-            <input type="number" id="adancimePolita" value="520" min="20" step="1" />
-          </label>
-          <div class="row-inline" style="align-items:flex-end; margin-top:0;">
-            <button type="button" class="secondary mini-btn" id="resetPolitaAdancimeBtn">La adâncimea corpului</button>
-          </div>
-        </div>
-        <div class="grid-3" style="margin-top:10px;">
-          <label>Rost înălțime ușă [mm]
-            <input type="number" id="rostUsaH" value="3" step="1" />
-          </label>
-          <label>Rost lățime 1 ușă [mm]
-            <input type="number" id="rostUsa1L" value="3" step="1" />
-          </label>
-          <label>Rost total 2 uși [mm]
-            <input type="number" id="rostUsa2L" value="2" step="1" />
-          </label>
-        </div>
-      </div>
-
-      <div id="sertarUsiSection" style="display:none; margin-top:12px;">
-        <div class="grid-3">
-          <label>Înălțime front sertar sus [mm]
-            <input type="number" id="topDrawerFrontH" value="160" min="50" step="1" />
-          </label>
-          <label>Uși dedesubt
-            <select id="topDrawerDoors">
-              <option value="1">1 ușă</option>
-              <option value="2" selected>2 uși</option>
-            </select>
-          </label>
-          <label>Rost între sertar și ușă [mm]
-            <input type="number" id="topDrawerGapH" value="3" min="0" step="1" />
-          </label>
-        </div>
-        <div class="grid-2" style="margin-top:10px;">
-          <label>Rost înălțime front sertar sus [mm]
-            <input type="number" id="topDrawerFrontGapH" value="3" step="1" />
-          </label>
-          <label>Rost lățime front sertar sus [mm]
-            <input type="number" id="topDrawerFrontGapL" value="4" step="1" />
-          </label>
-        </div>
-        <div class="grid-3" style="margin-top:10px;">
-          <label>Polițe mobile (sub sertar)
-            <input type="number" id="topDrawerPoliteMobile" value="1" min="0" step="1" />
-          </label>
-          <label>Polițe fixe (sub sertar)
-            <input type="number" id="topDrawerPoliteFixe" value="0" min="0" step="1" />
-          </label>
-          <label>Tip sertar sus (GTV)
-            <select id="topDrawerType">
-              <option value="A">Tip A (86 mm)</option>
-              <option value="B" selected>Tip B (116 mm)</option>
-              <option value="C">Tip C (168 mm)</option>
-              <option value="D">Tip D (199 mm)</option>
-            </select>
-          </label>
-        </div>
-        <div class="spec-box" id="topDrawerUsiSpecBox"></div>
-      </div>
-
-      <div id="sertareSection" style="display:none; margin-top:12px;">
-        <div class="grid-2">
-          <label>Număr sertare (1–5)
-            <div class="row-inline" style="margin-top:0;">
-              <button type="button" class="secondary" id="decSertareBtn" style="width:42px; padding:0;">−</button>
-              <input type="number" id="nrSertare" value="3" min="1" max="5" step="1" style="flex:1; min-width:64px; text-align:center;" />
-              <button type="button" class="secondary" id="incSertareBtn" style="width:42px; padding:0;">+</button>
-            </div>
-          </label>
-          <label>Glisieră NL (mm)
-            <select id="nlSertar">
-              <option value="250">250 mm</option>
-              <option value="300">300 mm</option>
-              <option value="350">350 mm</option>
-              <option value="400">400 mm</option>
-              <option value="450" selected>450 mm</option>
-              <option value="500">500 mm</option>
-              <option value="550">550 mm</option>
-              <option value="600">600 mm</option>
-            </select>
-          </label>
-        </div>
-
-        <div id="drawerTypesWrap" style="margin-top:12px;">
-          <div style="font-size:0.85rem; font-weight:700; color:var(--muted); margin-bottom:6px;">
-            Tip înălțime per sertar GTV AXIS PRO (de sus în jos):
-          </div>
-          <div class="drawer-list" id="drawerTypesList"></div>
-        </div>
-
-        <div class="grid-2" style="margin-top:10px;">
-          <label>Rost înălțime front [mm]
-            <input type="number" id="rostFrontH" value="3" step="1" />
-          </label>
-          <label>Rost lățime front [mm]
-            <input type="number" id="rostFrontL" value="4" step="1" />
-          </label>
-        </div>
-
-        <div class="spec-box" id="gtvSpecBox"></div>
-      </div>
-
-      <div id="sharedDrawerGlisiereBox" style="display:none; margin-top:10px;">
-        <div class="grid-2">
-          <label>Model sistem sertar / glisieră
-            <select id="drawerSystem">
-              <option value="gtv_axis_pro" selected>GTV AXIS PRO</option>
-              <option value="bile">Glisiere pe bile</option>
-              <option value="hafele_sub">Glisiere sub sertar Häfele</option>
-            </select>
-          </label>
-          <label id="sharedBoxHeightWrap">Înălțime cutie sertar [mm]
-            <input type="number" id="sharedBoxHeight" value="120" min="40" step="1" />
-          </label>
-        </div>
-      </div>
-
       <div class="adj-box" id="frontAdjBox">
         <div style="font-size:0.85rem; font-weight:700; color:var(--ink); margin-bottom:6px;">
           Ajustare înălțime uși / fețe de sertare față de corp (Gola / suspendate)
@@ -734,40 +819,6 @@
           </div>
         </div>
         <div class="hint" id="frontAdjHint">0 mm — la nivelul corpului (cu rosturile standard).</div>
-      </div>
-
-      <div class="riflaje-box" id="riflajeSection" style="display:none;">
-        <div style="font-size:0.9rem; font-weight:700; color:var(--ink); margin-bottom:8px;">
-          Calculator Riflaje + Placă suport
-        </div>
-        <div class="grid-2">
-          <label>Înălțime placă / riflaj [mm]
-            <input type="number" id="riflajH" value="2000" min="50" step="1" />
-          </label>
-          <label>Lățime placă / zonă riflaje [mm]
-            <input type="number" id="riflajPlacaL" value="500" min="20" step="1" />
-          </label>
-        </div>
-        <div class="grid-2" style="margin-top:10px;">
-          <label>Grosime PAL / lamelă [mm]
-            <input type="number" id="riflajGrosime" value="18" min="1" step="1" />
-          </label>
-          <label>Spațiu liber între lamele [mm]
-            <input type="number" id="riflajSpatiu" value="19" min="0" step="1" />
-          </label>
-        </div>
-        <div class="grid-2" style="margin-top:10px;">
-          <label>Adâncime debitare (înainte de retăiere) [mm]
-            <input type="number" id="riflajAdancime" value="75" min="10" step="1" />
-          </label>
-          <label>Grosime pânză tăiere [mm]
-            <input type="number" id="riflajPanza" value="5" min="0" step="0.5" />
-          </label>
-        </div>
-        <label style="margin-top:10px;">Observație implicită debitare riflaje
-          <input type="text" id="riflajObs" value="Retăiate la jumătate" />
-        </label>
-        <div class="spec-box" id="riflajeSpecBox"></div>
       </div>
 
       <div class="row-inline" style="margin-top:14px;">
@@ -2154,7 +2205,7 @@
         const midFX = (frontLeftX + frontRightX) / 2;
         const midTopY = (fTopLeftY + fTopRightY) / 2;
         svg += `<polygon points="${pt(frontLeftX + 3, baseFrontY - 3)} ${pt(midFX - 1.5, baseFrontY - 3)} ${pt(midFX - 1.5, midTopY + 3)} ${pt(frontLeftX + 3, fTopLeftY + 3)}" fill="#ffffff" fill-opacity="0.55" stroke="#2b211b" stroke-width="1.4" />`;
-        svg += `<polygon points="${pt(midFX + 1.5, baseFrontY - 3)} ${pt(frontRightX - 3, baseFrontY - 3)} ${pt(frontRightX - 3, fTopRightY + 3)} ${pt(midFX + 1.5, midTopY + 3)}" fill="#ffffff" fill-opacity="0.55" stroke="#2b211b" stroke-width="1.4" />`;
+        svg += `<polygon points="${pt(midFX + 1.5, baseFrontY - 3)} ${pt(frontRightX - 3, baseFrontY - 3)} ${pt(frontRightX - 3, midTopY + 3)} ${pt(midFX + 1.5, midTopY + 3)}" fill="#ffffff" fill-opacity="0.55" stroke="#2b211b" stroke-width="1.4" />`;
       }
 
       svg += `<polygon points="${pt(frontRightX, baseFrontY)} ${pt(backRightX, baseBackY)} ${pt(backRightX, bTopRightY)} ${pt(frontRightX, fTopRightY)}" fill="#d4b38b" stroke="#2b211b" stroke-width="1.6" />`;
@@ -2567,12 +2618,12 @@
         btn.classList.toggle("active", btn.dataset.view === currentViewMode);
       });
 
-      document.getElementById("mansardBox").style.display = isRiflaje ? "none" : "block";
+      document.getElementById("mansardBox").style.display = (!isRiflaje && st.mansardMode) ? "block" : "none";
       document.getElementById("mainDimsRow").style.display = isRiflaje ? "none" : "grid";
       document.getElementById("grosimeMontajRow").style.display = isRiflaje ? "none" : "grid";
-      document.getElementById("topStandardRow").style.display = isRiflaje || st.mansardMode ? "none" : "grid";
+      document.getElementById("topStandardRow").style.display = (isRiflaje || st.mansardMode) ? "none" : "grid";
       document.getElementById("absRow").style.display = isRiflaje ? "none" : "grid";
-      document.getElementById("dividerBox").style.display = isRiflaje ? "none" : "block";
+      document.getElementById("dividerBox").style.display = (!isRiflaje && st.despartitorMijloc) ? "block" : "none";
       document.getElementById("backBox").style.display = isRiflaje ? "none" : "block";
       document.getElementById("frontAdjBox").style.display = isRiflaje ? "none" : "block";
 
