@@ -234,6 +234,14 @@
       padding: 0 7px;
       width: 100%;
     }
+    .obs-select {
+      height: 28px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0 6px;
+      width: 100%;
+      background: #faf7f2;
+    }
     .obs-chips, .preset-chips {
       display: flex;
       flex-wrap: wrap;
@@ -639,7 +647,7 @@
     .corp-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; color: var(--ink); }
     .hint { font-size: 0.84rem; font-weight: 600; color: var(--ink); margin-top: 6px; }
     @media print {
-      header, .no-print, .row-color-editor, .color-chip, .obs-input, .obs-chips, .manual-entry-row, .qty-input, .view-toggle-group, .sketch-wrap, .corp-obs-input { display: none !important; }
+      header, .no-print, .row-color-editor, .color-chip, .obs-input, .obs-select, .obs-chips, .manual-entry-row, .qty-input, .view-toggle-group, .sketch-wrap, .corp-obs-input { display: none !important; }
       .row-color-print-text, .obs-print-text, .qty-print-text, .corp-obs-print { display: inline !important; }
       .corp-obs-bar { background: #fff; border: none; border-left: 3px solid #2b211b; border-radius: 0; padding: 2px 8px; }
       body { background: #fff; }
@@ -1038,6 +1046,81 @@
 
       <div class="svg-wrap" id="svgPreview"></div>
 
+      <div class="trapez-box no-print" id="radiusShapeBox">
+        <div class="trapez-title">
+          <span>Colțuri rotunjite (1 colț / 2 colțuri / capete) &amp; Masă ovală / Cerc</span>
+          <span class="badge" id="radiusShapeBadge" style="margin-bottom:0;">1 colț • R80</span>
+        </div>
+
+        <div class="grid-2">
+          <label>Model formă / rotunjire
+            <select id="radiusShapeMode">
+              <option value="one_corner" selected>1 colț rotunjit (ca în poză — R...)</option>
+              <option value="two_corners">2 colțuri rotunjite (stânga + dreapta — R... / R...)</option>
+              <option value="four_corners">Toate cele 4 colțuri rotunjite (R...)</option>
+              <option value="rounded_ends">Capete rotunjite / semicerc la capete</option>
+              <option value="oval_table">Masă ovală / elipsă (cu calcul raze)</option>
+              <option value="circle_wheel">Cerc / Roata (Ø / R)</option>
+            </select>
+          </label>
+          <label id="cornerPosSelectWrap">Poziție colțuri / capete
+            <select id="cornerPosSelect">
+              <option value="bl" selected>Stânga-jos (ca în schița 1)</option>
+              <option value="br">Dreapta-jos</option>
+              <option value="tl">Stânga-sus</option>
+              <option value="tr">Dreapta-sus</option>
+              <option value="bottom_both">Ambele colțuri jos (ca în schița 2)</option>
+              <option value="top_both">Ambele colțuri sus</option>
+              <option value="left_both">Capăt stânga (2 colțuri)</option>
+              <option value="right_both">Capăt dreapta (2 colțuri)</option>
+            </select>
+          </label>
+        </div>
+
+        <div style="margin-top:8px;">
+          <div style="font-size:0.8rem; font-weight:800; color:var(--ink); margin-bottom:4px;">
+            Raze rapide [mm] (apasă pe o rază sau scrie orice valoare):
+          </div>
+          <div class="preset-chips" id="radiusPresetChips">
+            <button type="button" class="preset-chip" data-r="40">R40</button>
+            <button type="button" class="preset-chip" data-r="60">R60</button>
+            <button type="button" class="preset-chip active" data-r="80">R80</button>
+            <button type="button" class="preset-chip" data-r="100">R100</button>
+            <button type="button" class="preset-chip" data-r="120">R120</button>
+            <button type="button" class="preset-chip" data-r="150">R150</button>
+            <button type="button" class="preset-chip" data-r="200">R200</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:8px;">
+          <label>Lungime (L) [mm]
+            <input type="number" id="radLenInput" value="800" min="20" step="1" />
+          </label>
+          <label>Lățime (l) [mm]
+            <input type="number" id="radWidInput" value="500" min="20" step="1" />
+          </label>
+          <label id="radValueWrap">Rază (R) [mm]
+            <input type="number" id="radValueInput" value="80" min="1" step="1" />
+          </label>
+        </div>
+
+        <div class="grid-2" style="margin-top:8px;">
+          <label>Denumire piesă
+            <input type="text" id="radPieceName" value="Piesă colț rotunjit R80" />
+          </label>
+          <label>Observație suplimentară (opțional)
+            <input type="text" id="radObsExtra" placeholder="ex: Cant ABS pe curbă / masă ovală" />
+          </label>
+        </div>
+
+        <div class="hint" id="radiusShapeHint"></div>
+
+        <div class="row-inline" style="margin-top:8px;">
+          <button type="button" class="mini-btn" id="addRadiusToCurrentBtn">+ Adaugă în Corp curent</button>
+          <button type="button" class="secondary mini-btn" id="addRadiusToProjectCorpBtn">+ Adaugă în Corpul ales</button>
+        </div>
+      </div>
+
       <div class="trapez-box no-print" id="trapezPieceBox">
         <div class="trapez-title">
           <span>Piesă teșită / trapezoidală (o singură piesă, ca la mansardă)</span>
@@ -1078,6 +1161,8 @@
             <button type="button" class="preset-chip active" id="toolPenBtn">Creion</button>
             <button type="button" class="preset-chip" id="toolStraightBtn">Linie dreaptă</button>
             <button type="button" class="preset-chip" id="toolRectBtn">Dreptunghi / Pătrat</button>
+            <button type="button" class="preset-chip" id="toolCornerRadiusBtn">Colț / Rază (R)</button>
+            <button type="button" class="preset-chip" id="toolOvalBtn">Masă ovală / Cerc</button>
             <button type="button" class="preset-chip" id="toolCircleBtn">Cerc</button>
             <button type="button" class="preset-chip" id="toolTriangleBtn">Triunghi</button>
             <button type="button" class="preset-chip" id="toolTrapezBtn">Trapez</button>
@@ -1091,9 +1176,9 @@
         </div>
 
         <div class="sketch-dim-bar" id="sketchDimBar">
-          <span><strong>Cotă / etichetă:</strong></span>
-          <input type="text" id="sketchDimTextInput" placeholder="ex: 450, 60, Ø480" />
-          <span>Apoi <b>apasă pe desen</b> unde vrei să pui cota (stânga, față, dreapta, spate).</span>
+          <span><strong>Cotă / Rază / etichetă:</strong></span>
+          <input type="text" id="sketchDimTextInput" placeholder="ex: R80, R120, 450, Ø600" />
+          <span>Apoi <b>apasă pe desen</b> unde vrei să pui cota sau raza.</span>
         </div>
 
         <div class="sketch-canvas-box">
@@ -1102,7 +1187,7 @@
 
         <div class="sketch-form">
           <label>Nume piesă
-            <input type="text" id="sketchPartName" placeholder="ex: Blat cu decupaj chiuvetă" style="height:32px;font-size:0.84rem;" />
+            <input type="text" id="sketchPartName" placeholder="ex: Blat colț R80 / Masă ovală" style="height:32px;font-size:0.84rem;" />
           </label>
           <label>L [mm]
             <input type="number" id="sketchL" placeholder="ex: 2400" min="1" style="height:32px;font-size:0.84rem;" />
@@ -1116,14 +1201,14 @@
         </div>
 
         <div class="grid-2" style="align-items:end;">
-          <label>Unghi / Decupaj (note sau auto)
-            <input type="text" id="sketchObs" placeholder="ex: Decupaj chiuvetă Ø480 / 450 st, 60 față" style="height:32px;font-size:0.84rem;" />
+          <label>Rază / Unghi / Decupaj (note sau auto)
+            <input type="text" id="sketchObs" placeholder="ex: R80 pe colț / R120 / ovală" style="height:32px;font-size:0.84rem;" />
           </label>
           <button type="button" class="mini-btn" id="sketchAddPartBtn" style="height:32px;">+ Adaugă piesa în tabel</button>
         </div>
       </div>
 
-      <p class="hint">Comută între <b>2D</b>, <b>3D</b> și <b>Schiță</b>; desenul făcut se atașează automat corpului când îl adaugi în proiect și apare și la exportul PDF.</p>
+      <p class="hint">Comută între <b>2D</b>, <b>3D</b> și <b>Schiță</b>; poți adăuga piese cu 1 colț, 2 colțuri, capete cu rază, masă ovală sau cerc și le poți trimite direct în <b>Corpul ales</b> din Listă Proiect.</p>
     </section>
 
     <section class="card full-span">
@@ -1181,8 +1266,9 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v29";
+    const STORAGE_KEY = "atelierulk_proiect_v30";
     const LEGACY_STORAGE_KEYS = [
+      "atelierulk_proiect_v29",
       "atelierulk_proiect_v28",
       "atelierulk_proiect_v27",
       "atelierulk_proiect_v26",
@@ -1195,7 +1281,7 @@
     ];
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const DEFAULT_EGGER_DECOR = "W960 ST7";
-    const QUICK_OBS = ["Canal LED", "Decupaj", "Canal falț", "MDF vopsit"];
+    const OBS_OPTIONS = ["Canal LED", "Canal decupaj", "Canal falț", "Semn de vopsit"];
 
     const DRAWER_TYPES = {
       A: { label: "Tip A (86 mm)", h: 86 },
@@ -1366,6 +1452,192 @@
     let referencePhotoDataUrl = "";
 
     const r = (v) => Math.round(Number(v) || 0);
+
+    function getRadiusShapeMetrics() {
+      const mode = document.getElementById("radiusShapeMode")?.value || "one_corner";
+      const pos = document.getElementById("cornerPosSelect")?.value || "bl";
+      const L = Math.max(20, r(document.getElementById("radLenInput")?.value) || 800);
+      const l = Math.max(20, r(document.getElementById("radWidInput")?.value) || 500);
+      const R = Math.max(1, r(document.getElementById("radValueInput")?.value) || 80);
+      const maxCornerR = Math.max(1, Math.min(L / 2, l / 2));
+      const effR = Math.min(R, maxCornerR);
+
+      const a = L / 2;
+      const b = l / 2;
+      const ovalEndRadius = a > 0 ? (b * b) / a : R;
+      const ovalSideRadius = b > 0 ? (a * a) / b : R;
+
+      const posLabels = {
+        bl: "stânga-jos",
+        br: "dreapta-jos",
+        tl: "stânga-sus",
+        tr: "dreapta-sus",
+        bottom_both: "stânga-jos + dreapta-jos",
+        top_both: "stânga-sus + dreapta-sus",
+        left_both: "capăt stânga (sus + jos)",
+        right_both: "capăt dreapta (sus + jos)"
+      };
+
+      let corners = { tl: 0, tr: 0, br: 0, bl: 0 };
+      let summary = "";
+      let obsText = "";
+
+      if (mode === "one_corner") {
+        const targetKey = ["bl", "br", "tl", "tr"].includes(pos) ? pos : "bl";
+        corners[targetKey] = effR;
+        summary = `1 colț (${posLabels[targetKey] || targetKey}) • R${effR} mm`;
+        obsText = `Rotunjit 1 colț (${posLabels[targetKey] || targetKey}) cu R${effR} mm • L ${L} × l ${l} mm`;
+      } else if (mode === "two_corners") {
+        if (pos === "top_both") {
+          corners.tl = effR; corners.tr = effR;
+        } else if (pos === "left_both") {
+          corners.tl = effR; corners.bl = effR;
+        } else if (pos === "right_both") {
+          corners.tr = effR; corners.br = effR;
+        } else {
+          corners.bl = effR; corners.br = effR;
+        }
+        const activePairs = Object.entries(corners).filter(([, v]) => v > 0).map(([k]) => posLabels[k] || k);
+        summary = `2 colțuri (${activePairs.join(" + ")}) • R${effR} / R${effR} mm`;
+        obsText = `Rotunjit 2 colțuri (${activePairs.join(" & ")}) cu R${effR} mm • L ${L} × l ${l} mm`;
+      } else if (mode === "four_corners") {
+        corners = { tl: effR, tr: effR, br: effR, bl: effR };
+        summary = `4 colțuri • R${effR} mm`;
+        obsText = `Rotunjit toate 4 colțurile cu R${effR} mm • L ${L} × l ${l} mm`;
+      } else if (mode === "rounded_ends") {
+        const endR = Math.min(R, l / 2);
+        corners = { tl: endR, tr: endR, br: endR, bl: endR };
+        summary = `Capete rotunjite • R${endR} mm (Ø ${2 * endR} mm)`;
+        obsText = `Capete cu rază R${endR} mm (diametru capăt ${2 * endR} mm) • L ${L} × l ${l} mm`;
+      } else if (mode === "oval_table") {
+        summary = `Masă ovală ${L}×${l} • R capete ~${ovalEndRadius.toFixed(0)} mm`;
+        obsText = `Masă ovală ${L} × ${l} mm • Rază vârfuri ~${ovalEndRadius.toFixed(1)} mm (R laturi ~${ovalSideRadius.toFixed(1)} mm)`;
+      } else if (mode === "circle_wheel") {
+        const diam = Math.min(L, l);
+        const rad = diam / 2;
+        summary = `Cerc / Roată Ø${diam} • R${rad} mm`;
+        obsText = `Cerc / Roată Ø ${diam} mm (Rază R${rad} mm)`;
+      }
+
+      return { mode, pos, L, l, R, effR, corners, ovalEndRadius, ovalSideRadius, summary, obsText };
+    }
+
+    function buildRadiusPieceObject(st) {
+      const rm = getRadiusShapeMetrics();
+      const defaultName = rm.mode === "oval_table"
+        ? `Masă ovală (${rm.L}×${rm.l})`
+        : rm.mode === "circle_wheel"
+          ? `Piesă rotundă / roată R${Math.min(rm.L, rm.l) / 2}`
+          : rm.mode === "rounded_ends"
+            ? `Piesă capete cu rază R${rm.effR}`
+            : `Piesă colț rotunjit R${rm.effR}`;
+      const nameVal = (document.getElementById("radPieceName")?.value || "").trim() || defaultName;
+      const extraObs = (document.getElementById("radObsExtra")?.value || "").trim();
+      return {
+        id: `rad_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: nameVal,
+        color: getPalLabel(st),
+        L: rm.L,
+        l: rm.l,
+        qty: 1,
+        cantL: 1,
+        cantW: 0,
+        obs: [rm.obsText, extraObs].filter(Boolean).join(" • ")
+      };
+    }
+
+    function buildRadiusShapeSvgHtml(titlePrefix = "", customData = null) {
+      const rm = customData || getRadiusShapeMetrics();
+      const boxW = 290, boxH = 195;
+      const scale = Math.min((boxW - 84) / rm.L, (boxH - 64) / rm.l);
+      const w = Math.max(54, rm.L * scale);
+      const h = Math.max(44, rm.l * scale);
+      const x = (boxW - w) / 2;
+      const y = (boxH - h) / 2 + 4;
+
+      const headerTxt = titlePrefix
+        ? `${titlePrefix} — ${rm.summary}`
+        : `${rm.summary}`;
+
+      let svg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
+      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="9.6" font-weight="700" fill="#14100d">${headerTxt}</text>`;
+
+      if (rm.mode === "oval_table") {
+        svg += `<ellipse cx="${boxW / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
+        svg += `<text x="${boxW / 2}" y="${y + h / 2 + 3}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#14100d">Oval ${rm.L} × ${rm.l}</text>`;
+        svg += `<text x="${boxW / 2}" y="${y + h + 13}" text-anchor="middle" font-size="9" font-weight="700" fill="#9e2a2b">R vârf ~${Number(rm.ovalEndRadius).toFixed(0)} mm • R lat ~${Number(rm.ovalSideRadius).toFixed(0)} mm</text>`;
+      } else if (rm.mode === "circle_wheel") {
+        const radPx = Math.min(w, h) / 2;
+        const cx = boxW / 2;
+        const cy = y + h / 2;
+        const diam = Math.min(rm.L, rm.l);
+        svg += `<circle cx="${cx}" cy="${cy}" r="${radPx}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
+        svg += `<line x1="${cx}" y1="${cy}" x2="${cx + radPx}" y2="${cy}" stroke="#9e2a2b" stroke-width="1.8" />`;
+        svg += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#14100d">Ø ${diam} mm</text>`;
+        svg += `<text x="${cx + radPx / 2}" y="${cy + 12}" text-anchor="middle" font-size="9" font-weight="700" fill="#9e2a2b">R${diam / 2}</text>`;
+      } else {
+        const c = rm.corners || { tl: 0, tr: 0, br: 0, bl: 0 };
+        const maxRpx = Math.min(w, h) / 2;
+        const rTL = Math.min(maxRpx, (c.tl || 0) * scale);
+        const rTR = Math.min(maxRpx, (c.tr || 0) * scale);
+        const rBR = Math.min(maxRpx, (c.br || 0) * scale);
+        const rBL = Math.min(maxRpx, (c.bl || 0) * scale);
+
+        const d = [
+          `M ${(x + rTL).toFixed(1)},${y.toFixed(1)}`,
+          `L ${(x + w - rTR).toFixed(1)},${y.toFixed(1)}`,
+          rTR > 0 ? `A ${rTR.toFixed(1)},${rTR.toFixed(1)} 0 0 1 ${(x + w).toFixed(1)},${(y + rTR).toFixed(1)}` : "",
+          `L ${(x + w).toFixed(1)},${(y + h - rBR).toFixed(1)}`,
+          rBR > 0 ? `A ${rBR.toFixed(1)},${rBR.toFixed(1)} 0 0 1 ${(x + w - rBR).toFixed(1)},${(y + h).toFixed(1)}` : "",
+          `L ${(x + rBL).toFixed(1)},${(y + h).toFixed(1)}`,
+          rBL > 0 ? `A ${rBL.toFixed(1)},${rBL.toFixed(1)} 0 0 1 ${x.toFixed(1)},${(y + h - rBL).toFixed(1)}` : "",
+          `L ${x.toFixed(1)},${(y + rTL).toFixed(1)}`,
+          rTL > 0 ? `A ${rTL.toFixed(1)},${rTL.toFixed(1)} 0 0 1 ${(x + rTL).toFixed(1)},${y.toFixed(1)}` : "",
+          "Z"
+        ].filter(Boolean).join(" ");
+
+        svg += `<path d="${d}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
+
+        if (rTL > 0) {
+          svg += `<text x="${(x + rTL + 2).toFixed(1)}" y="${(y + rTL + 10).toFixed(1)}" font-size="9.5" font-weight="800" fill="#9e2a2b">R${c.tl || rm.effR}</text>`;
+        }
+        if (rTR > 0) {
+          svg += `<text x="${(x + w - rTR - 2).toFixed(1)}" y="${(y + rTR + 10).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="800" fill="#9e2a2b">R${c.tr || rm.effR}</text>`;
+        }
+        if (rBL > 0) {
+          svg += `<text x="${(x + rBL + 2).toFixed(1)}" y="${(y + h - rBL - 4).toFixed(1)}" font-size="9.5" font-weight="800" fill="#9e2a2b">R${c.bl || rm.effR}</text>`;
+        }
+        if (rBR > 0) {
+          svg += `<text x="${(x + w - rBR - 2).toFixed(1)}" y="${(y + h - rBR - 4).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="800" fill="#9e2a2b">R${c.br || rm.effR}</text>`;
+        }
+
+        svg += `<text x="${x + w / 2}" y="${y + h + 13}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#14100d">L: ${rm.L} mm × l: ${rm.l} mm</text>`;
+      }
+
+      svg += `</svg></div>`;
+      return svg;
+    }
+
+    function renderRadiusShapePanel() {
+      const rm = getRadiusShapeMetrics();
+      const badge = document.getElementById("radiusShapeBadge");
+      const hint = document.getElementById("radiusShapeHint");
+      const posWrap = document.getElementById("cornerPosSelectWrap");
+      const radWrap = document.getElementById("radValueWrap");
+
+      if (posWrap) {
+        posWrap.style.display = (rm.mode === "one_corner" || rm.mode === "two_corners") ? "flex" : "none";
+      }
+      if (radWrap) {
+        radWrap.style.display = (rm.mode === "oval_table" || rm.mode === "circle_wheel") ? "none" : "flex";
+      }
+      if (badge) badge.textContent = rm.summary;
+      if (hint) hint.textContent = rm.obsText;
+
+      document.querySelectorAll("#radiusPresetChips .preset-chip").forEach((chip) => {
+        chip.classList.toggle("active", r(chip.dataset.r) === rm.R);
+      });
+    }
 
     function getTrapezMetrics() {
       const hLeft = Math.max(10, r(document.getElementById("trapezHLeft")?.value) || 900);
@@ -1820,6 +2092,13 @@
       document.getElementById("riflajAdancime").value = 75;
       document.getElementById("riflajPanza").value = 5;
       document.getElementById("riflajObs").value = "Retăiate la jumătate";
+      document.getElementById("radiusShapeMode").value = "one_corner";
+      document.getElementById("cornerPosSelect").value = "bl";
+      document.getElementById("radLenInput").value = 800;
+      document.getElementById("radWidInput").value = 500;
+      document.getElementById("radValueInput").value = 80;
+      document.getElementById("radPieceName").value = "Piesă colț rotunjit R80";
+      document.getElementById("radObsExtra").value = "";
       document.getElementById("trapezHLeft").value = 900;
       document.getElementById("trapezHRight").value = 700;
       document.getElementById("trapezBase").value = 500;
@@ -2226,7 +2505,7 @@
       return td;
     }
 
-    function buildObsCell(currentValue, onChangeFn, extraButtonEl = null) {
+    function buildObsCell(currentValue, onChangeFn, extraButtonEl = null, showPresetDropdown = true) {
       const td = document.createElement("td");
       const box = document.createElement("div");
       box.className = "obs-box";
@@ -2246,29 +2525,47 @@
         onChangeFn(inp.value);
       });
 
-      const chips = document.createElement("div");
-      chips.className = "obs-chips";
+      box.append(inp);
 
-      QUICK_OBS.forEach((labelText) => {
-        const chipBtn = document.createElement("button");
-        chipBtn.type = "button";
-        chipBtn.className = "obs-chip";
-        chipBtn.textContent = labelText;
-        chipBtn.addEventListener("click", () => {
+      if (showPresetDropdown) {
+        const sel = document.createElement("select");
+        sel.className = "obs-select";
+        const defOpt = document.createElement("option");
+        defOpt.value = "";
+        defOpt.textContent = "Alege observație...";
+        sel.appendChild(defOpt);
+
+        OBS_OPTIONS.forEach((optText) => {
+          const opt = document.createElement("option");
+          opt.value = optText;
+          opt.textContent = optText;
+          sel.appendChild(opt);
+        });
+
+        sel.addEventListener("change", () => {
+          const chosen = sel.value;
+          if (!chosen) return;
           const currTrim = inp.value.trim();
-          const parts = currTrim ? currTrim.split(" • ") : [];
-          if (!parts.includes(labelText)) parts.push(labelText);
-          const nextVal = parts.join(" • ");
+          const items = currTrim ? currTrim.split(" • ") : [];
+          if (!items.includes(chosen)) items.push(chosen);
+          const nextVal = items.join(" • ");
           inp.value = nextVal;
           printSpan.textContent = nextVal;
           onChangeFn(nextVal);
+          sel.value = "";
         });
-        chips.appendChild(chipBtn);
-      });
 
-      if (extraButtonEl) chips.appendChild(extraButtonEl);
+        box.append(sel);
+      }
 
-      box.append(inp, chips, printSpan);
+      if (extraButtonEl) {
+        const extraWrap = document.createElement("div");
+        extraWrap.className = "obs-chips";
+        extraWrap.appendChild(extraButtonEl);
+        box.append(extraWrap);
+      }
+
+      box.append(printSpan);
       td.appendChild(box);
       return td;
     }
@@ -2356,24 +2653,30 @@
         obsInp.value = "";
       });
 
-      const chips = document.createElement("div");
-      chips.className = "obs-chips";
-      QUICK_OBS.forEach((labelText) => {
-        const chipBtn = document.createElement("button");
-        chipBtn.type = "button";
-        chipBtn.className = "obs-chip";
-        chipBtn.textContent = labelText;
-        chipBtn.addEventListener("click", () => {
-          const currTrim = obsInp.value.trim();
-          const parts = currTrim ? currTrim.split(" • ") : [];
-          if (!parts.includes(labelText)) parts.push(labelText);
-          obsInp.value = parts.join(" • ");
-        });
-        chips.appendChild(chipBtn);
+      const sel = document.createElement("select");
+      sel.className = "obs-select";
+      const defOpt = document.createElement("option");
+      defOpt.value = "";
+      defOpt.textContent = "Alege observație...";
+      sel.appendChild(defOpt);
+      OBS_OPTIONS.forEach((optText) => {
+        const opt = document.createElement("option");
+        opt.value = optText;
+        opt.textContent = optText;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", () => {
+        const chosen = sel.value;
+        if (!chosen) return;
+        const currTrim = obsInp.value.trim();
+        const items = currTrim ? currTrim.split(" • ") : [];
+        if (!items.includes(chosen)) items.push(chosen);
+        obsInp.value = items.join(" • ");
+        sel.value = "";
       });
 
       topRow.append(obsInp, addBtn);
-      box.append(topRow, chips);
+      box.append(topRow, sel);
       tdObs.appendChild(box);
 
       tr.append(tdName, tdColor, tdL, tdW, tdQty, tdObs);
@@ -2682,8 +2985,16 @@
       return svg;
     }
 
-    function buildCorpPreviewHtml(st, viewMode, titlePrefix = "", trapezSketches = []) {
+    function buildCorpPreviewHtml(st, viewMode, titlePrefix = "", trapezSketches = [], radiusSketches = []) {
       let html = viewMode === "3d" ? buildSvg3dHtml(st, titlePrefix) : buildSvg2dHtml(st, titlePrefix);
+      if (Array.isArray(radiusSketches) && radiusSketches.length) {
+        radiusSketches.forEach((rs, rIdx) => {
+          const rLabel = radiusSketches.length > 1
+            ? `${titlePrefix || "Corp"} • Rază ${rIdx + 1}`
+            : `${titlePrefix || "Corp"} • Formă / Rază`;
+          html += buildRadiusShapeSvgHtml(rLabel, rs.metrics);
+        });
+      }
       if (Array.isArray(trapezSketches) && trapezSketches.length) {
         trapezSketches.forEach((ts, tIdx) => {
           const tLabel = trapezSketches.length > 1
@@ -2697,8 +3008,9 @@
 
     function renderSvg(st) {
       const baseHtml = buildCorpPreviewHtml(st, currentViewMode);
+      const radiusHtml = buildRadiusShapeSvgHtml();
       const trapezHtml = buildTrapezSvgHtml();
-      document.getElementById("svgPreview").innerHTML = baseHtml + trapezHtml;
+      document.getElementById("svgPreview").innerHTML = baseHtml + radiusHtml + trapezHtml;
     }
 
     function cycleCant(current) { return (current + 1) % 3; }
@@ -2768,7 +3080,7 @@
           if (p.isManual && customPartsList[p.manualIndex]) customPartsList[p.manualIndex].obs = val;
           else if (val.trim()) partObsOverrides[p.id] = val;
           else delete partObsOverrides[p.id];
-        }, removeBtn);
+        }, removeBtn, true);
 
         tr.append(tdName, tdColor, tdL, tdW, tdQty, tdObs);
         tbody.appendChild(tr);
@@ -2796,6 +3108,7 @@
         corp.qtyOverrides = corp.qtyOverrides || {};
         corp.customParts = corp.customParts || [];
         corp.trapezSketches = corp.trapezSketches || [];
+        corp.radiusSketches = corp.radiusSketches || [];
         corp.viewMode = corp.viewMode || (currentViewMode === "sketch" ? "2d" : currentViewMode) || "2d";
 
         const parts = computeParts(corp.state, corp.overrides || {}, corp.partColors, corp.partObs, corp.customParts, corp.qtyOverrides);
@@ -2835,12 +3148,38 @@
         toggleGroup.append(btn2d, btn3d);
         rightControls.appendChild(toggleGroup);
 
-        if (corp.trapezSketches && corp.trapezSketches.length) {
+        const hasRadius = Array.isArray(corp.radiusSketches) && corp.radiusSketches.length > 0;
+        const hasTrapez = Array.isArray(corp.trapezSketches) && corp.trapezSketches.length > 0;
+        const hasSketch = Boolean(corp.sketchDataUrl);
+        const totalSketches = (hasRadius ? 1 : 0) + (hasTrapez ? 1 : 0) + (hasSketch ? 1 : 0);
+
+        if (hasRadius) {
+          const delRadBtn = document.createElement("button");
+          delRadBtn.type = "button";
+          delRadBtn.className = "secondary mini-btn";
+          delRadBtn.textContent = "Șterge desen rază";
+          delRadBtn.addEventListener("click", () => {
+            const ids = new Set((corp.radiusSketches || []).map((x) => x.id).filter(Boolean));
+            if (ids.size) {
+              corp.customParts = (corp.customParts || []).filter((p) => !ids.has(p.id));
+            }
+            corp.radiusSketches = [];
+            saveProject();
+            renderProjectList();
+          });
+          rightControls.appendChild(delRadBtn);
+        }
+
+        if (hasTrapez) {
           const delTrapezBtn = document.createElement("button");
           delTrapezBtn.type = "button";
           delTrapezBtn.className = "secondary mini-btn";
           delTrapezBtn.textContent = "Șterge desen trapez";
           delTrapezBtn.addEventListener("click", () => {
+            const ids = new Set((corp.trapezSketches || []).map((x) => x.id).filter(Boolean));
+            if (ids.size) {
+              corp.customParts = (corp.customParts || []).filter((p) => !ids.has(p.id));
+            }
             corp.trapezSketches = [];
             saveProject();
             renderProjectList();
@@ -2848,7 +3187,7 @@
           rightControls.appendChild(delTrapezBtn);
         }
 
-        if (corp.sketchDataUrl) {
+        if (hasSketch) {
           const delSketchBtn = document.createElement("button");
           delSketchBtn.type = "button";
           delSketchBtn.className = "secondary mini-btn";
@@ -2859,6 +3198,28 @@
             renderProjectList();
           });
           rightControls.appendChild(delSketchBtn);
+        }
+
+        if (totalSketches > 1) {
+          const delAllSketchesBtn = document.createElement("button");
+          delAllSketchesBtn.type = "button";
+          delAllSketchesBtn.className = "secondary mini-btn";
+          delAllSketchesBtn.textContent = "Șterge toate desenele";
+          delAllSketchesBtn.addEventListener("click", () => {
+            const ids = new Set([
+              ...(corp.radiusSketches || []).map((x) => x.id).filter(Boolean),
+              ...(corp.trapezSketches || []).map((x) => x.id).filter(Boolean)
+            ]);
+            if (ids.size) {
+              corp.customParts = (corp.customParts || []).filter((p) => !ids.has(p.id));
+            }
+            corp.radiusSketches = [];
+            corp.trapezSketches = [];
+            delete corp.sketchDataUrl;
+            saveProject();
+            renderProjectList();
+          });
+          rightControls.appendChild(delAllSketchesBtn);
         }
 
         const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "danger"; delBtn.textContent = "Șterge";
@@ -2899,7 +3260,7 @@
 
         const corpSvgDiv = document.createElement("div");
         corpSvgDiv.className = "corp-svg-wrap";
-        let previewHtml = buildCorpPreviewHtml(corp.state, corp.viewMode, `Corp ${idx + 1}`, corp.trapezSketches);
+        let previewHtml = buildCorpPreviewHtml(corp.state, corp.viewMode, `Corp ${idx + 1}`, corp.trapezSketches, corp.radiusSketches);
         if (corp.sketchDataUrl) {
           previewHtml += `<div class="svg-panel"><div class="sketch-saved-title">Schiță / poză atașată — Corp ${idx + 1}</div><img src="${corp.sketchDataUrl}" alt="Schiță Corp ${idx + 1}" class="sketch-saved-img" /></div>`;
         }
@@ -2968,7 +3329,7 @@
             else if (val.trim()) corp.partObs[p.id] = val;
             else delete corp.partObs[p.id];
             saveProject();
-          }, removeBtn);
+          }, removeBtn, true);
 
           tr.append(tdN, tdColor, tdL, tdW, tdQ, tdO); tb.appendChild(tr);
         });
@@ -3085,6 +3446,17 @@
               <strong>Observații Corp ${idx + 1}:</strong> ${corp.corpObs}
             </p>
           `;
+        }
+
+        if (Array.isArray(corp.radiusSketches) && corp.radiusSketches.length) {
+          corp.radiusSketches.forEach((rs, rIdx) => {
+            const m = rs.metrics || {};
+            bodyHtml += `
+              <p style="font-family:Calibri,Arial,sans-serif;font-size:9.5pt;color:#14100d;margin:3pt 0 4pt 0;">
+                <strong>Desen formă / rază ${rIdx + 1}:</strong> ${m.summary || m.obsText || ""}
+              </p>
+            `;
+          });
         }
 
         if (Array.isArray(corp.trapezSketches) && corp.trapezSketches.length) {
@@ -3306,13 +3678,13 @@
       document.getElementById("appRoot").classList.toggle("show-cant", showCantLines);
       document.getElementById("toggleCantBtn").textContent = `Subliniere cant ABS: ${showCantLines ? "ON" : "OFF"}`;
 
+      renderRadiusShapePanel();
       renderTrapezPanel();
       renderSvg(st);
       renderCurrentTable(st, computeParts(st, manualOverrides, partColorOverrides, partObsOverrides, customPartsList, qtyOverrides));
       renderProjectList();
     }
 
-    // --- Schiță cu creionul, forme geometrice & cote (Boox / tabletă) ---
     let sketchTool = "pen";
     let sketchStrokes = [];
     let isDrawingSketch = false;
@@ -3375,6 +3747,47 @@
 
       if (st.tool === "rect") {
         ctx.strokeRect(p0.x, p0.y, p1.x - p0.x, p1.y - p0.y);
+      } else if (st.tool === "corner_radius") {
+        const minX = Math.min(p0.x, p1.x);
+        const maxX = Math.max(p0.x, p1.x);
+        const minY = Math.min(p0.y, p1.y);
+        const maxY = Math.max(p0.y, p1.y);
+        const wBox = Math.max(20, maxX - minX);
+        const hBox = Math.max(20, maxY - minY);
+        const rPx = Math.min(26, wBox * 0.25, hBox * 0.25);
+        const rBL = rPx;
+        ctx.moveTo(minX, minY);
+        ctx.lineTo(maxX, minY);
+        ctx.lineTo(maxX, maxY);
+        ctx.lineTo(minX + rBL, maxY);
+        ctx.arcTo(minX, maxY, minX, maxY - rBL, rBL);
+        ctx.closePath();
+        ctx.stroke();
+
+        const rLabel = st.radiusText || `R${r(document.getElementById("radValueInput")?.value) || 80}`;
+        ctx.save();
+        ctx.fillStyle = "#9e2a2b";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.fillText(rLabel, minX + rBL + 4, maxY - 6);
+        ctx.restore();
+      } else if (st.tool === "oval") {
+        const cx = (p0.x + p1.x) / 2;
+        const cy = (p0.y + p1.y) / 2;
+        const rx = Math.abs(p1.x - p0.x) / 2;
+        const ry = Math.abs(p1.y - p0.y) / 2;
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (rx > 4 && ry > 4) {
+          const rEndPx = (ry * ry) / rx;
+          const rLbl = st.radiusText || `Oval R~${rEndPx.toFixed(0)}px`;
+          ctx.save();
+          ctx.fillStyle = "#9e2a2b";
+          ctx.font = "bold 10.5px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(rLbl, cx, cy);
+          ctx.restore();
+        }
       } else if (st.tool === "circle") {
         const cx = (p0.x + p1.x) / 2;
         const cy = (p0.y + p1.y) / 2;
@@ -3488,7 +3901,7 @@
       return norm;
     }
 
-    const SHAPE_TOOLS = new Set(["straight", "rect", "circle", "triangle", "trapez", "line"]);
+    const SHAPE_TOOLS = new Set(["straight", "rect", "corner_radius", "oval", "circle", "triangle", "trapez", "line"]);
 
     if (sketchCanvas && sketchCtx) {
       sketchCanvas.addEventListener("pointerdown", (e) => {
@@ -3497,7 +3910,7 @@
 
         if (sketchTool === "dim") {
           const val = (sketchDimTextInput?.value || "").trim();
-          const finalText = val || (prompt("Scrie cota (ex: 450, 60, Ø480):", "") || "").trim();
+          const finalText = val || (prompt("Scrie cota sau raza (ex: R80, R120, 450, Ø600):", "") || "").trim();
           if (finalText) {
             sketchStrokes.push({ tool: "dim", points: [p], text: finalText });
             redrawSketch();
@@ -3507,7 +3920,8 @@
 
         sketchCanvas.setPointerCapture(e.pointerId);
         isDrawingSketch = true;
-        activeStroke = { tool: sketchTool, points: [p], angleText: "" };
+        const customR = (sketchDimTextInput?.value || "").trim() || `R${r(document.getElementById("radValueInput")?.value) || 80}`;
+        activeStroke = { tool: sketchTool, points: [p], angleText: "", radiusText: customR };
         sketchStrokes.push(activeStroke);
       });
 
@@ -3524,6 +3938,18 @@
             if (sketchAngleBadge) {
               sketchAngleBadge.style.display = "inline-block";
               sketchAngleBadge.textContent = `Unghi: ${lastMeasuredAngle}°`;
+            }
+          } else if (activeStroke.tool === "oval") {
+            const rx = Math.abs(p.x - activeStroke.points[0].x) / 2;
+            const ry = Math.abs(p.y - activeStroke.points[0].y) / 2;
+            if (rx > 4 && ry > 4) {
+              const rEnd = ((ry * ry) / rx).toFixed(0);
+              lastMeasuredAngle = `R~${rEnd}`;
+              activeStroke.radiusText = `Oval R~${rEnd}px`;
+              if (sketchAngleBadge) {
+                sketchAngleBadge.style.display = "inline-block";
+                sketchAngleBadge.textContent = `Rază ovală: ~${rEnd}px`;
+              }
             }
           }
         } else {
@@ -3555,6 +3981,8 @@
         pen: "toolPenBtn",
         straight: "toolStraightBtn",
         rect: "toolRectBtn",
+        corner_radius: "toolCornerRadiusBtn",
+        oval: "toolOvalBtn",
         circle: "toolCircleBtn",
         triangle: "toolTriangleBtn",
         trapez: "toolTrapezBtn",
@@ -3566,19 +3994,21 @@
         document.getElementById(id)?.classList.toggle("active", key === tool);
       });
       if (sketchDimBar) {
-        sketchDimBar.classList.toggle("open", tool === "dim");
+        sketchDimBar.classList.toggle("open", tool === "dim" || tool === "corner_radius" || tool === "oval");
         if (tool === "dim" && sketchDimTextInput) {
           sketchDimTextInput.focus();
         }
       }
       if (sketchAngleBadge) {
-        sketchAngleBadge.style.display = (tool === "line" && lastMeasuredAngle) ? "inline-block" : "none";
+        sketchAngleBadge.style.display = ((tool === "line" || tool === "oval") && lastMeasuredAngle) ? "inline-block" : "none";
       }
     }
 
     document.getElementById("toolPenBtn")?.addEventListener("click", () => setSketchTool("pen"));
     document.getElementById("toolStraightBtn")?.addEventListener("click", () => setSketchTool("straight"));
     document.getElementById("toolRectBtn")?.addEventListener("click", () => setSketchTool("rect"));
+    document.getElementById("toolCornerRadiusBtn")?.addEventListener("click", () => setSketchTool("corner_radius"));
+    document.getElementById("toolOvalBtn")?.addEventListener("click", () => setSketchTool("oval"));
     document.getElementById("toolCircleBtn")?.addEventListener("click", () => setSketchTool("circle"));
     document.getElementById("toolTriangleBtn")?.addEventListener("click", () => setSketchTool("triangle"));
     document.getElementById("toolTrapezBtn")?.addEventListener("click", () => setSketchTool("trapez"));
@@ -3608,7 +4038,9 @@
       }
       const st = getState();
       const rawObs = (document.getElementById("sketchObs").value || "").trim();
-      const angleNote = (sketchTool === "line" && lastMeasuredAngle) ? `Unghi desenat ~${lastMeasuredAngle}°` : "";
+      const angleNote = ((sketchTool === "line" || sketchTool === "oval") && lastMeasuredAngle)
+        ? (sketchTool === "oval" ? `Oval ${lastMeasuredAngle}` : `Unghi desenat ~${lastMeasuredAngle}°`)
+        : "";
       const finalObs = [rawObs, angleNote].filter(Boolean).join(" • ") || "Din schiță tabletă";
 
       customPartsList.push({
@@ -3631,7 +4063,47 @@
       renderAll();
     });
 
-    // --- Adăugare piesă teșită / trapezoidală (o singură piesă) ---
+    document.querySelectorAll("#radiusPresetChips .preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const val = r(chip.dataset.r) || 80;
+        document.getElementById("radValueInput").value = val;
+        const nameInp = document.getElementById("radPieceName");
+        if (nameInp && /^Piesă colț rotunjit R\d+$/i.test(nameInp.value.trim())) {
+          nameInp.value = `Piesă colț rotunjit R${val}`;
+        }
+        renderAll();
+      });
+    });
+
+    document.getElementById("addRadiusToCurrentBtn")?.addEventListener("click", () => {
+      const st = getState();
+      customPartsList.push(buildRadiusPieceObject(st));
+      renderAll();
+    });
+
+    document.getElementById("addRadiusToProjectCorpBtn")?.addEventListener("click", () => {
+      const sel = document.getElementById("trapezTargetCorpSelect");
+      const targetIdx = sel && sel.value !== "" ? r(sel.value) : -1;
+      if (targetIdx < 0 || !projectCorps[targetIdx]) {
+        alert("Alege mai întâi un corp din Listă Proiect.");
+        return;
+      }
+      const targetCorp = projectCorps[targetIdx];
+      targetCorp.customParts = targetCorp.customParts || [];
+      targetCorp.radiusSketches = targetCorp.radiusSketches || [];
+      const rm = getRadiusShapeMetrics();
+      const piece = buildRadiusPieceObject(targetCorp.state || getState());
+      piece.color = getPalLabel(targetCorp.state || getState());
+      targetCorp.customParts.push(piece);
+      targetCorp.radiusSketches.push({
+        id: piece.id,
+        name: piece.name,
+        metrics: rm
+      });
+      saveProject();
+      renderProjectList();
+    });
+
     document.getElementById("addTrapezToCurrentBtn")?.addEventListener("click", () => {
       const st = getState();
       customPartsList.push(buildTrapezPieceObject(st));
@@ -3662,7 +4134,6 @@
       renderProjectList();
     });
 
-    // --- Manager module numerotate (M1, M2, M3...) din poză / schiță ---
     function renderModulesManager() {
       const container = document.getElementById("modulesContainer");
       if (!container) return;
@@ -3795,6 +4266,7 @@
           viewMode: "2d",
           sketchDataUrl: referencePhotoDataUrl || "",
           trapezSketches: [],
+          radiusSketches: [],
           overrides: {},
           partColors: {},
           partObs: { lat: `${m.code} — ${m.name}` },
@@ -3886,6 +4358,7 @@
         viewMode: currentViewMode === "sketch" ? "2d" : currentViewMode,
         sketchDataUrl,
         trapezSketches: [],
+        radiusSketches: [],
         overrides: { ...manualOverrides },
         partColors: { ...partColorOverrides },
         partObs: { ...partObsOverrides },
