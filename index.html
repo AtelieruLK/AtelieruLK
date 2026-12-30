@@ -626,7 +626,7 @@
 
       <div class="riflaje-box" id="riflajeSection" style="display:none;">
         <div style="font-size:0.9rem; font-weight:700; color:var(--ink); margin-bottom:8px;">
-          Calculator Riflaje
+          Calculator Riflaje + Placă suport
         </div>
         <div class="grid-2">
           <label>Înălțime placă / riflaj [mm]
@@ -636,18 +636,23 @@
             <input type="number" id="riflajPlacaL" value="500" min="20" step="1" />
           </label>
         </div>
-        <div class="grid-3" style="margin-top:10px;">
+        <div class="grid-2" style="margin-top:10px;">
           <label>Grosime PAL / lamelă [mm]
             <input type="number" id="riflajGrosime" value="18" min="1" step="1" />
           </label>
           <label>Spațiu liber între lamele [mm]
-            <input type="number" id="riflajSpatiu" value="18" min="0" step="1" />
-          </label>
-          <label>Adâncime riflaj [mm]
-            <input type="number" id="riflajAdancime" value="75" min="10" step="1" />
+            <input type="number" id="riflajSpatiu" value="19" min="0" step="1" />
           </label>
         </div>
-        <label style="margin-top:10px;">Observație implicită debitare
+        <div class="grid-2" style="margin-top:10px;">
+          <label>Adâncime debitare (înainte de retăiere) [mm]
+            <input type="number" id="riflajAdancime" value="75" min="10" step="1" />
+          </label>
+          <label>Grosime pânză tăiere [mm]
+            <input type="number" id="riflajPanza" value="5" min="0" step="0.5" />
+          </label>
+        </div>
+        <label style="margin-top:10px;">Observație implicită debitare riflaje
           <input type="text" id="riflajObs" value="Retăiate la jumătate" />
         </label>
         <div class="spec-box" id="riflajeSpecBox"></div>
@@ -713,7 +718,7 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "atelierulk_proiect_v23";
+    const STORAGE_KEY = "atelierulk_proiect_v24";
     const PROJECT_NAME_KEY = "atelierulk_nume_comanda_v1";
     const QUICK_OBS = [
       "Canal LED",
@@ -885,13 +890,23 @@
       const rH = Math.max(50, r(st.riflajH) || 2000);
       const rPlacaL = Math.max(20, r(st.riflajPlacaL) || 500);
       const rGros = Math.max(1, r(st.riflajGrosime) || 18);
-      const rSpatiu = Math.max(0, r(st.riflajSpatiu));
+      const rSpatiu = Math.max(0, r(st.riflajSpatiu ?? 19));
       const rAdanc = Math.max(10, r(st.riflajAdancime) || 75);
+      const rPanza = Math.max(0, Number(st.riflajPanza ?? 5));
       const pas = rGros + rSpatiu;
       const count = pas > 0 ? Math.max(0, Math.floor((rPlacaL + rSpatiu) / pas)) : 0;
-      const usedWidth = count > 0 ? count * rGros + (count - 1) * rSpatiu : 0;
-      const restWidth = Math.max(0, rPlacaL - usedWidth);
-      return { rH, rPlacaL, rGros, rSpatiu, rAdanc, pas, count, usedWidth, restWidth };
+      const exactBoardWidth = count > 0 ? count * rGros + (count - 1) * rSpatiu : rPlacaL;
+      const restWidth = Math.max(0, rPlacaL - exactBoardWidth);
+
+      const cutCount = count > 0 ? Math.ceil(count / 2) : 0;
+      const resultingCount = cutCount * 2;
+      const finalDepth = Math.max(0, Math.floor((rAdanc - rPanza) / 2));
+
+      return {
+        rH, rPlacaL, rGros, rSpatiu, rAdanc, rPanza,
+        pas, count, exactBoardWidth, restWidth,
+        cutCount, resultingCount, finalDepth
+      };
     }
 
     function syncShelfDepthToBody() {
@@ -1071,6 +1086,7 @@
         riflajGrosime: Math.max(1, r(document.getElementById("riflajGrosime").value) || 18),
         riflajSpatiu: Math.max(0, r(document.getElementById("riflajSpatiu").value)),
         riflajAdancime: Math.max(10, r(document.getElementById("riflajAdancime").value) || 75),
+        riflajPanza: Math.max(0, Number(document.getElementById("riflajPanza").value) || 0),
         riflajObs: document.getElementById("riflajObs").value
       };
     }
@@ -1115,17 +1131,29 @@
 
       if (mod === "riflaje") {
         const rm = getRiflajeMetrics(st);
-        const defaultRiflajObs = (st.riflajObs || "Retăiate la jumătate").trim();
+        const baseObs = (st.riflajObs || "Retăiate la jumătate").trim();
+        const finalObs = `${baseObs} (pânză ${rm.rPanza} mm) → rezultă ${rm.resultingCount} buc de ${rm.finalDepth} mm (necesar: ${rm.count} buc)`;
+        pushPart(
+          "placa_suport_riflaje",
+          "Placă suport riflaje",
+          rm.rH,
+          rm.exactBoardWidth,
+          1,
+          2,
+          2,
+          absCorp,
+          `Rotunjită la ${rm.count} buc (${rm.rGros} mm + ${rm.rSpatiu} mm spațiu) — ocupă placa întreagă`
+        );
         pushPart(
           "riflaje_lamele",
           `Riflaje (lamele ${rm.rGros} mm, spațiu ${rm.rSpatiu} mm)`,
           rm.rH,
           rm.rAdanc,
-          rm.count,
+          rm.cutCount,
           1,
           0,
           absCorp,
-          defaultRiflajObs
+          finalObs
         );
       } else {
         let fundL = montaj === "capac_fund_intre_laterale" ? L - 2 * g : L;
@@ -1498,16 +1526,16 @@
     function buildRiflajeSvg2dHtml(st, titlePrefix = "") {
       const rm = getRiflajeMetrics(st);
       const boxW = 280, boxH = 195;
-      const scale = Math.min((boxW - 70) / rm.rPlacaL, (boxH - 52) / rm.rH);
-      const w = Math.max(60, rm.rPlacaL * scale);
+      const scale = Math.min((boxW - 70) / rm.exactBoardWidth, (boxH - 52) / rm.rH);
+      const w = Math.max(60, rm.exactBoardWidth * scale);
       const h = Math.max(80, rm.rH * scale);
       const x = (boxW - w) / 2;
       const y = (boxH - h) / 2 + 4;
       const prefixTxt = titlePrefix ? `${titlePrefix} — ` : "";
 
       let svg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
-      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.2" font-weight="700" fill="#221c18">${prefixTxt}Riflaje: ${rm.count} buc (${rm.rGros} / spațiu ${rm.rSpatiu})</text>`;
-      svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f7f1e6" stroke="#b9a993" stroke-width="1.2" stroke-dasharray="3,2" />`;
+      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.2" font-weight="700" fill="#221c18">${prefixTxt}Riflaje: ${rm.cutCount} buc → ${rm.resultingCount} buc (${rm.finalDepth} mm)</text>`;
+      svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f7f1e6" stroke="#2b211b" stroke-width="1.4" />`;
 
       for (let i = 0; i < rm.count; i++) {
         const lx = x + i * rm.pas * scale;
@@ -1516,7 +1544,7 @@
       }
 
       svg += `<text x="${x - 5}" y="${y + h / 2 + 3}" text-anchor="end" font-size="9.5" font-weight="700" fill="#221c18">${rm.rH}</text>`;
-      svg += `<text x="${boxW / 2}" y="${y + h + 13}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#221c18">Lățime placă: ${rm.rPlacaL} mm • Adâncime: ${rm.rAdanc} mm</text>`;
+      svg += `<text x="${boxW / 2}" y="${y + h + 13}" text-anchor="middle" font-size="9.3" font-weight="700" fill="#221c18">Placă suport: ${rm.rH} × ${rm.exactBoardWidth} mm (Deb. ${rm.rAdanc} mm)</text>`;
       svg += `</svg></div>`;
       return svg;
     }
@@ -1524,17 +1552,18 @@
     function buildRiflajeSvg3dHtml(st, titlePrefix = "") {
       const rm = getRiflajeMetrics(st);
       const boxW = 300, boxH = 210;
-      const scale = Math.min((boxW - 90) / rm.rPlacaL, (boxH - 60) / rm.rH);
+      const scale = Math.min((boxW - 90) / rm.exactBoardWidth, (boxH - 60) / rm.rH);
       const h = Math.max(70, rm.rH * scale);
       const dx = Math.min(26, Math.max(10, rm.rAdanc * scale * 1.1));
       const dy = dx * 0.52;
-      const totalW = Math.max(60, rm.rPlacaL * scale);
+      const totalW = Math.max(60, rm.exactBoardWidth * scale);
       const baseX = (boxW - (totalW + dx)) / 2 + dx * 0.4;
       const baseY = boxH - 24;
       const prefixTxt = titlePrefix ? `${titlePrefix} — ` : "";
 
       let svg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
-      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.2" font-weight="700" fill="#221c18">${prefixTxt}3D Riflaje: ${rm.count} buc × ${rm.rH} × ${rm.rAdanc}</text>`;
+      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10" font-weight="700" fill="#221c18">${prefixTxt}3D Placă ${rm.rH}×${rm.exactBoardWidth} • ${rm.cutCount} buc → ${rm.resultingCount} buc</text>`;
+      svg += `<rect x="${baseX.toFixed(1)}" y="${(baseY - h).toFixed(1)}" width="${totalW.toFixed(1)}" height="${h.toFixed(1)}" fill="#efe3d0" stroke="#2b211b" stroke-width="1.2" />`;
 
       for (let i = 0; i < rm.count; i++) {
         const x1 = baseX + i * rm.pas * scale;
@@ -1547,7 +1576,7 @@
         svg += `<rect x="${x1.toFixed(1)}" y="${yTop}" width="${lwPx.toFixed(1)}" height="${h}" fill="#d2a065" stroke="#2b211b" stroke-width="0.6" />`;
       }
 
-      svg += `<text x="${baseX + totalW / 2}" y="${baseY + 14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#221c18">Lățime: ${rm.rPlacaL} mm • ${rm.rGros} / ${rm.rSpatiu} mm</text>`;
+      svg += `<text x="${baseX + totalW / 2}" y="${baseY + 14}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#221c18">Placă: ${rm.exactBoardWidth} mm • ${rm.rGros} / ${rm.rSpatiu} mm</text>`;
       svg += `</svg></div>`;
       return svg;
     }
@@ -1875,7 +1904,7 @@
         const dimLabel = corp.state.mod === "riflaje"
           ? (() => {
               const rm = getRiflajeMetrics(corp.state);
-              return `Riflaje ${rm.count} buc • H ${rm.rH} × Adânc. ${rm.rAdanc} mm (placă L ${rm.rPlacaL} mm)`;
+              return `Placă suport ${rm.rH} × ${rm.exactBoardWidth} mm + ${rm.cutCount} buc deb. → ${rm.resultingCount} buc (${rm.finalDepth} mm)`;
             })()
           : corp.state.mansardMode
             ? `Mansardă H stânga ${corp.state.hLeft} / H dreapta ${corp.state.hRight} × L ${corp.state.L} × A ${corp.state.A} mm (${corp.state.g} mm)`
@@ -2002,7 +2031,7 @@
     function saveProject() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(projectCorps)); } catch (e) {} }
     function loadProject() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v22") || localStorage.getItem("atelierulk_proiect_v21") || localStorage.getItem("atelierulk_proiect_v20") || localStorage.getItem("atelierulk_proiect_v19");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("atelierulk_proiect_v23") || localStorage.getItem("atelierulk_proiect_v22") || localStorage.getItem("atelierulk_proiect_v21");
         if (raw) projectCorps = JSON.parse(raw) || [];
       } catch (e) { projectCorps = []; }
     }
@@ -2059,7 +2088,7 @@
         const dimLabel = st.mod === "riflaje"
           ? (() => {
               const rm = getRiflajeMetrics(st);
-              return `Riflaje ${rm.count} buc • H ${rm.rH} × Adânc. ${rm.rAdanc} mm (placă L ${rm.rPlacaL} mm)`;
+              return `Placă suport ${rm.rH} × ${rm.exactBoardWidth} mm + ${rm.cutCount} buc deb. → ${rm.resultingCount} buc (${rm.finalDepth} mm)`;
             })()
           : st.mansardMode
             ? `Mansardă H stânga ${st.hLeft} / H dreapta ${st.hRight} × L ${st.L} × A ${st.A} mm (${st.g} mm)`
@@ -2160,12 +2189,12 @@
 
       if (isRiflaje) {
         const rm = getRiflajeMetrics(st);
-        document.getElementById("dimBadge").textContent = `Riflaje ${rm.count} buc • H ${rm.rH} × Adânc. ${rm.rAdanc} mm`;
+        document.getElementById("dimBadge").textContent = `Placă ${rm.rH} × ${rm.exactBoardWidth} mm • ${rm.cutCount} buc → ${rm.resultingCount} buc de ${rm.finalDepth} mm`;
         document.getElementById("riflajeSpecBox").innerHTML =
-          `<strong>Calcul riflaje pe lățimea de ${rm.rPlacaL} mm</strong><br>` +
-          `Bucăți care încap: <strong>${rm.count} buc</strong> (${rm.rGros} mm PAL + ${rm.rSpatiu} mm spațiu liber)<br>` +
-          `Lățime ocupată: <strong>${rm.usedWidth} mm</strong> • Rest rămas: <strong>${rm.restWidth} mm</strong><br>` +
-          `<span style="font-size:0.8rem;color:#665d55;">Cote debitare: ${rm.rH} × ${rm.rAdanc} mm • Observație: ${st.riflajObs || "Retăiate la jumătate"}</span>`;
+          `<strong>Calcul riflaje &amp; placă suport (spațiu liber ${rm.rSpatiu} mm)</strong><br>` +
+          `Necesar pe placă: <strong>${rm.count} buc</strong> (${rm.rGros} mm PAL + ${rm.rSpatiu} mm spațiu liber)<br>` +
+          `Placă suport rotunjită (ocupă placa întreagă): <strong>${rm.rH} × ${rm.exactBoardWidth} mm</strong> (diferență față de ${rm.rPlacaL} mm: ${rm.restWidth} mm)<br>` +
+          `Debitare (retăiate în jumătate, pânză ${rm.rPanza} mm): <strong>${rm.cutCount} buc × ${rm.rAdanc} mm</strong> → rezultă <strong>${rm.resultingCount} buc de ${rm.finalDepth} mm</strong>`;
       } else {
         const lw = st.L - 2 * st.g;
         const sideL = r((st.L - 3 * st.g) / 2);
@@ -2317,8 +2346,9 @@
       document.getElementById("riflajH").value = 2000;
       document.getElementById("riflajPlacaL").value = 500;
       document.getElementById("riflajGrosime").value = 18;
-      document.getElementById("riflajSpatiu").value = 18;
+      document.getElementById("riflajSpatiu").value = 19;
       document.getElementById("riflajAdancime").value = 75;
+      document.getElementById("riflajPanza").value = 5;
       document.getElementById("riflajObs").value = "Retăiate la jumătate";
       syncDrawerSelectors();
       renderAll();
