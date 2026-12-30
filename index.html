@@ -485,6 +485,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      position: relative;
     }
     .sketch-saved-title {
       font-size: 0.8rem;
@@ -1397,8 +1398,8 @@
       };
     }
 
-    function buildTrapezSvgHtml() {
-      const tm = getTrapezMetrics();
+    function buildTrapezSvgHtml(titlePrefix = "", customMetrics = null, customName = "") {
+      const tm = customMetrics || getTrapezMetrics();
       const boxW = 290, boxH = 195;
       const scale = Math.min((boxW - 96) / tm.base, (boxH - 58) / tm.maxLen);
       const w = Math.max(55, tm.base * scale);
@@ -1409,9 +1410,12 @@
       const rightX = leftX + w;
       const topLeftY = baseY - hL;
       const topRightY = baseY - hR;
+      const headerTxt = titlePrefix
+        ? `${titlePrefix}${customName ? ` — ${customName}` : ""} (St ${tm.hLeft}/Dr ${tm.hRight}×${tm.base})`
+        : `Piesă 2D — St ${tm.hLeft} / Dr ${tm.hRight} × Bază ${tm.base} mm`;
 
       let svg = `<div class="svg-panel"><svg width="${boxW}" height="${boxH}" viewBox="0 0 ${boxW} ${boxH}">`;
-      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="10.2" font-weight="700" fill="#14100d">Piesă 2D — St ${tm.hLeft} / Dr ${tm.hRight} × Bază ${tm.base} mm</text>`;
+      svg += `<text x="${boxW / 2}" y="13" text-anchor="middle" font-size="9.8" font-weight="700" fill="#14100d">${headerTxt}</text>`;
       svg += `<polygon points="${leftX},${baseY} ${rightX},${baseY} ${rightX},${topRightY} ${leftX},${topLeftY}" fill="#f3ece2" stroke="#2b211b" stroke-width="2" />`;
       svg += `<line x1="${leftX}" y1="${topLeftY}" x2="${rightX}" y2="${topRightY}" stroke="#9e2a2b" stroke-width="2.2" />`;
       svg += `<text x="${leftX - 5}" y="${(topLeftY + baseY) / 2 + 3}" text-anchor="end" font-size="10" font-weight="700" fill="#14100d">${tm.hLeft}</text>`;
@@ -2678,8 +2682,17 @@
       return svg;
     }
 
-    function buildCorpPreviewHtml(st, viewMode, titlePrefix = "") {
-      return viewMode === "3d" ? buildSvg3dHtml(st, titlePrefix) : buildSvg2dHtml(st, titlePrefix);
+    function buildCorpPreviewHtml(st, viewMode, titlePrefix = "", trapezSketches = []) {
+      let html = viewMode === "3d" ? buildSvg3dHtml(st, titlePrefix) : buildSvg2dHtml(st, titlePrefix);
+      if (Array.isArray(trapezSketches) && trapezSketches.length) {
+        trapezSketches.forEach((ts, tIdx) => {
+          const tLabel = trapezSketches.length > 1
+            ? `${titlePrefix || "Corp"} • Trapez ${tIdx + 1}`
+            : `${titlePrefix || "Corp"} • Piesă trapezoidală`;
+          html += buildTrapezSvgHtml(tLabel, ts.metrics, ts.name);
+        });
+      }
+      return html;
     }
 
     function renderSvg(st) {
@@ -2782,6 +2795,7 @@
         corp.partObs = corp.partObs || {};
         corp.qtyOverrides = corp.qtyOverrides || {};
         corp.customParts = corp.customParts || [];
+        corp.trapezSketches = corp.trapezSketches || [];
         corp.viewMode = corp.viewMode || (currentViewMode === "sketch" ? "2d" : currentViewMode) || "2d";
 
         const parts = computeParts(corp.state, corp.overrides || {}, corp.partColors, corp.partObs, corp.customParts, corp.qtyOverrides);
@@ -2820,6 +2834,19 @@
 
         toggleGroup.append(btn2d, btn3d);
         rightControls.appendChild(toggleGroup);
+
+        if (corp.trapezSketches && corp.trapezSketches.length) {
+          const delTrapezBtn = document.createElement("button");
+          delTrapezBtn.type = "button";
+          delTrapezBtn.className = "secondary mini-btn";
+          delTrapezBtn.textContent = "Șterge desen trapez";
+          delTrapezBtn.addEventListener("click", () => {
+            corp.trapezSketches = [];
+            saveProject();
+            renderProjectList();
+          });
+          rightControls.appendChild(delTrapezBtn);
+        }
 
         if (corp.sketchDataUrl) {
           const delSketchBtn = document.createElement("button");
@@ -2872,7 +2899,7 @@
 
         const corpSvgDiv = document.createElement("div");
         corpSvgDiv.className = "corp-svg-wrap";
-        let previewHtml = buildCorpPreviewHtml(corp.state, corp.viewMode, `Corp ${idx + 1}`);
+        let previewHtml = buildCorpPreviewHtml(corp.state, corp.viewMode, `Corp ${idx + 1}`, corp.trapezSketches);
         if (corp.sketchDataUrl) {
           previewHtml += `<div class="svg-panel"><div class="sketch-saved-title">Schiță / poză atașată — Corp ${idx + 1}</div><img src="${corp.sketchDataUrl}" alt="Schiță Corp ${idx + 1}" class="sketch-saved-img" /></div>`;
         }
@@ -3058,6 +3085,18 @@
               <strong>Observații Corp ${idx + 1}:</strong> ${corp.corpObs}
             </p>
           `;
+        }
+
+        if (Array.isArray(corp.trapezSketches) && corp.trapezSketches.length) {
+          corp.trapezSketches.forEach((ts, tIdx) => {
+            const m = ts.metrics || {};
+            bodyHtml += `
+              <p style="font-family:Calibri,Arial,sans-serif;font-size:9.5pt;color:#14100d;margin:3pt 0 4pt 0;">
+                <strong>Desen piesă trapezoidală ${tIdx + 1} (${ts.name || "Piesă trapezoidală"}):</strong>
+                Stânga ${m.hLeft} mm • Dreapta ${m.hRight} mm • Bază ${m.base} mm • Pantă ${r(m.slopeLen)} mm (~${Number(m.angleDeg || 0).toFixed(1)}°)
+              </p>
+            `;
+          });
         }
 
         if (corp.sketchDataUrl) {
@@ -3608,9 +3647,17 @@
       }
       const targetCorp = projectCorps[targetIdx];
       targetCorp.customParts = targetCorp.customParts || [];
+      targetCorp.trapezSketches = targetCorp.trapezSketches || [];
+      const tm = getTrapezMetrics();
+      const nameVal = (document.getElementById("trapezName")?.value || "").trim() || "Piesă teșită / laterală trapezoidală";
       const piece = buildTrapezPieceObject(targetCorp.state || getState());
       piece.color = getPalLabel(targetCorp.state || getState());
       targetCorp.customParts.push(piece);
+      targetCorp.trapezSketches.push({
+        id: piece.id,
+        name: nameVal,
+        metrics: tm
+      });
       saveProject();
       renderProjectList();
     });
@@ -3747,6 +3794,7 @@
           corpObs: "",
           viewMode: "2d",
           sketchDataUrl: referencePhotoDataUrl || "",
+          trapezSketches: [],
           overrides: {},
           partColors: {},
           partObs: { lat: `${m.code} — ${m.name}` },
@@ -3837,6 +3885,7 @@
         corpObs: "",
         viewMode: currentViewMode === "sketch" ? "2d" : currentViewMode,
         sketchDataUrl,
+        trapezSketches: [],
         overrides: { ...manualOverrides },
         partColors: { ...partColorOverrides },
         partObs: { ...partObsOverrides },
