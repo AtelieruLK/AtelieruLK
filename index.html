@@ -1721,6 +1721,8 @@
       document.getElementById("grosimeCorp").value = "18";
       document.getElementById("topType").value = "traverse";
       document.getElementById("latimeTraverse").value = 60;
+      document.getElementById("rostUsaH").value = 3;
+      document.getElementById("rostFrontH").value = 3;
       document.getElementById("customDoorH").value = 0;
       document.getElementById("customDoorL").value = 0;
       document.getElementById("customTopDrawerFrontH").value = 0;
@@ -1762,6 +1764,7 @@
         document.getElementById("politeFixe").value = 0;
         document.getElementById("latimePolita").value = 563;
         document.getElementById("adancimePolita").value = 510;
+        document.getElementById("rostUsaH").value = 0;
         document.getElementById("frontHeightOffset").value = -30;
         document.getElementById("golaCutH").value = 50;
         document.getElementById("golaCutPosNote").value = "Decupaj Gola J la laterale";
@@ -1773,7 +1776,7 @@
         partObsOverrides = {
           lat: "Decupaj Gola J"
         };
-        if (infoEl) infoEl.textContent = "Corp Gola J: 760×600×520, fâșii 60 mm (cant doar pe lungime), ușă −30 mm pe înălțime, poliță 563×510 mm, „Decupaj Gola J” la laterale.";
+        if (infoEl) infoEl.textContent = "Corp Gola J: 760×600×520, fâșii 60 mm (cant doar pe lungime), ușă −30 mm pe înălțime (rost H = 0), poliță 563×510 mm, „Decupaj Gola J” la laterale.";
       } else if (presetKey === "sertare_gtv") {
         document.getElementById("modSertare").checked = true;
         document.getElementById("hInput").value = 760;
@@ -1799,6 +1802,7 @@
         document.getElementById("montajCorp").value = "laterale_peste_fund";
         document.getElementById("nrSertare").value = 3;
         document.getElementById("drawerSystem").value = "gtv_axis_pro";
+        document.getElementById("rostFrontH").value = 0;
         document.getElementById("frontHeightOffset").value = -30;
         document.getElementById("golaCutH").value = 50;
         document.getElementById("golaCutPosNote").value = "Decupaj Gola J+J la laterale";
@@ -1812,7 +1816,7 @@
         partObsOverrides = {
           lat: "Decupaj Gola J+J"
         };
-        if (infoEl) infoEl.textContent = "Sertare Gola J: 760×600×520, 3 sertare cu fronturi mai mici cu 30 mm, „Decupaj Gola J+J” la laterale.";
+        if (infoEl) infoEl.textContent = "Sertare Gola J: 760×600×520, 3 sertare cu fronturi mai mici cu 30 mm (rost H = 0), „Decupaj Gola J+J” la laterale.";
       } else if (presetKey === "cuptor") {
         document.getElementById("modSertarUsi").checked = true;
         document.getElementById("hInput").value = 760;
@@ -1865,9 +1869,9 @@
         document.getElementById("politeFixe").value = 0;
         document.getElementById("latimePolita").value = 563;
         document.getElementById("adancimePolita").value = 290;
-        document.getElementById("rostUsaH").value = -7;
+        document.getElementById("rostUsaH").value = 0;
         document.getElementById("rostUsa1L").value = 3;
-        document.getElementById("frontHeightOffset").value = 0;
+        document.getElementById("frontHeightOffset").value = 10;
         manualOverrides = {
           lat: { cantL: 1, cantW: 2 },
           fund: { cantL: 1, cantW: 0 },
@@ -1879,7 +1883,7 @@
         partObsOverrides = {
           usa_1: "ABS roată"
         };
-        if (infoEl) infoEl.textContent = "Corp suspendat ușă+10: 800×600×300, ușă 810×597 mm (+10 mm), ABS roată pe toate laturile.";
+        if (infoEl) infoEl.textContent = "Corp suspendat ușă+10: 800×600×300, ușă 810×597 mm (+10 mm, rost H = 0), ABS roată pe toate laturile.";
       }
 
       document.querySelectorAll("#presetCorpsRow .preset-corp-btn").forEach((btn) => {
@@ -4265,6 +4269,7 @@
     ["radLenInput", "radWidInput", "radValueInput", "radPieceName", "radObsExtra"].forEach((id) => {
       document.getElementById(id)?.addEventListener("input", () => { renderRadiusShapePanel(); renderSvg(getState()); });
     });
+
     document.querySelectorAll("#radiusPresetChips .preset-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         document.getElementById("radValueInput").value = chip.dataset.r;
@@ -4315,48 +4320,44 @@
       renderProjectList();
     });
 
-    document.querySelectorAll("input, select").forEach((el) => {
-      if (["palBrand", "palFilter", "palCode", "palCustom", "aInput", "lInput", "adancimePolita", "latimePolita", "projectNameInput", "nrSertare", "sketchPhotoInput", "trapezTargetCorpSelect", "trapezHLeft", "trapezHRight", "trapezBase", "trapezName", "trapezObsExtra", "radiusShapeMode", "cornerPosSelect", "radLenInput", "radWidInput", "radValueInput", "radPieceName", "radObsExtra", "archLenInput", "archWidInput", "archDepthInput", "archEndInput", "arch1Input", "arch2Input", "arch3Input", "archPieceName", "archObsExtra", "golaSketchPhotoInput"].includes(el.id)) return;
-      el.addEventListener("input", renderAll);
-      el.addEventListener("change", renderAll);
-    });
-
-    document.getElementById("nrSertare").addEventListener("input", () => { syncDrawerSelectors(); renderAll(); });
-    document.getElementById("nrSertare").addEventListener("change", () => { setDrawerCount(document.getElementById("nrSertare").value); });
-    document.getElementById("incSertareBtn").addEventListener("click", () => setDrawerCount(r(document.getElementById("nrSertare").value) + 1));
     document.getElementById("decSertareBtn").addEventListener("click", () => setDrawerCount(r(document.getElementById("nrSertare").value) - 1));
+    document.getElementById("incSertareBtn").addEventListener("click", () => setDrawerCount(r(document.getElementById("nrSertare").value) + 1));
 
-    document.getElementById("palBrand").addEventListener("change", () => {
-      const brand = document.getElementById("palBrand").value;
-      syncPalCodes(brand === "Egger" ? DEFAULT_EGGER_DECOR : null);
-      if (palSearchOpen) renderPalSearchDropdown(true);
-      renderAll();
+    ["hInput", "lInput", "hLeftInput", "hRightInput", "mansardMode", "grosimeCorp", "montajCorp", "topType", "latimeTraverse", "absCorp", "absFront", "despartitorMijloc", "rafturiStanga", "rafturiDreapta", "nrUsi", "politeMobile", "politeFixe", "rostUsaH", "rostUsa1L", "rostUsa2L", "customDoorH", "customDoorL", "topDrawerFrontH", "customTopDrawerFrontH", "customTopDrawerFrontL", "customSubDoorH", "customSubDoorL", "topDrawerFrontGapH", "topDrawerFrontGapL", "topDrawerDoors", "topDrawerGapH", "topDrawerPoliteMobile", "topDrawerPoliteFixe", "topDrawerType", "drawerSystem", "sharedBoxHeight", "customDrawerFrontH", "customDrawerFrontL", "rostFrontH", "rostFrontL", "nlSertar", "spatePfl", "spateMaterial", "frontHeightOffset", "mdfSeparateColOnAdd", "golaCutH", "golaCutDepth", "golaCutPosNote", "riflajH", "riflajPlacaL", "riflajGrosime", "riflajSpatiu", "riflajAdancime", "riflajPanza", "riflajObs"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { el.addEventListener("input", renderAll); el.addEventListener("change", renderAll); }
     });
-    document.getElementById("palFilter").addEventListener("input", () => { syncPalCodes(null); renderAll(); });
+
+    document.querySelectorAll('input[name="modCorp"]').forEach((radio) => radio.addEventListener("change", renderAll));
+    document.getElementById("nrSertare").addEventListener("change", () => { syncDrawerSelectors(); renderAll(); });
+
+    document.getElementById("palBrand").addEventListener("change", () => { syncPalCodes(); renderPalSearchDropdown(palSearchOpen); renderAll(); });
+    document.getElementById("palFilter").addEventListener("input", () => { syncPalCodes(); renderAll(); });
     document.getElementById("palCode").addEventListener("change", renderAll);
 
-    const palCustomInput = document.getElementById("palCustom");
-    palCustomInput.addEventListener("focus", () => { palSearchOpen = true; renderPalSearchDropdown(true); });
-    palCustomInput.addEventListener("click", () => { palSearchOpen = true; renderPalSearchDropdown(true); });
-    palCustomInput.addEventListener("input", () => { palSearchOpen = true; renderPalSearchDropdown(true); renderAll(); });
-    palCustomInput.addEventListener("blur", () => {
+    const palCustomInp = document.getElementById("palCustom");
+    palCustomInp.addEventListener("focus", () => { palSearchOpen = true; renderPalSearchDropdown(true); });
+    palCustomInp.addEventListener("input", () => { palSearchOpen = true; renderPalSearchDropdown(true); renderAll(); });
+    palCustomInp.addEventListener("blur", () => {
       setTimeout(() => { palSearchOpen = false; renderPalSearchDropdown(false); }, 160);
     });
 
-    document.getElementById("toggleCantBtn").addEventListener("click", () => { showCantLines = !showCantLines; renderAll(); });
+    document.getElementById("projectNameInput").addEventListener("input", saveProjectName);
+
     document.getElementById("addCorpBtn").addEventListener("click", () => {
       const st = getState();
       const sketchUrl = captureSketchDataUrl();
+      const presetBtn = activePresetKey ? document.querySelector(`#presetCorpsRow .preset-corp-btn[data-preset="${activePresetKey}"]`) : null;
       projectCorps.push({
         state: st,
-        presetLabel: activePresetKey ? activePresetKey.toUpperCase() : "",
-        mdfSeparateColOnAdd: Boolean(st.mdfSeparateColOnAdd),
+        presetLabel: presetBtn ? presetBtn.textContent.trim() : "",
+        mdfSeparateColOnAdd: st.mdfSeparateColOnAdd,
         corpObs: "",
         overrides: { ...manualOverrides },
         partColors: { ...partColorOverrides },
         partObs: { ...partObsOverrides },
         qtyOverrides: { ...qtyOverrides },
-        customParts: customPartsList.map((cp) => ({ ...cp })),
+        customParts: JSON.parse(JSON.stringify(customPartsList)),
         trapezSketches: [],
         radiusSketches: [],
         archesSketches: [],
@@ -4364,28 +4365,38 @@
         ...(sketchUrl ? { sketchDataUrl: sketchUrl } : {})
       });
       saveProject();
+      renderProjectList();
       resetNewCorpDefaults();
     });
-    document.getElementById("resetFormBtn").addEventListener("click", resetNewCorpDefaults);
+
+    document.getElementById("resetFormBtn").addEventListener("click", () => {
+      resetNewCorpDefaults();
+    });
+
     document.getElementById("clearProjectBtn").addEventListener("click", () => {
       if (!projectCorps.length) return;
-      if (confirm("Sigur vrei să ștergi toate corpurile din proiect?")) { projectCorps = []; saveProject(); renderProjectList(); }
+      if (confirm("Sigur ștergi toate corpurile din lista de proiect?")) {
+        projectCorps = [];
+        saveProject();
+        renderProjectList();
+      }
     });
-    document.getElementById("projectNameInput").addEventListener("input", saveProjectName);
+
+    document.getElementById("toggleCantBtn").addEventListener("click", () => { showCantLines = !showCantLines; renderAll(); });
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("saveProjectPdfBtn").addEventListener("click", () => saveProjectPdf());
     document.getElementById("exportProjectWordBtn").addEventListener("click", exportProjectWord);
+    document.getElementById("saveProjectPdfBtn").addEventListener("click", () => saveProjectPdf());
     document.getElementById("printBtn").addEventListener("click", () => window.print());
 
     window.addEventListener("online", updateNetworkBadge);
     window.addEventListener("offline", updateNetworkBadge);
+    window.addEventListener("resize", resizeSketchCanvas);
 
     loadProjectName();
-    loadProject();
     syncPalCodes(DEFAULT_EGGER_DECOR);
-    syncShelfDepthToBody();
     syncDrawerSelectors();
     renderModulesList();
+    loadProject();
     updateNetworkBadge();
     registerOfflineServiceWorker();
     renderAll();
