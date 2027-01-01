@@ -3614,11 +3614,13 @@
 
     function renderSvg(st) {
       const baseHtml = buildCorpPreviewHtml(st, currentViewMode);
-      const golaHtml = buildGolaNotchesSvgHtml();
+      const gm = getGolaNotchesMetrics();
+      const gola2Html = buildGolaNotchesSvgHtml("Gola J — 2 decupaje", { ...gm, notchCount: 2, summary: `2 decupaje • ${gm.H} × ${gm.A} mm` });
+      const gola3Html = buildGolaNotchesSvgHtml("Gola J — 3 decupaje", { ...gm, notchCount: 3, summary: `3 decupaje • ${gm.H} × ${gm.A} mm` });
       const archesHtml = buildArchesSvgHtml();
       const radiusHtml = buildRadiusShapeSvgHtml();
       const trapezHtml = buildTrapezSvgHtml();
-      document.getElementById("svgPreview").innerHTML = baseHtml + golaHtml + archesHtml + radiusHtml + trapezHtml;
+      document.getElementById("svgPreview").innerHTML = baseHtml + archesHtml + radiusHtml + trapezHtml + gola2Html + gola3Html;
     }
 
     function cycleCant(current) { return (current + 1) % 3; }
@@ -4204,194 +4206,247 @@
       document.querySelectorAll("#sketchWrap .sketch-tools .preset-chip").forEach((b) => b.classList.remove("active"));
       const map = {
         pen: "toolPenBtn", straight: "toolStraightBtn", rect: "toolRectBtn",
-        corner_radius: "toolCornerRadiusBtn", oval: "toolOvalBtn", circle: "toolCircleBtn",
-        triangle: "toolTriangleBtn", trapez: "toolTrapezBtn", dim: "toolDimBtn",
-        line: "toolLineBtn", eraser: "toolEraserBtn"
+        oval: "toolOvalBtn", circle: "toolCircleBtn", dim: "toolDimBtn", line: "toolLineBtn", eraser: "toolEraserBtn"
       };
       if (map[toolName] && document.getElementById(map[toolName])) {
         document.getElementById(map[toolName]).classList.add("active");
       }
-      if (sketchDimBar) {
-        sketchDimBar.classList.toggle("open", toolName === "dim" || toolName === "corner_radius");
-        if ((toolName === "dim" || toolName === "corner_radius") && sketchDimTextInput && !sketchDimTextInput.value.trim()) {
-          sketchDimTextInput.value = toolName === "corner_radius" ? "R80" : "";
-        }
-      }
+      if (sketchDimBar) sketchDimBar.classList.toggle("open", toolName === "dim");
     }
 
-    if (sketchCanvas) {
+    if (sketchCanvas && sketchCtx) {
       sketchCanvas.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         const pt = getSketchPoint(e);
-        if (sketchTool === "dim" || sketchTool === "corner_radius") {
-          const txt = (sketchDimTextInput ? sketchDimTextInput.value : "").trim() || (sketchTool === "corner_radius" ? "R80" : "");
-          if (!txt) {
-            alert("Scrie mai întâi o cotă sau rază (ex: R80, R120, 450) în câmpul de cotă.");
-            return;
-          }
-          sketchStrokes.push({ tool: "dim", points: [pt], text: txt });
+        if (sketchTool === "dim") {
+          const val = (sketchDimTextInput?.value || "").trim();
+          if (!val) { alert("Scrie întâi textul cotei / razei."); return; }
+          sketchStrokes.push({ tool: "dim", text: val, points: [pt] });
           redrawSketch();
           return;
         }
         isDrawingSketch = true;
-        sketchCanvas.setPointerCapture(e.pointerId);
         activeStroke = { tool: sketchTool, points: [pt] };
-        redrawSketch();
+        sketchCanvas.setPointerCapture(e.pointerId);
       });
-
       sketchCanvas.addEventListener("pointermove", (e) => {
         if (!isDrawingSketch || !activeStroke) return;
+        e.preventDefault();
         const pt = getSketchPoint(e);
         if (sketchTool === "pen" || sketchTool === "eraser") activeStroke.points.push(pt);
         else activeStroke.points = [activeStroke.points[0], pt];
         redrawSketch();
       });
-
-      sketchCanvas.addEventListener("pointerup", () => {
+      const finishStroke = () => {
         if (!isDrawingSketch || !activeStroke) return;
-        isDrawingSketch = false;
         sketchStrokes.push(activeStroke);
         activeStroke = null;
+        isDrawingSketch = false;
         redrawSketch();
-      });
+      };
+      sketchCanvas.addEventListener("pointerup", finishStroke);
+      sketchCanvas.addEventListener("pointercancel", finishStroke);
     }
 
-    document.getElementById("toolPenBtn")?.addEventListener("click", () => setSketchTool("pen"));
-    document.getElementById("toolStraightBtn")?.addEventListener("click", () => setSketchTool("straight"));
-    document.getElementById("toolRectBtn")?.addEventListener("click", () => setSketchTool("rect"));
-    document.getElementById("toolCornerRadiusBtn")?.addEventListener("click", () => setSketchTool("corner_radius"));
-    document.getElementById("toolOvalBtn")?.addEventListener("click", () => setSketchTool("oval"));
-    document.getElementById("toolCircleBtn")?.addEventListener("click", () => setSketchTool("circle"));
-    document.getElementById("toolTriangleBtn")?.addEventListener("click", () => setSketchTool("triangle"));
-    document.getElementById("toolTrapezBtn")?.addEventListener("click", () => setSketchTool("trapez"));
-    document.getElementById("toolDimBtn")?.addEventListener("click", () => setSketchTool("dim"));
-    document.getElementById("toolLineBtn")?.addEventListener("click", () => setSketchTool("line"));
-    document.getElementById("toolEraserBtn")?.addEventListener("click", () => setSketchTool("eraser"));
-    document.getElementById("sketchUndoBtn")?.addEventListener("click", () => { sketchStrokes.pop(); redrawSketch(); });
-    document.getElementById("sketchClearBtn")?.addEventListener("click", () => { sketchStrokes = []; activeStroke = null; redrawSketch(); });
-
-    document.getElementById("sketchAddPartBtn")?.addEventListener("click", () => {
-      const st = getState();
-      const name = (document.getElementById("sketchPartName").value || "").trim() || "Piesă schiță";
-      const L = r(document.getElementById("sketchL").value) || st.L;
-      const w = r(document.getElementById("sketchW").value) || st.A;
-      const qty = Math.max(1, r(document.getElementById("sketchQty").value) || 1);
-      const obs = (document.getElementById("sketchObs").value || "").trim();
-      customPartsList.push({
-        id: `sketch_part_${Date.now()}`,
-        name,
-        color: getPalLabel(st),
-        L,
-        l: w,
-        qty,
-        cantL: 0,
-        cantW: 0,
-        obs
-      });
-      renderAll();
-    });
-
-    function renderModulesList() {
-      const wrap = document.getElementById("modulesContainer");
-      if (!wrap) return;
-      wrap.innerHTML = "";
+    function renderModulesEditor() {
+      const container = document.getElementById("modulesContainer");
+      if (!container) return;
+      container.innerHTML = "";
       sketchModules.forEach((m, idx) => {
-        const row = document.createElement("div"); row.className = "module-row";
-        const codeInp = document.createElement("input"); codeInp.type = "text"; codeInp.value = m.code;
+        const row = document.createElement("div");
+        row.className = "module-row";
+        const codeInp = document.createElement("input");
+        codeInp.type = "text"; codeInp.value = m.code || `M${idx + 1}`;
         codeInp.addEventListener("input", () => { m.code = codeInp.value; });
 
-        const nameInp = document.createElement("input"); nameInp.type = "text"; nameInp.value = m.name;
+        const nameInp = document.createElement("input");
+        nameInp.type = "text"; nameInp.value = m.name || "";
         nameInp.addEventListener("input", () => { m.name = nameInp.value; });
 
         const modSel = document.createElement("select");
-        [["usi", "Uși"], ["sertare", "Sertare"], ["sertar_usi", "Sertar + uși"]].forEach(([val, lbl]) => {
-          const opt = document.createElement("option"); opt.value = val; opt.textContent = lbl;
-          if (m.mod === val) opt.selected = true;
+        [["usi", "Uși și polițe"], ["sertare", "Sertare"], ["sertar_usi", "Sertar sus + ușă"], ["riflaje", "Riflaje"]].forEach(([v, lbl]) => {
+          const opt = document.createElement("option"); opt.value = v; opt.textContent = lbl;
+          if (m.mod === v) opt.selected = true;
           modSel.appendChild(opt);
         });
         modSel.addEventListener("change", () => { m.mod = modSel.value; });
 
-        const hInp = document.createElement("input"); hInp.type = "number"; hInp.value = m.H;
-        hInp.addEventListener("input", () => { m.H = Math.max(50, r(hInp.value) || 50); });
+        const hInp = document.createElement("input"); hInp.type = "number"; hInp.value = m.H; hInp.addEventListener("input", () => { m.H = Math.max(50, r(hInp.value) || 760); });
+        const lInp = document.createElement("input"); lInp.type = "number"; lInp.value = m.L; lInp.addEventListener("input", () => { m.L = Math.max(50, r(lInp.value) || 600); });
+        const aInp = document.createElement("input"); aInp.type = "number"; aInp.value = m.A; aInp.addEventListener("input", () => { m.A = Math.max(50, r(aInp.value) || 520); });
 
-        const lInp = document.createElement("input"); lInp.type = "number"; lInp.value = m.L;
-        lInp.addEventListener("input", () => { m.L = Math.max(50, r(lInp.value) || 50); });
-
-        const aInp = document.createElement("input"); aInp.type = "number"; aInp.value = m.A;
-        aInp.addEventListener("input", () => { m.A = Math.max(50, r(aInp.value) || 50); });
-
-        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "danger mini-btn"; delBtn.textContent = "×";
-        delBtn.addEventListener("click", () => { sketchModules.splice(idx, 1); renderModulesList(); });
+        const delBtn = document.createElement("button");
+        delBtn.type = "button"; delBtn.className = "danger mini-btn"; delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => { sketchModules.splice(idx, 1); renderModulesEditor(); });
 
         row.append(codeInp, nameInp, modSel, hInp, lInp, aInp, delBtn);
-        wrap.appendChild(row);
+        container.appendChild(row);
       });
     }
 
-    document.getElementById("sketchPhotoInput")?.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        referencePhotoDataUrl = String(reader.result || "");
-        const img = document.getElementById("sketchPhotoPreview");
-        if (img) {
-          img.src = referencePhotoDataUrl;
-          img.classList.add("show");
-        }
-      };
-      reader.readAsDataURL(file);
+    document.querySelectorAll("#presetCorpsRow .preset-corp-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyPresetCorp(btn.dataset.preset));
     });
 
-    document.getElementById("golaSketchPhotoInput")?.addEventListener("change", (e) => {
+    document.getElementById("markAllFrontsMdfBtn").addEventListener("click", () => {
+      const st = getState();
+      const currentParts = computeParts(st, manualOverrides, partColorOverrides, partObsOverrides, customPartsList, qtyOverrides);
+      let count = 0;
+      currentParts.forEach((p) => {
+        if (isFrontOrDoorPart(p.id, p.name)) {
+          if (!hasMdfFlag(p.obs)) {
+            const nextObs = toggleMdfInObs(p.obs);
+            if (p.isManual && customPartsList[p.manualIndex]) customPartsList[p.manualIndex].obs = nextObs;
+            else partObsOverrides[p.id] = nextObs;
+            count++;
+          }
+        }
+      });
+      renderAll();
+      alert(count > 0 ? `Au fost marcate ${count} poziții de uși / fronturi cu MDF.` : "Toate ușile / fronturile sunt deja marcate cu MDF.");
+    });
+
+    document.getElementById("applyGolaCutToPartsBtn").addEventListener("click", () => {
+      const gm = getGolaCutMetrics();
+      const note = `Decupaj Gola H ${gm.cutH} / Ad. ${gm.cutDepth} mm (${gm.posNote})`;
+      const curr = partObsOverrides["lat"] || "";
+      partObsOverrides["lat"] = curr ? `${curr} • ${note}` : note;
+      renderAll();
+    });
+
+    document.getElementById("golaSketchPhotoInput").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         golaSketchPhotoDataUrl = String(reader.result || "");
-        const img = document.getElementById("golaSketchPhotoPreview");
-        if (img) {
-          img.src = golaSketchPhotoDataUrl;
-          img.classList.add("show");
-        }
+        const prev = document.getElementById("golaSketchPhotoPreview");
+        if (prev) { prev.src = golaSketchPhotoDataUrl; prev.classList.add("show"); }
       };
       reader.readAsDataURL(file);
     });
 
-    document.getElementById("applyGolaCutToPartsBtn")?.addEventListener("click", () => {
-      const gm = getGolaCutMetrics();
-      const txt = `Decupaj Gola (${gm.cutH}×${gm.cutDepth} mm${gm.posNote ? ` • ${gm.posNote}` : ""})`;
-      partObsOverrides.lat = txt;
-      partObsOverrides.lat_st = txt;
-      partObsOverrides.lat_dr = txt;
+    ["golaCutH", "golaCutDepth", "golaCutPosNote"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", renderGolaCutPanel);
+    });
+
+    document.querySelectorAll("#golaNotchCountSelect, #golaNotchThickInput, #golaNotchHInput, #golaNotchAInput, #golaNotchPieceName, #golaNotchObsExtra").forEach((el) => {
+      el.addEventListener("input", () => { renderGolaNotchesPanel(); renderSvg(getState()); });
+      el.addEventListener("change", () => { renderGolaNotchesPanel(); renderSvg(getState()); });
+    });
+
+    document.getElementById("addGolaNotchesToCurrentBtn").addEventListener("click", () => {
+      customPartsList.push(buildGolaNotchesPieceObject(getState()));
       renderAll();
     });
 
-    document.getElementById("addModuleRowBtn")?.addEventListener("click", () => {
-      const nextNum = sketchModules.length + 1;
-      sketchModules.push({ code: `M${nextNum}`, name: `Modul ${nextNum}`, mod: "usi", H: 2200, L: 600, A: 520 });
-      renderModulesList();
+    document.getElementById("addGolaNotchesToProjectCorpBtn").addEventListener("click", () => {
+      const selVal = document.getElementById("trapezTargetCorpSelect").value;
+      const idx = selVal === "" ? -1 : r(selVal);
+      if (idx < 0 || !projectCorps[idx]) { alert("Alege mai întâi un corp din lista de proiect (secțiunea Trapez)."); return; }
+      const targetCorp = projectCorps[idx];
+      targetCorp.customParts = targetCorp.customParts || [];
+      targetCorp.golaSketches = targetCorp.golaSketches || [];
+      const gm = getGolaNotchesMetrics();
+      const piece = buildGolaNotchesPieceObject(targetCorp.state || getState());
+      targetCorp.customParts.push(piece);
+      targetCorp.golaSketches.push({ name: piece.name, metrics: { ...gm } });
+      saveProject();
+      renderProjectList();
     });
 
-    document.getElementById("pushAllModulesBtn")?.addEventListener("click", () => {
+    document.querySelectorAll("#archLenInput, #archWidInput, #archDepthInput, #archEndInput, #arch1Input, #arch2Input, #arch3Input").forEach((el) => {
+      el.addEventListener("input", () => { renderArchesPanel(); renderSvg(getState()); });
+    });
+
+    document.getElementById("addArchesToCurrentBtn").addEventListener("click", () => {
+      customPartsList.push(buildArchesPieceObject(getState()));
+      renderAll();
+    });
+
+    document.getElementById("addArchesToProjectCorpBtn").addEventListener("click", () => {
+      const selVal = document.getElementById("trapezTargetCorpSelect").value;
+      const idx = selVal === "" ? -1 : r(selVal);
+      if (idx < 0 || !projectCorps[idx]) { alert("Alege mai întâi un corp din lista de proiect."); return; }
+      const targetCorp = projectCorps[idx];
+      targetCorp.customParts = targetCorp.customParts || [];
+      targetCorp.archesSketches = targetCorp.archesSketches || [];
+      const piece = buildArchesPieceObject(targetCorp.state || getState());
+      targetCorp.customParts.push(piece);
+      targetCorp.archesSketches.push({ name: piece.name, metrics: { ...getArchesMetrics() } });
+      saveProject();
+      renderProjectList();
+    });
+
+    document.querySelectorAll("#radiusPresetChips .preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.getElementById("radValueInput").value = chip.dataset.r;
+        renderRadiusShapePanel();
+        renderSvg(getState());
+      });
+    });
+
+    document.querySelectorAll("#radiusShapeMode, #cornerPosSelect, #radLenInput, #radWidInput, #radValueInput").forEach((el) => {
+      el.addEventListener("input", () => { renderRadiusShapePanel(); renderSvg(getState()); });
+      el.addEventListener("change", () => { renderRadiusShapePanel(); renderSvg(getState()); });
+    });
+
+    document.getElementById("addRadiusToCurrentBtn").addEventListener("click", () => {
+      customPartsList.push(buildRadiusPieceObject(getState()));
+      renderAll();
+    });
+
+    document.getElementById("addRadiusToProjectCorpBtn").addEventListener("click", () => {
+      const selVal = document.getElementById("trapezTargetCorpSelect").value;
+      const idx = selVal === "" ? -1 : r(selVal);
+      if (idx < 0 || !projectCorps[idx]) { alert("Alege mai întâi un corp din lista de proiect."); return; }
+      const targetCorp = projectCorps[idx];
+      targetCorp.customParts = targetCorp.customParts || [];
+      targetCorp.radiusSketches = targetCorp.radiusSketches || [];
+      const piece = buildRadiusPieceObject(targetCorp.state || getState());
+      targetCorp.customParts.push(piece);
+      targetCorp.radiusSketches.push({ name: piece.name, metrics: { ...getRadiusShapeMetrics() } });
+      saveProject();
+      renderProjectList();
+    });
+
+    document.querySelectorAll("#trapezHLeft, #trapezHRight, #trapezBase").forEach((el) => {
+      el.addEventListener("input", () => { renderTrapezPanel(); renderSvg(getState()); });
+    });
+
+    document.getElementById("addTrapezToCurrentBtn").addEventListener("click", () => {
+      customPartsList.push(buildTrapezPieceObject(getState()));
+      renderAll();
+    });
+
+    document.getElementById("addTrapezToProjectCorpBtn").addEventListener("click", () => {
+      const selVal = document.getElementById("trapezTargetCorpSelect").value;
+      const idx = selVal === "" ? -1 : r(selVal);
+      if (idx < 0 || !projectCorps[idx]) { alert("Alege mai întâi un corp din lista de proiect."); return; }
+      const targetCorp = projectCorps[idx];
+      targetCorp.customParts = targetCorp.customParts || [];
+      targetCorp.trapezSketches = targetCorp.trapezSketches || [];
+      const piece = buildTrapezPieceObject(targetCorp.state || getState());
+      targetCorp.customParts.push(piece);
+      targetCorp.trapezSketches.push({ name: piece.name, metrics: { ...getTrapezMetrics() } });
+      saveProject();
+      renderProjectList();
+    });
+
+    document.getElementById("addModuleRowBtn").addEventListener("click", () => {
+      sketchModules.push({ code: `M${sketchModules.length + 1}`, name: "Modul nou", mod: "usi", H: 2200, L: 600, A: 510 });
+      renderModulesEditor();
+    });
+
+    document.getElementById("pushAllModulesBtn").addEventListener("click", () => {
       if (!sketchModules.length) return;
-      const baseState = getState();
+      const baseSt = getState();
       sketchModules.forEach((m) => {
-        const modState = {
-          ...baseState,
-          mansardMode: false,
-          mod: m.mod || "usi",
-          H: Math.max(50, r(m.H) || 2200),
-          L: Math.max(50, r(m.L) || 600),
-          A: Math.max(50, r(m.A) || 520),
-          latimePolita: Math.max(20, (r(m.L) || 600) - 2 * baseState.g - 1),
-          adancimePolita: Math.max(20, r(m.A) || 520)
-        };
+        const modSt = { ...baseSt, mod: m.mod || "usi", H: Math.max(50, r(m.H) || 2200), L: Math.max(50, r(m.L) || 600), A: Math.max(50, r(m.A) || 510) };
         projectCorps.push({
-          state: modState,
-          presetLabel: `${m.code || "Modul"}${m.name ? ` — ${m.name}` : ""}`,
-          mdfSeparateColOnAdd: baseState.mdfSeparateColOnAdd,
-          corpObs: `${m.code || ""}${m.name ? ` (${m.name})` : ""}`.trim(),
+          state: modSt,
+          corpObs: `${m.code || "M"} — ${m.name || ""}`.trim(),
           overrides: {},
           partColors: {},
           partObs: {},
@@ -4407,19 +4462,69 @@
       });
       saveProject();
       renderProjectList();
+      alert(`Au fost adăugate ${sketchModules.length} module în Listă Proiect.`);
     });
 
-    document.querySelectorAll("#presetCorpsRow .preset-corp-btn").forEach((btn) => {
-      btn.addEventListener("click", () => applyPresetCorp(btn.dataset.preset));
+    document.getElementById("sketchPhotoInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        referencePhotoDataUrl = String(reader.result || "");
+        const prev = document.getElementById("sketchPhotoPreview");
+        if (prev) { prev.src = referencePhotoDataUrl; prev.classList.add("show"); }
+      };
+      reader.readAsDataURL(file);
     });
 
-    document.querySelectorAll("#mainViewToggle .view-toggle-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        currentViewMode = btn.dataset.view || "2d";
-        renderAll();
+    document.getElementById("toolPenBtn").addEventListener("click", () => setSketchTool("pen"));
+    document.getElementById("toolStraightBtn").addEventListener("click", () => setSketchTool("straight"));
+    document.getElementById("toolRectBtn").addEventListener("click", () => setSketchTool("rect"));
+    document.getElementById("toolOvalBtn").addEventListener("click", () => setSketchTool("oval"));
+    document.getElementById("toolCircleBtn").addEventListener("click", () => setSketchTool("circle"));
+    document.getElementById("toolDimBtn").addEventListener("click", () => setSketchTool("dim"));
+    document.getElementById("toolLineBtn").addEventListener("click", () => setSketchTool("line"));
+    document.getElementById("toolEraserBtn").addEventListener("click", () => setSketchTool("eraser"));
+    document.getElementById("sketchUndoBtn").addEventListener("click", () => { sketchStrokes.pop(); redrawSketch(); });
+    document.getElementById("sketchClearBtn").addEventListener("click", () => { sketchStrokes = []; redrawSketch(); });
+
+    document.getElementById("sketchAddPartBtn").addEventListener("click", () => {
+      const lenVal = r(document.getElementById("sketchL").value);
+      const widVal = r(document.getElementById("sketchW").value);
+      if (!lenVal || !widVal) { alert("Introdu cotele L [mm] și l [mm]."); return; }
+      customPartsList.push({
+        id: `sketch_${Date.now()}`,
+        name: (document.getElementById("sketchPartName").value || "").trim() || "Piesă din schiță",
+        color: getPalLabel(getState()),
+        L: lenVal,
+        l: widVal,
+        qty: Math.max(1, r(document.getElementById("sketchQty").value) || 1),
+        cantL: 0, cantW: 0,
+        obs: (document.getElementById("sketchObs").value || "").trim()
       });
+      renderAll();
     });
 
+    document.getElementById("projectNameInput").addEventListener("input", saveProjectName);
+    document.querySelectorAll("#mainViewToggle .view-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => { currentViewMode = btn.dataset.view; renderAll(); });
+    });
+
+    document.getElementById("palBrand").addEventListener("change", () => {
+      document.getElementById("palFilter").value = "";
+      syncPalCodes(document.getElementById("palBrand").value === "Egger" ? DEFAULT_EGGER_DECOR : undefined);
+      renderAll();
+    });
+    document.getElementById("palFilter").addEventListener("input", () => { syncPalCodes(); renderAll(); });
+    document.getElementById("palCustom").addEventListener("focus", () => { palSearchOpen = true; renderPalSearchDropdown(true); });
+    document.getElementById("palCustom").addEventListener("input", () => { palSearchOpen = true; renderPalSearchDropdown(true); renderAll(); });
+    document.getElementById("palCustom").addEventListener("blur", () => { setTimeout(() => { palSearchOpen = false; renderPalSearchDropdown(false); }, 180); });
+
+    document.getElementById("aInput").addEventListener("input", () => { syncShelfDepthToBody(); renderAll(); });
+    document.getElementById("lInput").addEventListener("input", () => { syncShelfDepthToBody(); renderAll(); });
+    document.getElementById("grosimeCorp").addEventListener("change", () => { syncShelfDepthToBody(); renderAll(); });
+    document.getElementById("adancimePolita").addEventListener("input", () => { shelfDepthManual = true; renderAll(); });
+    document.getElementById("latimePolita").addEventListener("input", () => { shelfWidthManual = true; renderAll(); });
     document.getElementById("resetPolitaAdancimeBtn").addEventListener("click", () => {
       shelfDepthManual = false;
       shelfWidthManual = false;
@@ -4427,312 +4532,77 @@
       renderAll();
     });
 
-    document.getElementById("decSertareBtn").addEventListener("click", () => {
-      setDrawerCount(r(document.getElementById("nrSertare").value) - 1);
-    });
-
-    document.getElementById("incSertareBtn").addEventListener("click", () => {
-      setDrawerCount(r(document.getElementById("nrSertare").value) + 1);
-    });
+    document.getElementById("decSertareBtn").addEventListener("click", () => setDrawerCount(r(document.getElementById("nrSertare").value) - 1));
+    document.getElementById("incSertareBtn").addEventListener("click", () => setDrawerCount(r(document.getElementById("nrSertare").value) + 1));
+    document.getElementById("nrSertare").addEventListener("change", () => { syncDrawerSelectors(); renderAll(); });
 
     document.querySelectorAll("#frontOffsetPresets .preset-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
-        document.getElementById("frontHeightOffset").value = r(chip.dataset.offset);
+        document.getElementById("frontHeightOffset").value = chip.dataset.offset;
         renderAll();
       });
     });
 
-    document.getElementById("markAllFrontsMdfBtn")?.addEventListener("click", () => {
-      const st = getState();
-      const currentParts = computeParts(st, manualOverrides, partColorOverrides, partObsOverrides, customPartsList, qtyOverrides);
-      const frontParts = currentParts.filter((p) => isFrontOrDoorPart(p.id, p.name));
-      if (!frontParts.length) return;
-      const allAlreadyMdf = frontParts.every((p) => hasMdfFlag(p.obs));
-      frontParts.forEach((p) => {
-        if (p.isManual && customPartsList[p.manualIndex]) {
-          const curr = customPartsList[p.manualIndex].obs || "";
-          const has = hasMdfFlag(curr);
-          if (!allAlreadyMdf && !has) customPartsList[p.manualIndex].obs = toggleMdfInObs(curr);
-          if (allAlreadyMdf && has) customPartsList[p.manualIndex].obs = toggleMdfInObs(curr);
-        } else {
-          const curr = partObsOverrides[p.id] !== undefined ? partObsOverrides[p.id] : p.obs;
-          const has = hasMdfFlag(curr);
-          if (!allAlreadyMdf && !has) partObsOverrides[p.id] = toggleMdfInObs(curr);
-          if (allAlreadyMdf && has) partObsOverrides[p.id] = toggleMdfInObs(curr);
-        }
-      });
-      renderAll();
+    document.querySelectorAll("input, select").forEach((el) => {
+      if (["palBrand", "palFilter", "palCustom", "aInput", "lInput", "grosimeCorp", "adancimePolita", "latimePolita", "nrSertare", "projectNameInput", "sketchPhotoInput", "golaSketchPhotoInput", "golaCutH", "golaCutDepth", "golaCutPosNote", "golaNotchCountSelect", "golaNotchThickInput", "golaNotchHInput", "golaNotchAInput", "golaNotchPieceName", "golaNotchObsExtra", "trapezHLeft", "trapezHRight", "trapezBase", "trapezName", "trapezObsExtra", "trapezTargetCorpSelect", "radiusShapeMode", "cornerPosSelect", "radLenInput", "radWidInput", "radValueInput", "radPieceName", "radObsExtra", "archLenInput", "archWidInput", "archDepthInput", "archEndInput", "arch1Input", "arch2Input", "arch3Input", "archPieceName", "archObsExtra"].includes(el.id)) return;
+      el.addEventListener("input", renderAll);
+      el.addEventListener("change", renderAll);
     });
 
-    // Evenimente decupaj laterală Gola J (2 sau 3 decupaje)
-    ["golaNotchCountSelect", "golaNotchHInput", "golaNotchAInput", "golaNotchThickInput", "golaNotchPieceName", "golaNotchObsExtra"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
-        if (id === "golaNotchCountSelect") {
-          const cnt = r(el.value) === 2 ? 2 : 3;
-          const nameInp = document.getElementById("golaNotchPieceName");
-          if (nameInp) {
-            nameInp.value = `Laterală corp sertare Gola J (${cnt} decupaje)`;
-          }
-        }
-        renderGolaNotchesPanel();
-        renderSvg(getState());
-      });
-    });
-
-    document.getElementById("addGolaNotchesToCurrentBtn")?.addEventListener("click", () => {
-      const st = getState();
-      customPartsList.push(buildGolaNotchesPieceObject(st));
-      renderAll();
-    });
-
-    document.getElementById("addGolaNotchesToProjectCorpBtn")?.addEventListener("click", () => {
-      if (!projectCorps.length) {
-        alert("Nu există niciun corp în Listă Proiect. Adaugă mai întâi un corp sau folosește „+ Adaugă în Corp curent”.");
-        return;
-      }
-      const sel = document.getElementById("trapezTargetCorpSelect");
-      const corpIdx = sel && sel.value !== "" ? r(sel.value) : projectCorps.length - 1;
-      const targetCorp = projectCorps[corpIdx] || projectCorps[projectCorps.length - 1];
-      targetCorp.customParts = targetCorp.customParts || [];
-      targetCorp.golaSketches = targetCorp.golaSketches || [];
-      const gm = getGolaNotchesMetrics();
-      targetCorp.customParts.push(buildGolaNotchesPieceObject(targetCorp.state || getState()));
-      targetCorp.golaSketches.push({ metrics: gm });
-      saveProject();
-      renderProjectList();
-    });
-
-    // Evenimente piese cu arcade
-    ["archLenInput", "archWidInput", "archDepthInput", "archEndInput", "arch1Input", "arch2Input", "arch3Input", "archPieceName", "archObsExtra"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("input", () => {
-        renderArchesPanel();
-        renderSvg(getState());
-      });
-    });
-
-    document.getElementById("addArchesToCurrentBtn")?.addEventListener("click", () => {
-      const st = getState();
-      customPartsList.push(buildArchesPieceObject(st));
-      renderAll();
-    });
-
-    document.getElementById("addArchesToProjectCorpBtn")?.addEventListener("click", () => {
-      if (!projectCorps.length) {
-        alert("Nu există niciun corp în Listă Proiect. Adaugă mai întâi un corp sau folosește „+ Adaugă în Corp curent”.");
-        return;
-      }
-      const sel = document.getElementById("trapezTargetCorpSelect");
-      const corpIdx = sel && sel.value !== "" ? r(sel.value) : projectCorps.length - 1;
-      const targetCorp = projectCorps[corpIdx] || projectCorps[projectCorps.length - 1];
-      targetCorp.customParts = targetCorp.customParts || [];
-      targetCorp.archesSketches = targetCorp.archesSketches || [];
-      const am = getArchesMetrics();
-      targetCorp.customParts.push(buildArchesPieceObject(targetCorp.state || getState()));
-      targetCorp.archesSketches.push({ metrics: am });
-      saveProject();
-      renderProjectList();
-    });
-
-    // Evenimente piese cu raze / colțuri rotunjite / oval / cerc
-    ["radiusShapeMode", "cornerPosSelect", "radLenInput", "radWidInput", "radValueInput", "radPieceName", "radObsExtra"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
-        renderRadiusShapePanel();
-        renderSvg(getState());
-      });
-    });
-
-    document.querySelectorAll("#radiusPresetChips .preset-chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const val = r(chip.dataset.r) || 80;
-        const inp = document.getElementById("radValueInput");
-        if (inp) inp.value = val;
-        renderRadiusShapePanel();
-        renderSvg(getState());
-      });
-    });
-
-    document.getElementById("addRadiusToCurrentBtn")?.addEventListener("click", () => {
-      const st = getState();
-      customPartsList.push(buildRadiusPieceObject(st));
-      renderAll();
-    });
-
-    document.getElementById("addRadiusToProjectCorpBtn")?.addEventListener("click", () => {
-      if (!projectCorps.length) {
-        alert("Nu există niciun corp în Listă Proiect. Adaugă mai întâi un corp sau folosește „+ Adaugă în Corp curent”.");
-        return;
-      }
-      const sel = document.getElementById("trapezTargetCorpSelect");
-      const corpIdx = sel && sel.value !== "" ? r(sel.value) : projectCorps.length - 1;
-      const targetCorp = projectCorps[corpIdx] || projectCorps[projectCorps.length - 1];
-      targetCorp.customParts = targetCorp.customParts || [];
-      targetCorp.radiusSketches = targetCorp.radiusSketches || [];
-      const rm = getRadiusShapeMetrics();
-      targetCorp.customParts.push(buildRadiusPieceObject(targetCorp.state || getState()));
-      targetCorp.radiusSketches.push({ metrics: rm });
-      saveProject();
-      renderProjectList();
-    });
-
-    // Evenimente piese trapez
-    ["trapezHLeft", "trapezHRight", "trapezBase", "trapezName", "trapezObsExtra"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("input", () => {
-        renderTrapezPanel();
-        renderSvg(getState());
-      });
-    });
-
-    document.getElementById("addTrapezToCurrentBtn")?.addEventListener("click", () => {
-      const st = getState();
-      customPartsList.push(buildTrapezPieceObject(st));
-      renderAll();
-    });
-
-    document.getElementById("addTrapezToProjectCorpBtn")?.addEventListener("click", () => {
-      if (!projectCorps.length) {
-        alert("Nu există niciun corp în Listă Proiect. Adaugă mai întâi un corp sau folosește „+ Adaugă piesa în Corp curent”.");
-        return;
-      }
-      const sel = document.getElementById("trapezTargetCorpSelect");
-      const corpIdx = sel && sel.value !== "" ? r(sel.value) : projectCorps.length - 1;
-      const targetCorp = projectCorps[corpIdx] || projectCorps[projectCorps.length - 1];
-      targetCorp.customParts = targetCorp.customParts || [];
-      targetCorp.trapezSketches = targetCorp.trapezSketches || [];
-      const tm = getTrapezMetrics();
-      const tName = (document.getElementById("trapezName")?.value || "").trim() || "Piesă teșită / trapezoidală";
-      targetCorp.customParts.push(buildTrapezPieceObject(targetCorp.state || getState()));
-      targetCorp.trapezSketches.push({ metrics: tm, name: tName });
-      saveProject();
-      renderProjectList();
-    });
-
-    const inputIds = [
-      "hInput", "lInput", "aInput", "latimePolita", "adancimePolita", "grosimeCorp", "montajCorp", "topType",
-      "latimeTraverse", "absCorp", "absFront", "mansardMode", "hLeftInput", "hRightInput",
-      "despartitorMijloc", "rafturiStanga", "rafturiDreapta", "spatePfl", "spateMaterial",
-      "palCode", "nrUsi", "politeMobile", "politeFixe", "rostUsaH", "rostUsa1L", "rostUsa2L",
-      "customDoorH", "customDoorL",
-      "topDrawerFrontH", "customTopDrawerFrontH", "customTopDrawerFrontL", "customSubDoorH", "customSubDoorL",
-      "topDrawerFrontGapH", "topDrawerFrontGapL", "topDrawerDoors", "topDrawerGapH", "topDrawerPoliteMobile", "topDrawerPoliteFixe", "topDrawerType",
-      "drawerSystem", "sharedBoxHeight",
-      "customDrawerFrontH", "customDrawerFrontL", "nlSertar", "rostFrontH", "rostFrontL", "frontHeightOffset",
-      "mdfSeparateColOnAdd",
-      "golaCutH", "golaCutDepth", "golaCutPosNote",
-      "riflajH", "riflajPlacaL", "riflajGrosime", "riflajSpatiu", "riflajAdancime", "riflajPanza", "riflajObs"
-    ];
-
-    inputIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("input", () => {
-        if (id === "aInput" || id === "lInput" || id === "grosimeCorp") syncShelfDepthToBody();
-        if (id === "adancimePolita") shelfDepthManual = true;
-        if (id === "latimePolita") shelfWidthManual = true;
-        renderAll();
-      });
-      el.addEventListener("change", () => {
-        if (id === "aInput" || id === "lInput" || id === "grosimeCorp") syncShelfDepthToBody();
-        if (id === "adancimePolita") shelfDepthManual = true;
-        if (id === "latimePolita") shelfWidthManual = true;
-        renderAll();
-      });
-    });
-
-    document.getElementById("nrSertare").addEventListener("input", () => { syncDrawerSelectors(); renderAll(); });
-    document.getElementById("nrSertare").addEventListener("change", () => { syncDrawerSelectors(); renderAll(); });
-
-    document.getElementById("palBrand").addEventListener("change", () => {
-      syncPalCodes();
-      if (palSearchOpen) renderPalSearchDropdown(true);
-      renderAll();
-    });
-    document.getElementById("palFilter").addEventListener("input", () => { syncPalCodes(); renderAll(); });
-
-    const palCustomInput = document.getElementById("palCustom");
-    palCustomInput.addEventListener("focus", () => {
-      palSearchOpen = true;
-      renderPalSearchDropdown(true);
-    });
-    palCustomInput.addEventListener("input", () => {
-      palSearchOpen = true;
-      renderPalSearchDropdown(true);
-      renderAll();
-    });
-    palCustomInput.addEventListener("blur", () => {
-      setTimeout(() => {
-        palSearchOpen = false;
-        renderPalSearchDropdown(false);
-      }, 160);
-    });
+    document.getElementById("toggleCantBtn").addEventListener("click", () => { showCantLines = !showCantLines; renderAll(); });
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("exportProjectWordBtn").addEventListener("click", exportProjectWord);
+    document.getElementById("saveProjectPdfBtn").addEventListener("click", () => saveProjectPdf());
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
 
     document.getElementById("addCorpBtn").addEventListener("click", () => {
+      const presetBtn = document.querySelector("#presetCorpsRow .preset-corp-btn.active");
+      const presetLabel = presetBtn ? presetBtn.textContent.trim() : "";
       const st = getState();
-      const activeBtn = document.querySelector("#presetCorpsRow .preset-corp-btn.active");
-      const presetLabel = activeBtn ? activeBtn.textContent.trim() : "";
       projectCorps.push({
         state: st,
         presetLabel,
         mdfSeparateColOnAdd: st.mdfSeparateColOnAdd,
         corpObs: "",
-        overrides: { ...manualOverrides },
-        partColors: { ...partColorOverrides },
-        partObs: { ...partObsOverrides },
-        qtyOverrides: { ...qtyOverrides },
+        overrides: JSON.parse(JSON.stringify(manualOverrides)),
+        partColors: JSON.parse(JSON.stringify(partColorOverrides)),
+        partObs: JSON.parse(JSON.stringify(partObsOverrides)),
+        qtyOverrides: JSON.parse(JSON.stringify(qtyOverrides)),
         customParts: JSON.parse(JSON.stringify(customPartsList)),
         trapezSketches: [],
         radiusSketches: [],
         archesSketches: [],
         golaSketches: [],
         viewMode: currentViewMode === "sketch" ? "2d" : currentViewMode,
-        sketchDataUrl: ""
+        sketchDataUrl: golaSketchPhotoDataUrl || ""
       });
       saveProject();
       resetNewCorpDefaults();
     });
 
-    document.getElementById("resetFormBtn").addEventListener("click", () => {
-      resetNewCorpDefaults();
-    });
-
-    document.getElementById("toggleCantBtn").addEventListener("click", () => {
-      showCantLines = !showCantLines;
-      renderAll();
-    });
-
-    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("exportProjectWordBtn").addEventListener("click", exportProjectWord);
-    document.getElementById("saveProjectPdfBtn").addEventListener("click", () => saveProjectPdf());
-    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("resetFormBtn").addEventListener("click", resetNewCorpDefaults);
     document.getElementById("clearProjectBtn").addEventListener("click", () => {
-      if (confirm("Sigur vrei să ștergi toate corpurile din Listă Proiect?")) {
+      if (!projectCorps.length) return;
+      if (confirm("Sigur vrei să ștergi toate corpurile din proiect?")) {
         projectCorps = [];
         saveProject();
         renderProjectList();
       }
     });
 
-    document.getElementById("projectNameInput").addEventListener("input", saveProjectName);
     window.addEventListener("online", updateNetworkBadge);
     window.addEventListener("offline", updateNetworkBadge);
-    window.addEventListener("resize", resizeSketchCanvas);
+    window.addEventListener("resize", () => { if (currentViewMode === "sketch") resizeSketchCanvas(); });
 
-    loadProjectName();
-    syncPalCodes(DEFAULT_EGGER_DECOR);
-    syncDrawerSelectors();
-    renderModulesList();
-    loadProject();
     updateNetworkBadge();
     registerOfflineServiceWorker();
+    loadProjectName();
+    syncPalCodes(DEFAULT_EGGER_DECOR);
+    syncShelfDepthToBody();
+    syncDrawerSelectors();
+    renderModulesEditor();
+    loadProject();
     renderAll();
-    resizeSketchCanvas();
   </script>
 </body>
 </html>
